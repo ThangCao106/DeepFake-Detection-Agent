@@ -1,5 +1,5 @@
 # DeepTrace Training Corpus Harvest Report
-- **Generated (UTC)**: `2026-11-28T11:14:35Z`
+- **Generated (UTC)**: `2026-11-28T21:59:05Z`
 - **Images**: `653` (`Real=153`, `Fake=500`, `SBI=500`)
 - **Audio Clips**: `0`
 
