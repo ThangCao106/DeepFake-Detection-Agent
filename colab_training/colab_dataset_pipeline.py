@@ -188,8 +188,10 @@ class ColabAutoSyncManager:
         print(f"[auto_sync] ✅ Materialized {len(replay_records)} Human Review hard samples -> {manifest_file}")
         return str(manifest_file), len(replay_records)
 
-    def auto_upload_hf(self, model_dir="custom_vit_model", hf_token=None, force=False) -> bool:
-        """Upload fine-tuned model weights to Hugging Face Hub."""
+    def auto_upload_hf(self, model_dir="custom_vit_model", hf_token=None, force=False, model_type=None) -> bool:
+        """Upload fine-tuned model weights to Hugging Face Hub using explicit model-type routing."""
+        from forensics_kernel.release_gate import resolve_model_hf_repo
+
         token = hf_token or os.environ.get("HF_TOKEN")
         if not token:
             try:
@@ -202,13 +204,33 @@ class ColabAutoSyncManager:
             print("[auto_sync] ⚠️ HF_TOKEN not configured. Skipping Hugging Face upload.")
             return False
 
-        target_repo = self.hf_repo if model_dir == "custom_vit_model" else resolve_hf_repo_id(token, "ThangCao106/human-deepfake-vit")
-        if model_dir == "custom_vit_model":
-            self.hf_repo = resolve_hf_repo_id(token, self.hf_repo)
-            target_repo = self.hf_repo
+        routed_repo = resolve_model_hf_repo(
+            model_type=model_type,
+            model_dir=str(model_dir),
+            default_general=self.hf_repo,
+        )
+        is_general = "human" not in (model_type or "").lower() and "human" not in Path(str(model_dir).replace("\\", "/")).name.lower()
+        target_repo = resolve_hf_repo_id(token, routed_repo)
+        if is_general:
+            self.hf_repo = target_repo
 
-        print(f"[auto_sync] 🚀 Uploading '{model_dir}' weights to Hugging Face Hub ({target_repo})...")
-        return upload_model_to_hf(model_dir=model_dir, repo_id=target_repo, hf_token=token, force=force)
+        print(f"[auto_sync] 🚀 Uploading '{model_dir}' ({model_type or 'auto'}) weights to Hugging Face Hub ({target_repo})...")
+        res = upload_model_to_hf(
+            model_dir=model_dir,
+            repo_id=target_repo,
+            hf_token=token,
+            force=force,
+            return_meta=True,
+        )
+        if isinstance(res, dict):
+            self.last_upload_meta = {
+                "ok": bool(res.get("ok")),
+                "repo_id": res.get("repo_id") or target_repo,
+                "revision": str(res.get("revision") or ""),
+                "model_type": model_type or ("general" if is_general else "human"),
+            }
+            return bool(res.get("ok"))
+        return bool(res)
 
     def notify_production_callback(
         self,

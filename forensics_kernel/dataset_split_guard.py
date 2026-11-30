@@ -21,6 +21,40 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 UNVERIFIED_VERIFICATION_BASES = frozenset({"UNVERIFIED_SOCIAL", "UNVERIFIED"})
 
 
+def normalize_manifest_path(raw_path: Any, project_root: Optional[Path] = None) -> str:
+    """
+    Normalize manifest media paths to portable POSIX paths relative to `project_root`
+    (strips machine/runner-specific prefixes like `/home/runner/work/Repo/Repo/...`).
+    """
+    s = str(raw_path or "").strip()
+    if not s:
+        return ""
+    s_posix = s.replace("\\", "/")
+    root = (project_root or Path(__file__).resolve().parent.parent).resolve()
+    root_posix = str(root).replace("\\", "/").rstrip("/")
+    if s_posix.startswith(root_posix + "/"):
+        return s_posix[len(root_posix) + 1 :]
+    for marker in ("DeepFake-Detection-Agent/DeepFake-Detection-Agent/", "DeepFake-Detection-Agent/"):
+        if marker in s_posix and os.path.isabs(s) or s_posix.startswith("/home/runner/"):
+            return s_posix.split(marker)[-1].lstrip("/")
+    return s_posix.lstrip("./")
+
+
+def resolve_manifest_path(raw_path: Any, project_root: Optional[Path] = None) -> Path:
+    """Resolve either relative manifest path or legacy runner absolute path to disk Path."""
+    root = (project_root or Path(__file__).resolve().parent.parent).resolve()
+    s = str(raw_path or "").strip()
+    if s and os.path.exists(s):
+        return Path(s)
+    rel = normalize_manifest_path(s, root)
+    if rel:
+        cand = root / rel
+        if cand.exists():
+            return cand
+        return cand
+    return Path(s)
+
+
 def extract_origin_id(rec_or_path: Any) -> str:
     """
     Resolve canonical origin identity/image key so a source image and ALL synthetic variants
@@ -180,14 +214,17 @@ def load_locked_manifest_splits(
     *,
     exclude_unverified: bool = True,
     require_existing_files: bool = True,
+    project_root: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """
     Load manifest (.jsonl/.json), filter unverified social posts if requested, partition into
     `train`, `cal_val`, `test_locked`, and verify 0 origin leakage.
+    Resolves both relative paths and legacy runner absolute paths via `project_root`.
     """
     mp = Path(manifest_path)
     if not mp.exists():
         raise FileNotFoundError(f"Manifest not found: {mp}")
+    root = (project_root or Path(__file__).resolve().parent.parent).resolve()
 
     raw_rows: List[Dict[str, Any]] = []
     if mp.suffix.lower() == ".jsonl":
@@ -211,11 +248,15 @@ def load_locked_manifest_splits(
         if exclude_unverified and basis in UNVERIFIED_VERIFICATION_BASES:
             skipped_unverified += 1
             continue
-        lp = rec.get("local_path") or rec.get("filepath") or rec.get("path")
-        if require_existing_files and (not lp or not os.path.exists(str(lp)) or os.path.getsize(str(lp)) <= 128):
+        raw_lp = rec.get("rel_path") or rec.get("local_path") or rec.get("filepath") or rec.get("path")
+        resolved_lp = resolve_manifest_path(raw_lp, project_root=root) if raw_lp else Path("")
+        if require_existing_files and (not raw_lp or not resolved_lp.exists() or resolved_lp.stat().st_size <= 128):
             skipped_missing += 1
             continue
         r_copy = dict(rec)
+        if resolved_lp and resolved_lp.exists():
+            r_copy["local_path"] = str(resolved_lp)
+            r_copy["rel_path"] = normalize_manifest_path(resolved_lp, project_root=root)
         r_copy["origin_id"] = extract_origin_id(r_copy)
         sp = normalize_split_name(r_copy.get("split"), default="train")
         r_copy["split"] = sp

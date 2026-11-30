@@ -18,6 +18,7 @@ import json
 import os
 import sqlite3
 import sys
+import tarfile
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -33,6 +34,8 @@ from forensics_kernel.dataset_split_guard import (
     assign_leak_free_group_splits,
     assert_zero_origin_leakage,
     extract_origin_id,
+    normalize_manifest_path,
+    resolve_manifest_path,
 )
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -369,6 +372,7 @@ def harvest_training_corpus(
     offline_local_only: bool = False,
     push_hf: bool = False,
     sync_gdrive: bool = False,
+    package_media: bool = False,
     hf_dataset_repo: str = "ThangCao106/deeptrace-training-corpus",
 ) -> Dict[str, Any]:
     """
@@ -412,15 +416,20 @@ def harvest_training_corpus(
         if not lp or not os.path.exists(lp) or lp in seen_paths:
             continue
         try:
-            fhash = _sha256_file(Path(lp))[:20]
+            full_sha = _sha256_file(Path(lp))
+            fhash = full_sha[:20]
         except Exception:
             continue
         if fhash in seen_hashes:
             continue
         seen_hashes.add(fhash)
         seen_paths.add(lp)
+        rel_p = normalize_manifest_path(lp, project_root=PROJECT_ROOT)
         rec_copy = dict(rec)
+        rec_copy["sha256"] = full_sha
         rec_copy["sha256_prefix"] = fhash
+        rec_copy["rel_path"] = rel_p
+        rec_copy["local_path"] = rel_p
         rec_copy["origin_id"] = rec_copy.get("origin_id") or extract_origin_id(rec_copy)
         rec_copy.setdefault("label_verification_basis", "PUBLIC_HF_DATASET" if str(rec_copy.get("source", "")).startswith("hf:") else "VERIFIED_LOCAL_SEED")
         rec_copy.setdefault("usage_rights", "RESEARCH_PUBLIC_OR_INTERNAL")
@@ -442,41 +451,62 @@ def harvest_training_corpus(
             sp_reals = reals_by_split[sp]
             if not sp_reals:
                 continue
+            sp_reals_abs = []
+            for r in sp_reals:
+                rc = dict(r)
+                rc["local_path"] = str(resolve_manifest_path(r.get("rel_path") or r.get("local_path"), project_root=PROJECT_ROOT))
+                sp_reals_abs.append(rc)
             if sp_idx == 2:
                 sp_target = max(1, target_sbi_pairs - allocated)
             else:
                 sp_target = max(1, int(round(target_sbi_pairs * (len(sp_reals) / total_base_reals))))
                 allocated += sp_target
-            sbi_records.extend(_generate_sbi_counterfactuals(sp_reals, media_dir, target_pairs=sp_target))
+            sbi_records.extend(_generate_sbi_counterfactuals(sp_reals_abs, media_dir, target_pairs=sp_target))
 
     # Clean stale legacy sbi files whose filename lacks split prefix to keep media_shards clean
     sbi_dir_clean = media_dir / "sbi_counterfactuals"
     if sbi_dir_clean.exists():
-        valid_sbi_paths = {str(r["local_path"]) for r in sbi_records}
+        valid_sbi_paths = {str(resolve_manifest_path(r.get("local_path"), project_root=PROJECT_ROOT)) for r in sbi_records}
         for stale in sbi_dir_clean.glob("*.jpg"):
-            if str(stale) not in valid_sbi_paths:
+            if str(stale.resolve()) not in valid_sbi_paths and str(stale) not in valid_sbi_paths:
                 try:
                     stale.unlink()
                 except Exception:
                     pass
 
-    # Step 4: Final dedup + hard zero-leakage assertion
+    # Step 4: Final dedup + portable POSIX path normalization + hard zero-leakage assertion
     deduped_images: List[Dict[str, Any]] = list(base_split)
     for rec in sbi_records:
-        lp = rec.get("local_path")
-        if not lp or not os.path.exists(lp) or lp in seen_paths:
+        lp_raw = rec.get("local_path")
+        resolved = resolve_manifest_path(lp_raw, project_root=PROJECT_ROOT) if lp_raw else Path("")
+        lp_str = str(resolved)
+        if not lp_raw or not resolved.exists() or lp_str in seen_paths:
             continue
         try:
-            fhash = _sha256_file(Path(lp))[:20]
+            full_sha = _sha256_file(resolved)
+            fhash = full_sha[:20]
         except Exception:
             continue
         if fhash in seen_hashes:
             continue
         seen_hashes.add(fhash)
-        seen_paths.add(lp)
+        seen_paths.add(lp_str)
+        rel_p = normalize_manifest_path(resolved, project_root=PROJECT_ROOT)
         rec_copy = dict(rec)
+        rec_copy["sha256"] = full_sha
         rec_copy["sha256_prefix"] = fhash
+        rec_copy["rel_path"] = rel_p
+        rec_copy["local_path"] = rel_p
         deduped_images.append(rec_copy)
+
+    # Deterministic dataset_version from sorted content hashes
+    ver_hash = hashlib.sha256(
+        "\n".join(sorted(f"{r.get('sha256','')}:{r.get('label')}:{r.get('split')}" for r in deduped_images)).encode("utf-8")
+    ).hexdigest()[:10]
+    today_tag = datetime.now(timezone.utc).strftime("%Y%m%d")
+    dataset_version = f"v{today_tag}-{ver_hash}"
+    for rec in deduped_images:
+        rec["dataset_version"] = dataset_version
 
     reals = [r for r in deduped_images if int(r.get("label", 0)) == 0]
     fakes = [r for r in deduped_images if int(r.get("label", 0)) == 1]
@@ -486,16 +516,52 @@ def harvest_training_corpus(
     leakage_audit = assert_zero_origin_leakage(train_rows, cal_rows, test_rows)
     leakage_audit["status"] = "ZERO_LEAKAGE_VERIFIED"
 
+    # Normalize audio paths too
+    audio_records = _collect_audio_corpus(media_dir, target_audios=target_audios, offline_only=offline_local_only)
+    for arec in audio_records:
+        alp = resolve_manifest_path(arec.get("local_path"), project_root=PROJECT_ROOT)
+        if alp.exists():
+            arec["sha256"] = _sha256_file(alp)
+            rel_a = normalize_manifest_path(alp, project_root=PROJECT_ROOT)
+            arec["rel_path"] = rel_a
+            arec["local_path"] = rel_a
+        arec["dataset_version"] = dataset_version
+
     img_manifest_path = out_dir / "training_corpus_manifest.jsonl"
     with open(img_manifest_path, "w", encoding="utf-8") as mf:
         for rec in deduped_images:
             mf.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
-    audio_records = _collect_audio_corpus(media_dir, target_audios=target_audios, offline_only=offline_local_only)
     aud_manifest_path = out_dir / "audio_corpus_manifest.jsonl"
     with open(aud_manifest_path, "w", encoding="utf-8") as af:
         for rec in audio_records:
             af.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+    # Verify snapshot readiness (0 missing files, both classes populated, 0 leakage)
+    missing_files = sum(1 for r in deduped_images if not resolve_manifest_path(r.get("local_path"), project_root=PROJECT_ROOT).exists())
+    snapshot_readiness = {
+        "snapshot_ready": (missing_files == 0 and len(reals) >= 20 and len(fakes) >= 20 and len(test_rows) >= 10),
+        "missing_files": missing_files,
+        "min_class_met": (len(reals) >= 20 and len(fakes) >= 20),
+        "zero_leakage": (leakage_audit.get("train_test_overlap", 1) == 0 and leakage_audit.get("train_cal_overlap", 1) == 0),
+        "image_ready": (missing_files == 0 and len(reals) >= 20 and len(fakes) >= 20),
+        "audio_ready": (len(audio_records) >= 10),
+        "relative_paths_enforced": all(not str(r.get("local_path", "")).startswith("/home/runner/") for r in deduped_images),
+    }
+
+    # Optional portable tar.gz media archive for GitHub Actions -> HF Dataset -> GPU runner hydration
+    media_bundle_name = ""
+    media_bundle_sha256 = ""
+    if package_media or push_hf:
+        tar_path = out_dir / f"corpus_media_snapshot_{dataset_version}.tar.gz"
+        try:
+            with tarfile.open(tar_path, "w:gz") as tf:
+                if media_dir.exists():
+                    tf.add(str(media_dir), arcname="media_shards")
+            media_bundle_name = tar_path.name
+            media_bundle_sha256 = _sha256_file(tar_path)
+        except Exception as exc_tar:
+            print(f"[Corpus Harvester] Media archive notice: {exc_tar}")
 
     source_counts: Dict[str, int] = {}
     cohort_counts: Dict[str, int] = {}
@@ -508,8 +574,10 @@ def harvest_training_corpus(
 
     summary = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "dataset_version": dataset_version,
         "offline_local_only": bool(offline_local_only),
         "split_protocol": "ORIGIN_GROUPED_DISJOINT_70_15_15",
+        "snapshot_readiness": snapshot_readiness,
         "leakage_audit": leakage_audit,
         "split_counts": split_counts,
         "total_images": len(deduped_images),
@@ -519,14 +587,17 @@ def harvest_training_corpus(
         "total_audios": len(audio_records),
         "source_breakdown": source_counts,
         "cohort_breakdown": cohort_counts,
-        "image_manifest_path": str(img_manifest_path),
-        "audio_manifest_path": str(aud_manifest_path),
+        "image_manifest_path": normalize_manifest_path(img_manifest_path, project_root=PROJECT_ROOT),
+        "audio_manifest_path": normalize_manifest_path(aud_manifest_path, project_root=PROJECT_ROOT),
+        "media_bundle_file": media_bundle_name,
+        "media_bundle_sha256": media_bundle_sha256,
     }
     summary_path = out_dir / "corpus_summary.json"
     summary_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
 
     md_lines = [
         "# DeepTrace Training Corpus Harvest Report",
+        f"- **Dataset Version**: `{dataset_version}` | **Snapshot Ready**: `{snapshot_readiness['snapshot_ready']}`",
         f"- **Generated (UTC)**: `{summary['generated_at_utc']}`",
         f"- **Images**: `{summary['total_images']}` (`Real={len(reals)}`, `Fake={len(fakes)}`, `SBI={len(sbi_records)}`)",
         f"- **Audio Clips**: `{summary['total_audios']}`",
@@ -550,7 +621,10 @@ def harvest_training_corpus(
                 from huggingface_hub import HfApi
                 api = HfApi(token=tok)
                 api.create_repo(repo_id=hf_dataset_repo, repo_type="dataset", exist_ok=True)
-                for fn in ("training_corpus_manifest.jsonl", "audio_corpus_manifest.jsonl", "corpus_summary.json", "corpus_report.md"):
+                files_to_push = ["training_corpus_manifest.jsonl", "audio_corpus_manifest.jsonl", "corpus_summary.json", "corpus_report.md"]
+                if media_bundle_name:
+                    files_to_push.append(media_bundle_name)
+                for fn in files_to_push:
                     fpath = out_dir / fn
                     if fpath.exists():
                         api.upload_file(
@@ -559,7 +633,7 @@ def harvest_training_corpus(
                             repo_id=hf_dataset_repo,
                             repo_type="dataset",
                         )
-                print(f"[Corpus Harvester] ✅ Uploaded corpus manifests to Hugging Face ({hf_dataset_repo})")
+                print(f"[Corpus Harvester] ✅ Uploaded corpus manifests & media bundle to Hugging Face ({hf_dataset_repo})")
             except Exception as exc:
                 print(f"[Corpus Harvester] ⚠️ HF dataset upload notice: {exc}")
 
@@ -571,7 +645,8 @@ def harvest_training_corpus(
             pass
 
     print(
-        f"[Corpus Harvester] Done: {summary['total_images']} images (Real={len(reals)}, Fake={len(fakes)}), "
+        f"[Corpus Harvester] Done ({dataset_version}, ready={snapshot_readiness['snapshot_ready']}): "
+        f"{summary['total_images']} images (Real={len(reals)}, Fake={len(fakes)}), "
         f"{summary['total_audios']} audios -> {img_manifest_path}"
     )
     return summary
@@ -586,6 +661,7 @@ def main():
     parser.add_argument("--offline-local-only", action="store_true")
     parser.add_argument("--push-hf", action="store_true")
     parser.add_argument("--sync-gdrive", action="store_true")
+    parser.add_argument("--package-media", action="store_true")
     args = parser.parse_args()
 
     harvest_training_corpus(
@@ -596,6 +672,7 @@ def main():
         offline_local_only=args.offline_local_only,
         push_hf=args.push_hf,
         sync_gdrive=args.sync_gdrive,
+        package_media=args.package_media,
     )
 
 

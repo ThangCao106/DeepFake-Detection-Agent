@@ -84,7 +84,16 @@ jobs:
             --target-images "${{ github.event.inputs.target_images || '2000' }}" \
             --target-sbi-pairs "${{ github.event.inputs.target_sbi_pairs || '500' }}" \
             --target-audios "${{ github.event.inputs.target_audios || '400' }}" \
+            --package-media \
             $EXTRA_FLAGS
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          s = json.loads(Path("report_colab/corpus/corpus_summary.json").read_text(encoding="utf-8"))
+          sr = s.get("snapshot_readiness") or {}
+          print("Snapshot version:", s.get("dataset_version"), "| Readiness:", sr)
+          assert sr.get("snapshot_ready") is True, f"Corpus snapshot failed readiness check: {sr}"
+          PY
 
       - name: 5. Commit Lightweight Corpus Manifests & Summary Only (No Media Binaries)
         env:

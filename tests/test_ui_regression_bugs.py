@@ -421,6 +421,10 @@ print("FASTAPI_RUNTIME_OK")
         self.assertFalse(_is_trusted_hf_repo("attacker/malicious-vit"))
         self.assertFalse(_is_trusted_hf_repo("../local/traversal"))
 
+        # Fail-closed auth: unset secret MUST reject callback requests
+        with patch.dict(os.environ, {"COLAB_CALLBACK_SECRET": ""}, clear=False):
+            self.assertFalse(_verify_callback_auth(SimpleNamespace(headers={}), {}))
+
         with patch.dict(os.environ, {"COLAB_CALLBACK_SECRET": "unit-test-secret-999"}):
             self.assertFalse(_verify_callback_auth(SimpleNamespace(headers={}), {}))
             self.assertTrue(_verify_callback_auth(SimpleNamespace(headers={"X-Colab-Secret": "unit-test-secret-999"}), {}))
@@ -446,10 +450,19 @@ print("FASTAPI_RUNTIME_OK")
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp_path = Path(tmpdir)
             with patch("forensics_kernel.calibration_store.resolve_custom_vit_dir", return_value=tmp_path):
-                r_bad_repo = client.post("/api/colab/callback", json={"hf_repo_id": "attacker/malicious-vit"})
-                self.assertEqual(r_bad_repo.status_code, 403)
+                # Without secret configured -> 401 fail-closed even for bad repo
+                with patch.dict(os.environ, {"COLAB_CALLBACK_SECRET": ""}):
+                    r_no_secret = client.post("/api/colab/callback", json={"temperature_scaling_T": 1.45})
+                    self.assertEqual(r_no_secret.status_code, 401)
 
                 with patch.dict(os.environ, {"COLAB_CALLBACK_SECRET": "unit-test-secret-999"}):
+                    r_bad_repo = client.post(
+                        "/api/colab/callback",
+                        headers={"X-Colab-Secret": "unit-test-secret-999"},
+                        json={"hf_repo_id": "attacker/malicious-vit", "hf_revision": "1234567abcdef"},
+                    )
+                    self.assertEqual(r_bad_repo.status_code, 403)
+
                     r_unauth = client.post("/api/colab/callback", json={"temperature_scaling_T": 1.45})
                     self.assertEqual(r_unauth.status_code, 401)
 
@@ -1360,6 +1373,177 @@ print("FASTAPI_RUNTIME_OK")
 
             adj = dmem.get_adjacent_and_related_certificates("CERT-DT-IMG-CLEAN1", limit=4, db_path=tmp_db)
             self.assertTrue(adj["next_cert"] is not None or len(adj["related_certs"]) >= 1)
+
+    def test_25_mlops_release_gate_rollback_versioned_dataset_and_runtime_loaders(self):
+        """
+        Regression test for End-to-End Safe MLOps Release Path, Versioned Dataset Snapshot & Real Loaders:
+          1) Pure-stdlib `forensics_kernel/release_gate.py` (`py -3 -S` compatible):
+             - Fail-closed gate blocks `None`, `using_custom_weights=False`, or missing `safety_passed`.
+             - `resolve_model_hf_repo` routes absolute Windows/Linux `custom_vit_model` vs `human_vit_model` properly.
+             - Staging SHA-256 verification, atomic promote + backup, and rollback restore work cleanly.
+          2) Flask `/api/colab/callback` requires pinned `hf_revision` when `hf_repo_id` is given,
+             stages & checksum-verifies before overwriting live files, and `/api/colab/rollback` restores previous release.
+          3) Decoupled Threads workflows (`--mode crawl_only` vs `--mode eval_only`), `gpu_train_and_promote_general.yml`,
+             `eval_general_promotion_gate.py`, and portable relative corpus manifest paths.
+          4) Real checkpoint `torch.load` wiring for `weights_human.pt` & `video_temporal_mil.pt`.
+        """
+        import hashlib
+        import importlib.util
+        import json
+        import tempfile
+        from unittest.mock import patch
+
+        rg_path = REPO_ROOT / "forensics_kernel" / "release_gate.py"
+        self.assertTrue(rg_path.exists(), "Missing forensics_kernel/release_gate.py")
+        spec = importlib.util.spec_from_file_location("release_gate_mod", str(rg_path))
+        rmod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(rmod)
+
+        # 1. Fail-closed gate checks
+        self.assertFalse(rmod.evaluate_training_release_gate(None)["approved"])
+        self.assertFalse(rmod.evaluate_training_release_gate({"safety_passed": True, "using_custom_weights": False, "roc_auc": 0.9, "ece": 0.05})["approved"])
+        self.assertFalse(rmod.evaluate_training_release_gate({"safety_passed": True, "roc_auc": 0.60, "ece": 0.05}, min_auc=0.70)["approved"])
+        self.assertTrue(rmod.evaluate_training_release_gate({"safety_passed": True, "using_custom_weights": True, "roc_auc": 0.88, "ece": 0.05})["approved"])
+
+        # 2. Absolute-path-immune HF repo routing
+        self.assertEqual(rmod.resolve_model_hf_repo(model_dir=r"D:\work\DeepFake-Detection-Agent\custom_vit_model"), "ThangCao106/custom-deepfake-vit")
+        self.assertEqual(rmod.resolve_model_hf_repo(model_dir="/content/DeepFake-Detection-Agent/human_vit_model"), "ThangCao106/human-deepfake-vit")
+        self.assertEqual(rmod.resolve_model_hf_repo(model_type="human", model_dir="/tmp/anything"), "ThangCao106/human-deepfake-vit")
+
+        # 3. Staging checksum + atomic promote + rollback (pure stdlib temp dir test)
+        with tempfile.TemporaryDirectory(prefix="release_gate_") as td:
+            live = Path(td) / "live_vit"
+            stg = Path(td) / "stg_vit"
+            live.mkdir()
+            stg.mkdir()
+            (live / "config.json").write_text('{"model_type": "vit", "version": 1}', encoding="utf-8")
+            (live / "model.safetensors").write_bytes(b"OLD_WEIGHTS_V1_0001")
+            (live / "calibration_params.json").write_text('{"optimal_threshold_tau": 0.70}', encoding="utf-8")
+
+            new_bytes = b"NEW_WEIGHTS_V2_9999"
+            new_sha = hashlib.sha256(new_bytes).hexdigest()
+            (stg / "config.json").write_text('{"model_type": "vit", "version": 2}', encoding="utf-8")
+            (stg / "model.safetensors").write_bytes(new_bytes)
+
+            self.assertFalse(rmod.verify_staged_release(stg, expected_sha256="deadbeef0000")["verified"])
+            ver = rmod.verify_staged_release(stg, expected_sha256=new_sha[:16])
+            self.assertTrue(ver["verified"])
+
+            prom = rmod.atomic_promote_and_backup(
+                staging_dir=stg,
+                live_dir=live,
+                calibration_files={"calibration_params.json": {"optimal_threshold_tau": 0.82}},
+                release_meta={"release_id": "REL-TEST-2", "hf_revision": "abcdef1234"},
+            )
+            self.assertTrue(prom["rollback_available"])
+            self.assertEqual((live / "model.safetensors").read_bytes(), new_bytes)
+            self.assertEqual(json.loads((live / "calibration_params.json").read_text(encoding="utf-8"))["optimal_threshold_tau"], 0.82)
+
+            rb = rmod.rollback_to_previous_release(live)
+            self.assertTrue(rb["rolled_back"])
+            self.assertEqual((live / "model.safetensors").read_bytes(), b"OLD_WEIGHTS_V1_0001")
+            self.assertEqual(json.loads((live / "calibration_params.json").read_text(encoding="utf-8"))["optimal_threshold_tau"], 0.70)
+
+        # 4. Workflow decoupling & release-path guards
+        self.assertIn("--mode crawl_only", (REPO_ROOT / ".github" / "workflows" / "threads_crawler_data_ingestion.yml").read_text(encoding="utf-8"))
+        self.assertIn("--mode eval_only", (REPO_ROOT / ".github" / "workflows" / "threads_pentest_job.yml").read_text(encoding="utf-8"))
+        self.assertTrue((REPO_ROOT / ".github" / "workflows" / "gpu_train_and_promote_general.yml").exists())
+        self.assertTrue((REPO_ROOT / "benchmark" / "eval_general_promotion_gate.py").exists())
+        self.assertIn("_try_load_human_biometric_weights", (REPO_ROOT / "human_multimodal_detector.py").read_text(encoding="utf-8"))
+        self.assertIn("_load_video_temporal_mil", (REPO_ROOT / "web_ui" / "deepfake_detector.py").read_text(encoding="utf-8"))
+
+        # Manifest portable paths & dataset_version check
+        cs_path = REPO_ROOT / "report_colab" / "corpus" / "corpus_summary.json"
+        if cs_path.exists():
+            cs = json.loads(cs_path.read_text(encoding="utf-8"))
+            self.assertTrue(cs.get("dataset_version"))
+            self.assertTrue((cs.get("snapshot_readiness") or {}).get("snapshot_ready"))
+            self.assertTrue((cs.get("snapshot_readiness") or {}).get("relative_paths_enforced"))
+
+        # 5. Flask staged callback & rollback integration test (when Flask/numpy available)
+        try:
+            import numpy  # noqa: F401
+            from flask import Flask
+        except ImportError:
+            return
+
+        if str(REPO_ROOT) not in sys.path:
+            sys.path.insert(0, str(REPO_ROOT))
+        from web_ui.routes.colab_routes import create_colab_blueprint
+
+        reloads = []
+        emits = []
+        with tempfile.TemporaryDirectory(prefix="cb_stage_test_") as td:
+            live = Path(td) / "custom_vit_model"
+            live.mkdir()
+            (live / "config.json").write_text('{"model_type": "vit", "num_labels": 2}', encoding="utf-8")
+            (live / "model.safetensors").write_bytes(b"V1_BASE_BYTES")
+            (live / "calibration_params.json").write_text('{"optimal_threshold_tau": 0.72}', encoding="utf-8")
+
+            staged_weights = b"V2_STAGED_SAFE_BYTES"
+            staged_sha = hashlib.sha256(staged_weights).hexdigest()[:16]
+
+            def _fake_download(repo_id, dest, revision):
+                (dest / "config.json").write_text('{"model_type": "vit", "num_labels": 2}', encoding="utf-8")
+                (dest / "model.safetensors").write_bytes(staged_weights)
+
+            app = Flask(__name__)
+            app.register_blueprint(
+                create_colab_blueprint(
+                    reload_detector_fn=lambda full_reinit=False: reloads.append(full_reinit),
+                    emit_fn=lambda ev, d: emits.append((ev, d)),
+                    smoke_test_fn=lambda sdir: {"ok": (sdir / "model.safetensors").exists()},
+                    download_snapshot_fn=_fake_download,
+                )
+            )
+            client = app.test_client()
+            with patch("forensics_kernel.calibration_store.resolve_custom_vit_dir", return_value=live), patch.dict(
+                os.environ, {"COLAB_CALLBACK_SECRET": "cb-secret-25"}
+            ):
+                # Missing hf_revision -> 400
+                r_nopin = client.post(
+                    "/api/colab/callback",
+                    headers={"X-Colab-Secret": "cb-secret-25"},
+                    json={"hf_repo_id": "ThangCao106/custom-deepfake-vit"},
+                )
+                self.assertEqual(r_nopin.status_code, 400)
+
+                # Bad checksum -> 422 and live calibration MUST remain unchanged at 0.72
+                r_badsha = client.post(
+                    "/api/colab/callback",
+                    headers={"X-Colab-Secret": "cb-secret-25"},
+                    json={
+                        "hf_repo_id": "ThangCao106/custom-deepfake-vit",
+                        "hf_revision": "1234567abcdef",
+                        "model_sha256": "0000000000000000",
+                        "optimal_threshold_tau": 0.89,
+                        "sync_mode": True,
+                    },
+                )
+                self.assertEqual(r_badsha.status_code, 422)
+                self.assertEqual(json.loads((live / "calibration_params.json").read_text(encoding="utf-8"))["optimal_threshold_tau"], 0.72)
+
+                # Valid pinned revision + checksum -> 200 atomic promote
+                r_ok = client.post(
+                    "/api/colab/callback",
+                    headers={"X-Colab-Secret": "cb-secret-25"},
+                    json={
+                        "hf_repo_id": "ThangCao106/custom-deepfake-vit",
+                        "hf_revision": "abcdef1234567",
+                        "model_sha256": staged_sha,
+                        "optimal_threshold_tau": 0.84,
+                        "sync_mode": True,
+                    },
+                )
+                self.assertEqual(r_ok.status_code, 200)
+                self.assertEqual((live / "model.safetensors").read_bytes(), staged_weights)
+                self.assertEqual(json.loads((live / "calibration_params.json").read_text(encoding="utf-8"))["optimal_threshold_tau"], 0.84)
+
+                # Rollback restores V1 weights & calibration
+                r_rb = client.post("/api/colab/rollback", headers={"X-Colab-Secret": "cb-secret-25"})
+                self.assertEqual(r_rb.status_code, 200)
+                self.assertEqual((live / "model.safetensors").read_bytes(), b"V1_BASE_BYTES")
+                self.assertEqual(json.loads((live / "calibration_params.json").read_text(encoding="utf-8"))["optimal_threshold_tau"], 0.72)
 
 
 if __name__ == "__main__":

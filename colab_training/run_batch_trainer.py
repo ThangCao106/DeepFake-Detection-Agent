@@ -217,24 +217,45 @@ def main():
         except Exception as e3:
             print(f"⚠️ Audio FusionNet Training Notice: {e3}")
 
-    safety_passed = bool(model1_res.get("safety_passed", True)) if model1_res else True
+    from forensics_kernel.release_gate import evaluate_training_release_gate
+    gate = evaluate_training_release_gate(
+        model1_res,
+        min_auc=args.min_auc,
+        max_ece=args.max_ece,
+        require_custom_weights=True,
+        require_sha256=False,
+    )
+    safety_passed = bool(gate["approved"])
     hf_uploaded = False
+    hf_revision = ""
     if safety_passed:
         if hf_token and args.upload_hf and not args.no_upload_hf:
-            hf_uploaded = sync_manager.auto_upload_hf(model_dir=str(PROJECT_ROOT / "custom_vit_model"), hf_token=hf_token, force=True)
+            hf_uploaded = sync_manager.auto_upload_hf(
+                model_dir=str(PROJECT_ROOT / "custom_vit_model"),
+                hf_token=hf_token,
+                force=True,
+                model_type="general",
+            )
+            hf_revision = str((getattr(sync_manager, "last_upload_meta", {}) or {}).get("revision") or "")
             if model2_res:
-                sync_manager.auto_upload_hf(model_dir=str(PROJECT_ROOT / "human_vit_model"), hf_token=hf_token, force=True)
+                sync_manager.auto_upload_hf(
+                    model_dir=str(PROJECT_ROOT / "human_vit_model"),
+                    hf_token=hf_token,
+                    force=True,
+                    model_type="human",
+                )
 
         if args.callback_url and not args.no_notify:
             cb_payload = _build_callback_payload(
                 vit_res=model1_res,
                 audio_meta=audio_meta,
                 hf_repo_id=sync_manager.hf_repo if hf_uploaded else None,
+                hf_revision=hf_revision if hf_uploaded else None,
                 dataset_label=f"gdrive_batch:{','.join(target_dates)}",
             )
             sync_manager.notify_production_callback(api_base=args.callback_url, payload=cb_payload, callback_secret=cb_secret)
     else:
-        print("🛑 [OOD Safety Gate HOLD] Validation below threshold; cloud upload & server callback skipped.")
+        print(f"🛑 [OOD Safety Gate HOLD] Gate rejected promotion (reasons={gate['reasons']}). Cloud upload & server callback skipped.")
 
     sync_manager.sync_to_google_drive()
     if gh_token:

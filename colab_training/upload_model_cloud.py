@@ -71,16 +71,17 @@ def upload_model_to_hf(
     private=False,
     force=False,
     min_interval=DEFAULT_MIN_INTERVAL_SECONDS,
+    return_meta=False,
 ):
     token = (hf_token or os.environ.get("HF_TOKEN") or "").strip()
     if not token:
         print("[upload_cloud] Note: HF_TOKEN not set in environment or argument. Skipping upload.")
-        return False
+        return {"ok": False, "repo_id": repo_id, "revision": ""} if return_meta else False
 
     repo_id = repo_id or resolve_hf_repo_id(hf_token=token)
     if not os.path.exists(model_dir):
         print(f"[upload_cloud] Error: Model directory '{model_dir}' does not exist.")
-        return False
+        return {"ok": False, "repo_id": repo_id, "revision": ""} if return_meta else False
 
     now = time.time()
     last_time = _get_last_upload_time(model_dir)
@@ -88,7 +89,7 @@ def upload_model_to_hf(
     if not force and elapsed < min_interval:
         rem_min = (min_interval - elapsed) / 60
         print(f"[upload_cloud] ⏳ Throttling active: '{model_dir}' was uploaded {elapsed/60:.1f}m ago ({rem_min:.1f}m remaining).")
-        return True
+        return {"ok": True, "repo_id": repo_id, "revision": "", "throttled": True} if return_meta else True
 
     api = HfApi(token=token)
 
@@ -125,24 +126,36 @@ def upload_model_to_hf(
             print(f"[upload_cloud] Note on repo creation: {e_create}. Proceeding to upload...")
 
         print(f"[upload_cloud] Uploading folder '{model_dir}' to '{repo_id}'...")
-        api.upload_folder(
+        commit_info = api.upload_folder(
             folder_path=model_dir,
             repo_id=repo_id,
             repo_type="model",
             token=token,
         )
-        print(f"[upload_cloud] Upload Successful! Model is live at: https://huggingface.co/{repo_id}")
+        revision = str(
+            getattr(commit_info, "oid", None)
+            or str(getattr(commit_info, "commit_url", "") or "").rstrip("/").split("/")[-1]
+            or ""
+        ).strip()
+        if not revision:
+            try:
+                revision = str(api.repo_info(repo_id=repo_id, repo_type="model", token=token).sha or "").strip()
+            except Exception:
+                revision = ""
+        print(f"[upload_cloud] Upload Successful! Model is live at: https://huggingface.co/{repo_id} (revision={revision or 'unknown'})")
         _record_upload_time(model_dir)
+        if return_meta:
+            return {"ok": True, "repo_id": repo_id, "revision": revision}
         return True
     except Exception as e:
         err_str = str(e)
         if "429" in err_str or "rate limit" in err_str.lower():
             print("[upload_cloud] ⚠️ HUGGING FACE COMMIT RATE LIMIT REACHED (429). Local weights are preserved.")
             _record_upload_time(model_dir)
-            return False
+            return {"ok": False, "repo_id": repo_id, "revision": "", "rate_limited": True} if return_meta else False
 
         print(f"\n[upload_cloud] Upload failed: {e}")
-        return False
+        return {"ok": False, "repo_id": repo_id, "revision": "", "error": err_str} if return_meta else False
 
 
 if __name__ == "__main__":

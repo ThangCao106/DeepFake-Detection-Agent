@@ -1,0 +1,171 @@
+name: GPU Train & Promote General Vision Checkpoint (Versioned Closed-Loop)
+
+on:
+  workflow_run:
+    workflows: ["Scheduled Multi-Source Training Corpus Crawler (Scale-Up)"]
+    types:
+      - completed
+  workflow_dispatch:
+    inputs:
+      dataset_version:
+        description: 'Target dataset_version override (leave empty to read report_colab/corpus/corpus_summary.json)'
+        required: false
+        default: ''
+      epochs:
+        description: 'Fine-tuning epochs'
+        required: false
+        default: '4'
+      batch_size:
+        description: 'Batch size'
+        required: false
+        default: '16'
+      min_auc:
+        description: 'Hard floor ROC-AUC on locked cal/test'
+        required: false
+        default: '0.70'
+      max_ece:
+        description: 'Hard ceiling ECE on locked cal/test'
+        required: false
+        default: '0.15'
+      promote_production:
+        description: 'Upload verified weights to HF & trigger pinned callback on deeptrace.io.vn?'
+        required: false
+        default: true
+        type: boolean
+      force_retrain:
+        description: 'Retrain even if active dataset_version was already promoted?'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gpu-train-promote-general-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify-dataset-snapshot:
+    name: 1. Validate Versioned Dataset Snapshot & Dedup State
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    outputs:
+      should_train: ${{ steps.check.outputs.should_train }}
+      dataset_version: ${{ steps.check.outputs.dataset_version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check snapshot readiness and dataset_version deduplication
+        id: check
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          s = json.loads(Path("report_colab/corpus/corpus_summary.json").read_text(encoding="utf-8"))
+          dv = os.environ.get("INPUT_DV", "").strip() or str(s.get("dataset_version") or "")
+          sr = s.get("snapshot_readiness") or {}
+          ready = bool(sr.get("snapshot_ready"))
+          gate_file = Path("report_colab/promotion_gate/general_promotion_gate_latest.json")
+          prev_dv = ""
+          if gate_file.exists():
+              prev_dv = str(json.loads(gate_file.read_text(encoding="utf-8")).get("dataset_version") or "")
+          force = os.environ.get("FORCE_RETRAIN", "false").lower() == "true"
+          should = ready and bool(dv) and (force or dv != prev_dv)
+          print(f"dataset_version={dv}, snapshot_ready={ready}, prev_promoted={prev_dv}, should_train={should}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"dataset_version={dv}\n")
+              fh.write(f"should_train={'true' if should else 'false'}\n")
+          PY
+        env:
+          INPUT_DV: ${{ github.event.inputs.dataset_version || '' }}
+          FORCE_RETRAIN: ${{ github.event.inputs.force_retrain || 'false' }}
+
+  train-and-promote-general:
+    name: 2. Train General Vision on Self-Hosted GPU & Promote via Non-Fallback Gate
+    needs: verify-dataset-snapshot
+    # Requires a self-hosted GPU runner labeled [self-hosted, gpu] OR manual workflow_dispatch with vars.ENABLE_SELF_HOSTED_GPU_CI == 'true'
+    if: ${{ needs.verify-dataset-snapshot.outputs.should_train == 'true' && (vars.ENABLE_SELF_HOSTED_GPU_CI == 'true' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ${{ vars.GPU_RUNNER_LABEL || 'self-hosted' }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: true
+
+      - name: Hydrate Portable Media Snapshot (if missing locally)
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os, tarfile
+          from pathlib import Path
+          from huggingface_hub import hf_hub_download
+          dv = os.environ["DATASET_VERSION"]
+          tar_name = f"corpus_media_snapshot_{dv}.tar.gz"
+          try:
+              local_tar = hf_hub_download(
+                  repo_id="ThangCao106/deeptrace-training-corpus",
+                  filename=tar_name,
+                  repo_type="dataset",
+                  token=os.environ.get("HF_TOKEN") or False,
+              )
+              with tarfile.open(local_tar, "r:gz") as tf:
+                  tf.extractall(Path("report_colab/corpus"))
+              print(f"Extracted {tar_name} -> report_colab/corpus")
+          except Exception as exc:
+              print(f"HF snapshot download notice (using local corpus shards if present): {exc}")
+          PY
+        env:
+          DATASET_VERSION: ${{ needs.verify-dataset-snapshot.outputs.dataset_version }}
+
+      - name: Train General Vision Stream & Evaluate Non-Fallback Promotion Gate
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          COLAB_CALLBACK_SECRET: ${{ secrets.COLAB_CALLBACK_SECRET }}
+        run: |
+          python colab_training/train_general.py \
+            --epochs "${{ github.event.inputs.epochs || '4' }}" \
+            --batch-size "${{ github.event.inputs.batch_size || '16' }}" \
+            --output-dir custom_vit_model
+          python benchmark/eval_general_promotion_gate.py \
+            --min-auc "${{ github.event.inputs.min_auc || '0.70' }}" \
+            --max-ece "${{ github.event.inputs.max_ece || '0.15' }}" \
+            --dataset-version "${{ needs.verify-dataset-snapshot.outputs.dataset_version }}" \
+            --fail-on-reject
+
+      - name: Upload Pinned Checkpoint to HF & Trigger Verified Callback
+        if: ${{ github.event.inputs.promote_production != false }}
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          COLAB_CALLBACK_SECRET: ${{ secrets.COLAB_CALLBACK_SECRET }}
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          from colab_training.colab_dataset_pipeline import ColabAutoSyncManager
+          from colab_training.colab_auto_runner import _build_callback_payload
+          gate = json.loads(Path("report_colab/promotion_gate/general_promotion_gate_latest.json").read_text(encoding="utf-8"))
+          assert gate.get("promotion_approved") is True, f"Promotion gate rejected: {gate}"
+          sync = ColabAutoSyncManager()
+          ok = sync.auto_upload_hf(model_dir="custom_vit_model", model_type="general", force=True)
+          assert ok and sync.last_upload_meta.get("revision"), f"Pinned HF upload failed: {sync.last_upload_meta}"
+          payload = _build_callback_payload(
+              vit_res={
+                  "safety_passed": True,
+                  "model_sha256": gate["candidate"]["model_sha256"],
+                  "auc_score": gate["candidate"]["roc_auc"],
+                  "ece_score": gate["candidate"]["ece"],
+                  "optimal_threshold_tau": gate["candidate"]["tau_youden"],
+              },
+              audio_meta=None,
+              hf_repo_id=sync.last_upload_meta["repo_id"],
+              hf_revision=sync.last_upload_meta["revision"],
+              dataset_label=f"ci_gpu:{gate.get('dataset_version')}",
+          )
+          payload["sync_mode"] = True
+          assert sync.notify_production_callback(api_base="https://deeptrace.io.vn", payload=payload)
+          PY

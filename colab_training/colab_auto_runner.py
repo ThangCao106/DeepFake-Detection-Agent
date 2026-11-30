@@ -141,6 +141,7 @@ def _build_callback_payload(
     audio_meta: dict | None,
     hf_repo_id: str | None,
     dataset_label: str,
+    hf_revision: str | None = None,
 ) -> dict:
     """Assemble calibrated multimodal payload (2-Param Platt, Conformal Band, SHA-256) for POST /api/colab/callback."""
     payload = {
@@ -180,6 +181,8 @@ def _build_callback_payload(
         }
     if hf_repo_id:
         payload["hf_repo_id"] = hf_repo_id
+    if hf_revision:
+        payload["hf_revision"] = hf_revision
     return payload
 
 
@@ -345,20 +348,41 @@ def run_burst_all_streams(
     except Exception as exc_aud:
         print(f"[burst_runner] ⚠️ Audio FusionNet stream notice: {exc_aud}")
 
-    # OOD Safety Gate before publishing weights to Hugging Face & Production
-    safety_passed = bool(vit_res.get("safety_passed", True)) if vit_res else True
+    # Fail-closed OOD Safety Gate before publishing weights to Hugging Face & Production
+    from forensics_kernel.release_gate import evaluate_training_release_gate
+    gate = evaluate_training_release_gate(
+        vit_res,
+        min_auc=min_auc,
+        max_ece=max_ece,
+        require_custom_weights=True,
+        require_sha256=False,
+    )
+    safety_passed = bool(gate["approved"])
     hf_uploaded = False
+    hf_revision = ""
     if safety_passed:
         if hf_token and upload_hf:
-            hf_uploaded = sync_manager.auto_upload_hf(model_dir=str(PROJECT_ROOT / "custom_vit_model"), hf_token=hf_token, force=True)
+            hf_uploaded = sync_manager.auto_upload_hf(
+                model_dir=str(PROJECT_ROOT / "custom_vit_model"),
+                hf_token=hf_token,
+                force=True,
+                model_type="general",
+            )
+            hf_revision = str((getattr(sync_manager, "last_upload_meta", {}) or {}).get("revision") or "")
             if human_res:
-                sync_manager.auto_upload_hf(model_dir=str(PROJECT_ROOT / "human_vit_model"), hf_token=hf_token, force=True)
+                sync_manager.auto_upload_hf(
+                    model_dir=str(PROJECT_ROOT / "human_vit_model"),
+                    hf_token=hf_token,
+                    force=True,
+                    model_type="human",
+                )
 
         if notify_server and callback_url:
             cb_payload = _build_callback_payload(
                 vit_res=vit_res,
                 audio_meta=audio_meta,
                 hf_repo_id=sync_manager.hf_repo if hf_uploaded else None,
+                hf_revision=hf_revision if hf_uploaded else None,
                 dataset_label=f"burst:{dataset_key}",
             )
             sync_manager.notify_production_callback(
@@ -368,8 +392,8 @@ def run_burst_all_streams(
             )
     else:
         print(
-            f"🛑 [OOD Safety Gate HOLD] Model promotion blocked (AUC={vit_res.get('auc')} < {min_auc} "
-            f"or ECE={vit_res.get('ece_score')} > {max_ece}). Production weights untouched."
+            f"🛑 [OOD Safety Gate HOLD] Model promotion blocked (reasons={gate['reasons']}, "
+            f"AUC={gate.get('auc')}, ECE={gate.get('ece')}). Production weights untouched."
         )
 
     sync_manager.sync_to_google_drive()
@@ -489,18 +513,42 @@ def run_colab_auto_pipeline(
             except Exception as e_hum:
                 print(f"[colab_runner] Human Biometrics notice: {e_hum}")
 
+    from forensics_kernel.release_gate import evaluate_training_release_gate
+    if modality != "AUDIO" and target in ("general", "all"):
+        gate = evaluate_training_release_gate(
+            vit_res,
+            min_auc=min_auc,
+            max_ece=max_ece,
+            require_custom_weights=True,
+            require_sha256=False,
+        )
+        safety_passed = bool(gate["approved"])
+    else:
+        safety_passed = bool(audio_meta) if modality == "AUDIO" else True
+
     hf_uploaded = False
+    hf_revision = ""
     if safety_passed and hf_token and upload_hf:
         if target in ("general", "all") or modality == "AUDIO":
-            hf_uploaded = sync_manager.auto_upload_hf(model_dir=str(PROJECT_ROOT / "custom_vit_model"), hf_token=hf_token)
+            hf_uploaded = sync_manager.auto_upload_hf(
+                model_dir=str(PROJECT_ROOT / "custom_vit_model"),
+                hf_token=hf_token,
+                model_type="general",
+            )
+            hf_revision = str((getattr(sync_manager, "last_upload_meta", {}) or {}).get("revision") or "")
         if target in ("human", "all") and modality != "AUDIO":
-            sync_manager.auto_upload_hf(model_dir=str(PROJECT_ROOT / "human_vit_model"), hf_token=hf_token)
+            sync_manager.auto_upload_hf(
+                model_dir=str(PROJECT_ROOT / "human_vit_model"),
+                hf_token=hf_token,
+                model_type="human",
+            )
 
     if safety_passed and notify_server and callback_url and upload_hf:
         cb_payload = _build_callback_payload(
             vit_res=vit_res,
             audio_meta=audio_meta,
             hf_repo_id=sync_manager.hf_repo if hf_uploaded else None,
+            hf_revision=hf_revision if hf_uploaded else None,
             dataset_label=f"{modality.lower()}:{dataset_key}",
         )
         sync_manager.notify_production_callback(api_base=callback_url, payload=cb_payload, callback_secret=callback_secret)

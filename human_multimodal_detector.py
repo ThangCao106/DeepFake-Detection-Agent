@@ -162,13 +162,54 @@ class HumanMultiModalDetector:
     Unified Tri-Stream Human Deepfake Detector with ECE Probability Calibration.
     """
 
-    def __init__(self, temperature=1.6178, decision_threshold=0.8118):
+    def __init__(self, temperature=1.6178, decision_threshold=0.8118, human_weights_path: Optional[str] = None):
         self.face_branch = HumanFaceWaveletBranch()
         self.corneal_branch = CornealReflectionBranch()
         self.voice_branch = HumanVoiceSSLBranch()
         self.video_branch = HumanVideoTemporalBranch()
         self.temperature = temperature
         self.decision_threshold = decision_threshold
+        self._fusion_head = None
+        self.using_human_weights = False
+        self.human_weights_sha256 = ""
+        self.human_weights_path = ""
+        self._try_load_human_biometric_weights(human_weights_path)
+
+    def _try_load_human_biometric_weights(self, explicit_path: Optional[str] = None) -> bool:
+        """Load trained BiometricFusionHead weights (`human_vit_model/weights_human.pt`) when present."""
+        import hashlib
+        from pathlib import Path
+        root = Path(__file__).resolve().parent
+        candidates = [
+            Path(explicit_path) if explicit_path else None,
+            root / "human_vit_model" / "weights_human.pt",
+            Path("/app/human_vit_model/weights_human.pt"),
+        ]
+        target = next((p for p in candidates if p is not None and p.exists() and p.is_file() and p.stat().st_size > 0), None)
+        if target is None:
+            return False
+        try:
+            import torch
+            from colab_training.train_human import BiometricFusionHead
+            ckpt = torch.load(str(target), map_location="cpu", weights_only=False)
+            head = BiometricFusionHead()
+            state = ckpt.get("model_state") if isinstance(ckpt, dict) and "model_state" in ckpt else ckpt
+            if isinstance(state, dict):
+                head.load_state_dict(state, strict=False)
+                head.eval()
+                self._fusion_head = head
+                self.using_human_weights = True
+                self.human_weights_path = str(target)
+                self.human_weights_sha256 = hashlib.sha256(target.read_bytes()).hexdigest()[:16]
+                if isinstance(ckpt, dict):
+                    if ckpt.get("temperature_calibrated"):
+                        self.temperature = float(ckpt["temperature_calibrated"])
+                    if ckpt.get("threshold_calibrated"):
+                        self.decision_threshold = float(ckpt["threshold_calibrated"])
+                return True
+        except Exception as exc:
+            print(f"[warning] Could not load weights_human.pt ({target}): {exc}")
+        return False
 
     def calibrate_probability(self, raw_logit: float) -> float:
         """Applies Platt Temperature Scaling: P(y=1|x) = sigmoid(z / T*)."""
@@ -243,6 +284,8 @@ class HumanMultiModalDetector:
             "media_path": str(media_path),
             "modality": modality,
             "evaluation_mode": eval_mode,
+            "using_human_weights": self.using_human_weights,
+            "human_weights_sha256": self.human_weights_sha256,
             "raw_logit": round(raw_logit, 4),
             "calibrated_probability": round(calibrated_prob, 4),
             "platt_temperature_T": self.temperature,

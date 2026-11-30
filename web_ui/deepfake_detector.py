@@ -2283,6 +2283,9 @@ class DeepfakeDetector:
         self._audio_neural_model = None
         self._audio_feature_extractor = None
         self._audio_fusionnet_model = None
+        self._video_mil_model = None
+        self.using_video_mil_weights = False
+        self.video_mil_sha256 = ""
 
         # Hot-load merged continual-feedback weights if promoted from FeedbackWeightUpdater
         merged_fb_weights = os.path.join(custom_dir, "feedback_merged_weights.pt")
@@ -2324,7 +2327,38 @@ class DeepfakeDetector:
         else:
             self.human_detector = None
 
+        self._load_video_temporal_mil()
         print("[info] DeepfakeDetector initialized successfully.")
+
+    def _load_video_temporal_mil(self) -> bool:
+        """Load trained TemporalAttentionMIL checkpoint (`video_temporal_mil.pt`) when present."""
+        import hashlib
+        custom_dir = str(getattr(self, "custom_dir", "") or "")
+        if not custom_dir:
+            return False
+        mil_path = os.path.join(custom_dir, "video_temporal_mil.pt")
+        if not os.path.exists(mil_path) or os.path.getsize(mil_path) <= 0:
+            return False
+        try:
+            from colab_training.temporal_mil_video import TemporalAttentionMIL
+            ckpt = torch.load(mil_path, map_location=self.device, weights_only=False)
+            feat_dim = int(ckpt.get("feat_dim", 64)) if isinstance(ckpt, dict) else 64
+            hidden_dim = int(ckpt.get("hidden_dim", 128)) if isinstance(ckpt, dict) else 128
+            state = ckpt.get("state_dict") if isinstance(ckpt, dict) and "state_dict" in ckpt else ckpt
+            if isinstance(state, dict):
+                mil_model = TemporalAttentionMIL(feat_dim=feat_dim, hidden_dim=hidden_dim)
+                mil_model.load_state_dict(state, strict=False)
+                mil_model.to(self.device)
+                mil_model.eval()
+                self._video_mil_model = mil_model
+                self.using_video_mil_weights = True
+                with open(mil_path, "rb") as f:
+                    self.video_mil_sha256 = hashlib.sha256(f.read()).hexdigest()[:16]
+                print(f"[info] Loaded TemporalAttentionMIL weights from: {mil_path} (sha256={self.video_mil_sha256})")
+                return True
+        except Exception as mil_err:
+            print(f"[warning] Could not load video_temporal_mil.pt: {mil_err}")
+        return False
 
     def reload_calibration_params(self):
         """
@@ -3623,7 +3657,9 @@ class DeepfakeDetector:
                     "fps": round(fps, 2),
                     "duration_seconds": round(duration_sec, 2),
                     "analyzed_frames_count": len(frame_results),
-                    "has_human_detected": has_human_video
+                    "has_human_detected": has_human_video,
+                    "using_video_mil_weights": bool(getattr(self, "using_video_mil_weights", False)),
+                    "video_mil_sha256": str(getattr(self, "video_mil_sha256", "")),
                 },
                 "multi_dimensional_evidence": {
                     "frame_by_frame_analysis": frame_results,

@@ -93,7 +93,8 @@ jobs:
             --images "$CRAWL_NUM_IMAGES" \
             --videos "$CRAWL_NUM_VIDEOS" \
             --audios "$CRAWL_NUM_AUDIOS" \
-            --fakes "$CRAWL_NUM_FAKES"
+            --fakes "$CRAWL_NUM_FAKES" \
+            --mode crawl_only
 
       - name: 5. Commit and Push Updated Manifests & Reports
         env:
