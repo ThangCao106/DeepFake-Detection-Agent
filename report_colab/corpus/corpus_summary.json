@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-11-30T08:19:20Z",
-  "dataset_version": "v20261130-4d40eefd47",
-  "offline_local_only": true,
+  "generated_at_utc": "2026-11-30T12:45:21Z",
+  "dataset_version": "v20261130-ae424325ae",
+  "offline_local_only": false,
   "split_protocol": "ORIGIN_GROUPED_DISJOINT_70_15_15",
   "snapshot_readiness": {
     "snapshot_ready": true,
@@ -13,40 +13,40 @@
     "relative_paths_enforced": true
   },
   "leakage_audit": {
-    "train_samples": 478,
-    "cal_val_samples": 93,
-    "test_locked_samples": 114,
-    "train_origins": 125,
-    "cal_val_origins": 25,
-    "test_locked_origins": 31,
+    "train_samples": 457,
+    "cal_val_samples": 85,
+    "test_locked_samples": 111,
+    "train_origins": 103,
+    "cal_val_origins": 20,
+    "test_locked_origins": 26,
     "train_cal_overlap": 0,
     "train_test_overlap": 0,
     "cal_test_overlap": 0,
     "status": "ZERO_LEAKAGE_VERIFIED"
   },
   "split_counts": {
-    "train": 478,
-    "cal_val": 93,
-    "test_locked": 114
+    "train": 457,
+    "cal_val": 85,
+    "test_locked": 111
   },
-  "total_images": 685,
-  "real_images": 185,
+  "total_images": 653,
+  "real_images": 153,
   "fake_images": 500,
   "sbi_counterfactuals": 500,
-  "total_audios": 52,
+  "total_audios": 40,
   "source_breakdown": {
-    "local_verified_vn_pool": 185,
+    "local_verified_vn_pool": 153,
     "sbi_vietnamese_counterfactual": 500
   },
   "cohort_breakdown": {
-    "vn_id_official": 80,
-    "vn_mature_aging": 86,
-    "vn_occlusion_glasses_mask": 65,
-    "vn_selfie_lifestyle": 391,
-    "vn_street_outdoor": 63
+    "vn_id_official": 85,
+    "vn_mature_aging": 93,
+    "vn_occlusion_glasses_mask": 73,
+    "vn_selfie_lifestyle": 325,
+    "vn_street_outdoor": 77
   },
   "image_manifest_path": "report_colab/corpus/training_corpus_manifest.jsonl",
   "audio_manifest_path": "report_colab/corpus/audio_corpus_manifest.jsonl",
-  "media_bundle_file": "",
-  "media_bundle_sha256": ""
+  "media_bundle_file": "corpus_media_snapshot_v20261130-ae424325ae.tar.gz",
+  "media_bundle_sha256": "0f37cb8342070183509951f20470303a9e88df72df79ea5fc22cc28346a3b1ee"
 }
