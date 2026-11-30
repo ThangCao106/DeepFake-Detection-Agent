@@ -99,6 +99,7 @@ jobs:
       - name: Hydrate Portable Media Snapshot (if missing locally)
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          DATASET_VERSION: ${{ needs.verify-dataset-snapshot.outputs.dataset_version }}
         run: |
           python - <<'PY'
           import os, tarfile
@@ -119,8 +120,6 @@ jobs:
           except Exception as exc:
               print(f"HF snapshot download notice (using local corpus shards if present): {exc}")
           PY
-        env:
-          DATASET_VERSION: ${{ needs.verify-dataset-snapshot.outputs.dataset_version }}
 
       - name: Train General Vision Stream & Evaluate Non-Fallback Promotion Gate
         env:
