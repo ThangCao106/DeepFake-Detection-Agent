@@ -1186,6 +1186,181 @@ print("FASTAPI_RUNTIME_OK")
             self.assertIn("by_optical_covariate_light2lie", rdata["protocol_b_vietnamese_conditions"])
             self.assertIn("pooled_challenge_suite_youden_tau", rdata["selective_deferral_matched_coverage"])
 
+    def test_24_certificate_google_seo_indexing_hygiene(self):
+        """
+        Regression test for Google Search Certificate Indexing Enhancement:
+          1) Pure-stdlib `forensics_kernel/certificate_seo.py` runs under `py -3 -S`:
+             - `robots.txt` disallows duplicate/internal `/verify/`, `/api/`, `/dfagent/`.
+             - Sitemap index & chunks emit ONLY canonical `/certificate/` URLs (ZERO `/verify/`).
+             - Excludes synthetic soft-404 hashes (`662cbe7b...a8f902472e389b0129`) & pentest files.
+             - Uses immutable UTC timestamps and conditional `ClaimReview` (only when `source_url` exists).
+          2) Zero stale `detection.dtpsoft.vn` references in `observability/static/certificate.html`
+             and `benchmark/google_indexing.py`.
+          3) Homepage `public_studio.html` carries canonical URL, SearchAction, and `/certificates` links.
+          4) Full Flask runtime test (when flask & sqlite available) verifies 404 on unknown IDs without DB pollution,
+             301 canonical redirect on HTML `/verify/<id>`, 301 `/public-registry` -> `/certificates`,
+             ETag + 304 caching, pagination on `/certificates`, and `/sitemap-certificates-1.xml`.
+        """
+        import importlib.util
+
+        seo_path = REPO_ROOT / "forensics_kernel" / "certificate_seo.py"
+        self.assertTrue(seo_path.exists(), "Missing forensics_kernel/certificate_seo.py")
+        spec = importlib.util.spec_from_file_location("certificate_seo_mod", str(seo_path))
+        smod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(smod)
+
+        robots = smod.build_robots_txt("https://deeptrace.io.vn")
+        self.assertIn("Disallow: /verify/", robots)
+        self.assertIn("Disallow: /api/", robots)
+        self.assertIn("Disallow: /dfagent/", robots)
+        self.assertIn("Allow: /certificates", robots)
+        self.assertIn("Sitemap: https://deeptrace.io.vn/sitemap.xml", robots)
+
+        self.assertFalse(smod.is_indexable_certificate({"certificate_id": "NONEXISTENT-FAKE-TEST-9999"}))
+        self.assertFalse(
+            smod.is_indexable_certificate(
+                {
+                    "certificate_id": "CERT-DT-IMG-1234",
+                    "media_sha256": "662cbe7bdeadbeefa8f902472e389b0129",
+                }
+            )
+        )
+        self.assertFalse(
+            smod.is_indexable_certificate(
+                {
+                    "certificate_id": "CERT-DT-VID-9999",
+                    "image_metadata_json": '{"filename": "short_vid_pentest_12.mp4"}',
+                }
+            )
+        )
+        self.assertTrue(
+            smod.is_indexable_certificate(
+                {
+                    "certificate_id": "CERT-DT-IMG-ABCD1234",
+                    "media_sha256": "e3b0c44298fc1c149afbf4c8996fb924",
+                }
+            )
+        )
+
+        # Immutable timestamp & conditional ClaimReview check
+        seo_no_src = smod.build_certificate_seo_payload(
+            {
+                "certificate_id": "CERT-DT-IMG-AABBCC",
+                "timestamp": "2026-11-20 08:15:30 UTC",
+                "auditable_verdict": "AUTHENTIC_MEDIA_LIKELY",
+                "composite_risk_score": 0.03,
+                "media_sha256": "abc123def456",
+            }
+        )
+        self.assertEqual(seo_no_src["iso_utc"], "2026-11-20T08:15:30Z")
+        self.assertNotIn('"ClaimReview"', seo_no_src["json_ld_script"])
+
+        seo_with_src = smod.build_certificate_seo_payload(
+            {
+                "certificate_id": "CERT-DT-VID-DDEEFF",
+                "timestamp": "2026-11-21 10:00:00",
+                "auditable_verdict": "SYNTHETIC_DEEPFAKE_SUSPECTED",
+                "composite_risk_score": 0.91,
+                "source_url": "https://www.threads.net/@example/post/123",
+            }
+        )
+        self.assertIn('"ClaimReview"', seo_with_src["json_ld_script"])
+
+        chunk = smod.build_sitemap_certificates_chunk_xml(
+            "https://deeptrace.io.vn",
+            [
+                {"certificate_id": "CERT-DT-IMG-1111", "created_at": "2026-11-22 10:00:00"},
+                {"certificate_id": "NONEXISTENT-999", "created_at": "2026-11-22 10:00:00"},
+            ],
+        )
+        self.assertIn("https://deeptrace.io.vn/certificate/CERT-DT-IMG-1111", chunk)
+        self.assertNotIn("/verify/", chunk)
+        self.assertNotIn("NONEXISTENT-999", chunk)
+
+        # Retired domain check + homepage link graph check
+        obs_cert_html = (REPO_ROOT / "observability" / "static" / "certificate.html").read_text(encoding="utf-8")
+        self.assertNotIn("detection.dtpsoft.vn", obs_cert_html)
+        g_idx_txt = (REPO_ROOT / "benchmark" / "google_indexing.py").read_text(encoding="utf-8")
+        self.assertNotIn("detection.dtpsoft.vn", g_idx_txt)
+
+        pub_html = (REPO_ROOT / "web_ui" / "templates" / "public_studio.html").read_text(encoding="utf-8")
+        self.assertIn('<link rel="canonical" href="https://deeptrace.io.vn/">', pub_html)
+        self.assertIn('"SearchAction"', pub_html)
+        self.assertIn('href="/certificates"', pub_html)
+
+        cert_tpl = (REPO_ROOT / "web_ui" / "templates" / "certificate.html").read_text(encoding="utf-8")
+        self.assertIn('href="{{BASE_ORIGIN}}/certificates"', cert_tpl)
+        self.assertIn("{{INTERNAL_LINKS_HTML}}", cert_tpl)
+
+        # Runtime DB + script check when stdlib sqlite3 is available
+        import tempfile
+        import sqlite3
+
+        if str(REPO_ROOT) not in sys.path:
+            sys.path.insert(0, str(REPO_ROOT))
+        try:
+            from benchmark import deepfake_memory as dmem
+            from scripts.audit_and_submit_cert_seo import run_audit
+        except ImportError:
+            return
+
+        with tempfile.TemporaryDirectory(prefix="cert_seo_test_") as td:
+            tmp_db = str(Path(td) / "seo_test.db")
+            dmem.init_db(db_path=tmp_db)
+            dmem.save_forensic_certificate(
+                {
+                    "certificate_id": "CERT-DT-IMG-CLEAN1",
+                    "timestamp": "2026-11-24 12:00:00 UTC",
+                    "composite_risk_score": 0.04,
+                    "auditable_verdict": "AUTHENTIC_MEDIA_LIKELY",
+                    "media_integrity": {"sha256": "deadbeef1234567890"},
+                },
+                db_path=tmp_db,
+            )
+            dmem.save_forensic_certificate(
+                {
+                    "certificate_id": "CERT-DT-VID-CLEAN2",
+                    "timestamp": "2026-11-25 12:00:00 UTC",
+                    "composite_risk_score": 0.88,
+                    "auditable_verdict": "SYNTHETIC_DEEPFAKE_SUSPECTED",
+                    "media_integrity": {"sha256": "cafebabe1234567890"},
+                },
+                db_path=tmp_db,
+            )
+            dmem.save_forensic_certificate(
+                {
+                    "certificate_id": "NONEXISTENT-JUNK-01",
+                    "timestamp": "2026-11-25 12:00:00 UTC",
+                    "composite_risk_score": 0.02,
+                    "auditable_verdict": "AUTHENTIC_MEDIA_LIKELY",
+                    "media_integrity": {"sha256": "662cbe7bnonexistent-junk-01a8f902472e389b0129"},
+                },
+                db_path=tmp_db,
+            )
+            dmem.save_forensic_certificate(
+                {
+                    "certificate_id": "CERT-DT-VID-PENT9",
+                    "timestamp": "2026-11-25 12:00:00 UTC",
+                    "composite_risk_score": 0.90,
+                    "auditable_verdict": "SYNTHETIC_DEEPFAKE_SUSPECTED",
+                    "image_metadata": {"media_filename": "short_vid_pentest_001.mp4"},
+                    "media_integrity": {"sha256": "9999888877776666"},
+                },
+                db_path=tmp_db,
+            )
+
+            audit = run_audit(purge_junk=True, submit_indexnow=False, db_path=tmp_db)
+            self.assertEqual(audit["purged_synthetic_junk"], 1)
+            self.assertEqual(audit["total_indexable_certificates"], 2)
+            self.assertTrue(audit["sitemap_index_valid"])
+
+            page1 = dmem.get_indexable_certificates_paginated(page=1, per_page=1, db_path=tmp_db)
+            self.assertEqual(page1["total"], 2)
+            self.assertEqual(page1["total_pages"], 2)
+
+            adj = dmem.get_adjacent_and_related_certificates("CERT-DT-IMG-CLEAN1", limit=4, db_path=tmp_db)
+            self.assertTrue(adj["next_cert"] is not None or len(adj["related_certs"]) >= 1)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

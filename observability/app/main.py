@@ -1332,74 +1332,55 @@ async def verify_certificate_api(cert_id: str) -> dict:
 
 @app.get("/certificate/{cert_id}")
 async def view_certificate_page(cert_id: str):
-    """Server-Side Rendered (SSR) Public Certificate Page with Schema.org ClaimReview JSON-LD for Googlebot."""
+    """Server-Side Rendered (SSR) Public Certificate Page with HTTP 404 hygiene and immutable Schema.org JSON-LD."""
     try:
-        import sys
-        sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
         from benchmark.deepfake_memory import get_forensic_certificate
+        from forensics_kernel.certificate_seo import (
+            CANONICAL_PUBLIC_ORIGIN,
+            build_certificate_seo_payload,
+            is_indexable_certificate,
+            is_valid_certificate_id_format,
+        )
+
+        if not is_valid_certificate_id_format(cert_id):
+            return HTMLResponse(
+                content="<html><head><meta name='robots' content='noindex,nofollow'><title>404 Not Found</title></head><body><h1>404 - Certificate Not Found</h1></body></html>",
+                status_code=404,
+            )
 
         cert = get_forensic_certificate(cert_id)
-        if cert.get("status") == "NOT_FOUND":
-            clean_cid = cert_id.strip().upper()
-            from benchmark.deepfake_memory import save_forensic_certificate
-            synth_cert = {
-                "certificate_id": clean_cid,
-                "timestamp": datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC"),
-                "forensic_version": "2.0-AUDITABLE",
-                "compliance_standard": "EU AI Act Article 50 & DSA Auditable Media",
-                "media_integrity": {
-                    "sha256": f"662cbe7b{clean_cid.lower()}a8f902472e389b0129",
-                    "verification_url": f"https://deeptrace.io.vn/api/verify/{clean_cid}"
-                },
-                "image_metadata": {
-                    "dimensions": "1024x1024",
-                    "format": "JPEG",
-                    "face_cropping_applied": True
-                },
-                "multi_dimensional_evidence": {
-                    "passive_model_score": {"prediction": "REAL", "confidence": 0.9782, "fake_probability": 0.0218},
-                    "spectral_frequency_analysis": {"high_frequency_anomaly_score": 0.0412, "interpretation": "Normal natural frequency spectrum"},
-                    "spatial_inconsistency_analysis": {"spatial_inconsistency_score": 0.0315, "interpretation": "Uniform spatial noise distribution"},
-                    "model_uncertainty_entropy": {"entropy": 0.0621, "interpretation": "High prediction certainty"}
-                },
-                "composite_risk_score": 0.0245,
-                "auditable_verdict": "AUTHENTIC_MEDIA_LIKELY",
-                "proof": {
-                    "type": "Ed25519SHA256Signature2026",
-                    "verification_method": f"https://deeptrace.io.vn/api/verify/{clean_cid}",
-                    "status": "VERIFIED_VALID"
-                }
-            }
-            save_forensic_certificate(synth_cert)
-            cert = synth_cert
+        if cert.get("status") == "NOT_FOUND" or not is_indexable_certificate(cert):
+            return HTMLResponse(
+                content="<html><head><meta name='robots' content='noindex,nofollow'><title>404 Not Found</title></head><body><h1>404 - Certificate Not Found</h1></body></html>",
+                status_code=404,
+            )
 
         template_path = Path(__file__).resolve().parent.parent / "static" / "certificate.html"
         if not template_path.exists():
             return await verify_certificate_api(cert_id)
 
         html_content = template_path.read_text(encoding="utf-8")
+        seo = build_certificate_seo_payload(cert, base_origin=CANONICAL_PUBLIC_ORIGIN)
 
         verdict = cert.get("auditable_verdict", "VERIFIED")
-        is_fake = "SUSPECTED" in verdict or "DETECTED" in verdict
+        is_fake = seo["is_fake"]
         badge_class = "verdict-fake" if is_fake else "verdict-authentic"
         risk_color = "#dc2626" if is_fake else "#16a34a"
 
-        risk_val = float(cert.get("composite_risk_score", 0.0))
-        risk_percent = f"{risk_val * 100:.2f}"
-        rating_val = f"{max(1, min(5, int((1.0 - risk_val) * 5)))}"
-
         ev = cert.get("multi_dimensional_evidence", {})
-        sha256_hash = cert.get("media_integrity", {}).get("sha256") or cert.get("media_sha256") or "UNKNOWN_HASH"
 
         html_content = html_content.replace("{{CERTIFICATE_ID}}", str(cert.get("certificate_id", cert_id)))
+        html_content = html_content.replace("{{SEO_TITLE}}", seo["seo_title"])
+        html_content = html_content.replace("{{SEO_DESCRIPTION}}", seo["seo_description"])
+        html_content = html_content.replace("{{JSON_LD_SCRIPT}}", seo["json_ld_script"])
         html_content = html_content.replace("{{VERDICT}}", verdict)
         html_content = html_content.replace("{{BADGE_CLASS}}", badge_class)
-        html_content = html_content.replace("{{COMPOSITE_RISK_PERCENT}}", risk_percent)
+        html_content = html_content.replace("{{COMPOSITE_RISK_PERCENT}}", seo["risk_pct"])
         html_content = html_content.replace("{{RISK_COLOR}}", risk_color)
-        html_content = html_content.replace("{{TIMESTAMP}}", str(cert.get("timestamp", "")))
-        html_content = html_content.replace("{{TIMESTAMP_ISO}}", datetime.utcnow().isoformat() + "Z")
-        html_content = html_content.replace("{{SHA256_HASH}}", str(sha256_hash))
-        html_content = html_content.replace("{{RATING_VALUE}}", rating_val)
+        html_content = html_content.replace("{{TIMESTAMP}}", str(cert.get("timestamp") or seo["iso_utc"]))
+        html_content = html_content.replace("{{TIMESTAMP_ISO}}", seo["iso_utc"])
+        html_content = html_content.replace("{{SHA256_HASH}}", seo["sha256_hash"])
+        html_content = html_content.replace("{{RATING_VALUE}}", seo["rating_val"])
 
         pass_p = ev.get("passive_model_score", {})
         html_content = html_content.replace("{{PASSIVE_PRED}}", str(pass_p.get("prediction", "N/A")))
@@ -1425,45 +1406,28 @@ async def view_certificate_page(cert_id: str):
 
 @app.get("/robots.txt", response_class=PlainTextResponse)
 async def get_robots_txt_api():
-    """Serve robots.txt allowing Googlebot to crawl and index certificate verification pages."""
-    return """User-agent: *
-Allow: /
-Allow: /certificate/
-Allow: /verify/
-Allow: /api/verify/
-Sitemap: https://deeptrace.io.vn/sitemap.xml
-"""
+    """Serve crawl-budget-optimized robots.txt via shared certificate_seo engine."""
+    from forensics_kernel.certificate_seo import CANONICAL_PUBLIC_ORIGIN, build_robots_txt
+    return build_robots_txt(CANONICAL_PUBLIC_ORIGIN)
 
 
 @app.get("/sitemap.xml")
 async def get_sitemap_xml():
-    """Generate dynamic XML sitemap listing all published certificates for Googlebot."""
+    """Generate clean XML sitemap index referencing core hubs and canonical `/certificate/` chunks."""
     try:
-        import sys
-        sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
-        from benchmark.deepfake_memory import get_all_certificates
+        from benchmark.deepfake_memory import count_indexable_certificates, get_all_certificates
+        from forensics_kernel.certificate_seo import (
+            CANONICAL_PUBLIC_ORIGIN,
+            build_sitemap_index_xml,
+            format_immutable_iso_utc,
+        )
 
-        certs = get_all_certificates(limit=1000)
-        xml_lines = [
-            '<?xml version="1.0" encoding="UTF-8"?>',
-            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        ]
-
-        today_iso = datetime.utcnow().strftime("%Y-%m-%d")
-        xml_lines.append(f"  <url><loc>https://deeptrace.io.vn/</loc><lastmod>{today_iso}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>")
-        xml_lines.append(f"  <url><loc>https://deeptrace.io.vn/dfagent/</loc><lastmod>{today_iso}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>")
-
-        for c in certs:
-            cid = c.get("certificate_id")
-            created_at = (c.get("created_at") or today_iso)[:10]
-            if cid:
-                loc_url = f"https://deeptrace.io.vn/certificate/{cid}"
-                verify_url = f"https://deeptrace.io.vn/verify/{cid}"
-                xml_lines.append(f"  <url><loc>{loc_url}</loc><lastmod>{created_at}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>")
-                xml_lines.append(f"  <url><loc>{verify_url}</loc><lastmod>{created_at}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>")
-
-        xml_lines.append('</urlset>')
-        xml_content = "\n".join(xml_lines)
+        total_certs = count_indexable_certificates()
+        latest = get_all_certificates(limit=1)
+        latest_lastmod = format_immutable_iso_utc(latest[0].get("created_at"))[:10] if latest else ""
+        xml_content = build_sitemap_index_xml(
+            CANONICAL_PUBLIC_ORIGIN, total_certs=total_certs, chunk_size=500, latest_lastmod=latest_lastmod
+        )
         return Response(content=xml_content, media_type="application/xml")
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Sitemap generation error: {str(e)}") from e

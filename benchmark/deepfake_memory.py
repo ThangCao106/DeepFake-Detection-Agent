@@ -554,26 +554,215 @@ def get_recent_forensic_certificates(limit: int = 15, exclude_pentest: bool = Tr
     return results
 
 
-def get_all_certificates(limit: int = 1000, db_path=None) -> list:
-    """Fetch list of all certificate summary records for dynamic XML sitemap generation."""
+_INDEXABLE_CERT_WHERE = """
+UPPER(certificate_id) LIKE 'CERT-%'
+AND UPPER(certificate_id) NOT LIKE '%NONEXISTENT%'
+AND UPPER(certificate_id) NOT LIKE '%FAKE-TEST%'
+AND (media_sha256 IS NULL OR LOWER(media_sha256) NOT GLOB '662cbe7b*a8f902472e389b0129')
+AND (image_metadata_json IS NULL OR (
+    image_metadata_json NOT LIKE '%short_vid_pentest_%'
+    AND image_metadata_json NOT LIKE '%audio_pentest_%'
+    AND image_metadata_json NOT LIKE '%pentest_img_fake_%'
+))
+"""
+
+
+def _build_cert_filter_sql(modality: str = "", verdict: str = "", query: str = "") -> tuple:
+    clauses = [_INDEXABLE_CERT_WHERE]
+    params = []
+    mod = (modality or "").strip().lower()
+    if mod == "video":
+        clauses.append("(UPPER(certificate_id) LIKE '%-VID-%' OR UPPER(certificate_id) LIKE '%-CALL-%' OR UPPER(certificate_id) LIKE '%-LIVE-%')")
+    elif mod == "audio":
+        clauses.append("UPPER(certificate_id) LIKE '%-AUD-%'")
+    elif mod == "image":
+        clauses.append("(UPPER(certificate_id) NOT LIKE '%-VID-%' AND UPPER(certificate_id) NOT LIKE '%-CALL-%' AND UPPER(certificate_id) NOT LIKE '%-LIVE-%' AND UPPER(certificate_id) NOT LIKE '%-AUD-%')")
+
+    ver = (verdict or "").strip().lower()
+    if ver == "authentic":
+        clauses.append("(UPPER(auditable_verdict) NOT LIKE '%SUSPECTED%' AND UPPER(auditable_verdict) NOT LIKE '%DETECTED%' AND UPPER(auditable_verdict) NOT LIKE '%FAKE%' AND UPPER(auditable_verdict) NOT LIKE '%SYNTHETIC%')")
+    elif ver == "fake":
+        clauses.append("(UPPER(auditable_verdict) LIKE '%SUSPECTED%' OR UPPER(auditable_verdict) LIKE '%DETECTED%' OR UPPER(auditable_verdict) LIKE '%FAKE%' OR UPPER(auditable_verdict) LIKE '%SYNTHETIC%')")
+
+    q = (query or "").strip()
+    if q:
+        like_q = f"%{q.upper()}%"
+        clauses.append("(UPPER(certificate_id) LIKE ? OR UPPER(COALESCE(media_sha256, '')) LIKE ?)")
+        params.extend([like_q, like_q])
+    return " AND ".join(clauses), tuple(params)
+
+
+def count_indexable_certificates(modality: str = "", verdict: str = "", query: str = "", db_path=None) -> int:
+    """Count clean, indexable forensic certificates (excluding pentest and fabricated junk)."""
     init_db(db_path)
     conn = get_db_connection(db_path)
-    cursor = conn.cursor()
+    try:
+        cursor = conn.cursor()
+        where_sql, params = _build_cert_filter_sql(modality=modality, verdict=verdict, query=query)
+        cursor.execute(f"SELECT COUNT(*) FROM forensic_certificates WHERE {where_sql}", params)
+        return int(cursor.fetchone()[0] or 0)
+    finally:
+        conn.close()
 
-    cursor.execute("""
-    SELECT certificate_id, created_at, auditable_verdict, composite_risk_score, media_sha256 
-    FROM forensic_certificates 
-    ORDER BY created_at DESC 
-    LIMIT ?
-    """, (limit,))
 
-    rows = cursor.fetchall()
-    conn.close()
+def get_indexable_certificates_paginated(
+    page: int = 1,
+    per_page: int = 50,
+    modality: str = "",
+    verdict: str = "",
+    query: str = "",
+    db_path=None,
+) -> dict:
+    """Fetch paginated clean forensic certificates for `/certificates` SEO hub & sitemaps."""
+    init_db(db_path)
+    conn = get_db_connection(db_path)
+    try:
+        cursor = conn.cursor()
+        where_sql, params = _build_cert_filter_sql(modality=modality, verdict=verdict, query=query)
+        cursor.execute(f"SELECT COUNT(*) FROM forensic_certificates WHERE {where_sql}", params)
+        total = int(cursor.fetchone()[0] or 0)
 
-    result = []
-    for r in rows:
-        result.append(dict(r))
-    return result
+        pp = max(1, min(500, int(per_page)))
+        total_pages = max(1, (total + pp - 1) // pp)
+        cur_page = max(1, min(total_pages, int(page)))
+        offset = (cur_page - 1) * pp
+
+        cursor.execute(
+            f"""
+            SELECT certificate_id, created_at, auditable_verdict, composite_risk_score, media_sha256
+            FROM forensic_certificates
+            WHERE {where_sql}
+            ORDER BY created_at DESC, rowid DESC
+            LIMIT ? OFFSET ?
+            """,
+            (*params, pp, offset),
+        )
+        items = [dict(r) for r in cursor.fetchall()]
+        return {
+            "items": items,
+            "total": total,
+            "page": cur_page,
+            "per_page": pp,
+            "total_pages": total_pages,
+        }
+    finally:
+        conn.close()
+
+
+def get_adjacent_and_related_certificates(cert_id: str, limit: int = 6, db_path=None) -> dict:
+    """Fetch previous/next chronological neighbors and peer indexable certificates for internal linking."""
+    init_db(db_path)
+    conn = get_db_connection(db_path)
+    try:
+        cursor = conn.cursor()
+        clean_id = (cert_id or "").strip().upper()
+        cursor.execute(
+            f"""
+            SELECT rowid AS _rid, certificate_id, created_at, auditable_verdict, composite_risk_score, media_sha256
+            FROM forensic_certificates
+            WHERE UPPER(certificate_id) = ? AND {_INDEXABLE_CERT_WHERE}
+            LIMIT 1
+            """,
+            (clean_id,),
+        )
+        cur_row = cursor.fetchone()
+        prev_cert = None
+        next_cert = None
+        if cur_row:
+            cur_ts = cur_row["created_at"]
+            cur_pk = cur_row["_rid"]
+            cursor.execute(
+                f"""
+                SELECT certificate_id, created_at, auditable_verdict, composite_risk_score
+                FROM forensic_certificates
+                WHERE {_INDEXABLE_CERT_WHERE} AND (created_at < ? OR (created_at = ? AND rowid < ?))
+                ORDER BY created_at DESC, rowid DESC
+                LIMIT 1
+                """,
+                (cur_ts, cur_ts, cur_pk),
+            )
+            r_prev = cursor.fetchone()
+            if r_prev:
+                prev_cert = dict(r_prev)
+            cursor.execute(
+                f"""
+                SELECT certificate_id, created_at, auditable_verdict, composite_risk_score
+                FROM forensic_certificates
+                WHERE {_INDEXABLE_CERT_WHERE} AND (created_at > ? OR (created_at = ? AND rowid > ?))
+                ORDER BY created_at ASC, rowid ASC
+                LIMIT 1
+                """,
+                (cur_ts, cur_ts, cur_pk),
+            )
+            r_next = cursor.fetchone()
+            if r_next:
+                next_cert = dict(r_next)
+
+        cursor.execute(
+            f"""
+            SELECT certificate_id, created_at, auditable_verdict, composite_risk_score
+            FROM forensic_certificates
+            WHERE {_INDEXABLE_CERT_WHERE} AND UPPER(certificate_id) != ?
+            ORDER BY created_at DESC, rowid DESC
+            LIMIT ?
+            """,
+            (clean_id, max(1, int(limit))),
+        )
+        related_all = [dict(r) for r in cursor.fetchall()]
+
+        exclude_ids = {clean_id}
+        if prev_cert:
+            exclude_ids.add(str(prev_cert["certificate_id"]).upper())
+        if next_cert:
+            exclude_ids.add(str(next_cert["certificate_id"]).upper())
+        related = [r for r in related_all if str(r.get("certificate_id", "")).upper() not in exclude_ids][:limit]
+        return {"prev_cert": prev_cert, "next_cert": next_cert, "related_certs": related}
+    finally:
+        conn.close()
+
+
+def purge_synthetic_junk_certificates(db_path=None) -> int:
+    """Remove legacy auto-fabricated soft-404 and non-CERT probe records from forensic_certificates."""
+    init_db(db_path)
+    conn = get_db_connection(db_path)
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            DELETE FROM forensic_certificates
+            WHERE UPPER(certificate_id) NOT LIKE 'CERT-%'
+               OR UPPER(certificate_id) LIKE '%NONEXISTENT%'
+               OR UPPER(certificate_id) LIKE '%FAKE-TEST%'
+               OR LOWER(COALESCE(media_sha256, '')) GLOB '662cbe7b*a8f902472e389b0129'
+            """
+        )
+        deleted = cursor.rowcount
+        conn.commit()
+        return int(deleted)
+    finally:
+        conn.close()
+
+
+def get_all_certificates(limit: int = 1000, offset: int = 0, exclude_pentest: bool = True, db_path=None) -> list:
+    """Fetch list of clean certificate summary records for dynamic XML sitemap generation."""
+    init_db(db_path)
+    conn = get_db_connection(db_path)
+    try:
+        cursor = conn.cursor()
+        where_sql = f"WHERE {_INDEXABLE_CERT_WHERE}" if exclude_pentest else ""
+        cursor.execute(
+            f"""
+            SELECT certificate_id, created_at, auditable_verdict, composite_risk_score, media_sha256 
+            FROM forensic_certificates 
+            {where_sql}
+            ORDER BY created_at DESC, rowid DESC
+            LIMIT ? OFFSET ?
+            """,
+            (int(limit), max(0, int(offset))),
+        )
+        return [dict(r) for r in cursor.fetchall()]
+    finally:
+        conn.close()
 
 
 def save_user_feedback(event: dict, db_path=None) -> str:

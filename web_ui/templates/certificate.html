@@ -3,131 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{CERTIFICATE_ID}} - Chứng Thư Giám Định Deepfake Số | DTP Deepfake Detection</title>
+  <title>{{SEO_TITLE}}</title>
 
   <!-- OpenGraph Metadata for Social & Search Indexing -->
-  <meta property="og:title" content="📜 Chứng thư Giám định Kỹ thuật số {{CERTIFICATE_ID}} - {{VERDICT}}">
-  <meta property="og:description" content="Kết quả giám định pháp y kỹ thuật số đa chiều đối với tệp media mang mã {{CERTIFICATE_ID}}. Kết luận: {{VERDICT}} (Điểm rủi ro: {{COMPOSITE_RISK_PERCENT}}%).">
+  <meta property="og:title" content="{{SEO_TITLE}}">
+  <meta property="og:description" content="{{SEO_DESCRIPTION}}">
   <meta property="og:type" content="article">
   <meta property="og:url" content="{{CANONICAL_URL}}">
-  <meta name="description" content="Chứng thư giám định số {{CERTIFICATE_ID}}: Phán quyết {{VERDICT}} (Rủi ro tổng hợp: {{COMPOSITE_RISK_PERCENT}}%). Tuân thủ chuẩn mực EU AI Act Article 50 & DSA Auditable Media.">
-  <meta name="keywords" content="{{CERTIFICATE_ID}}, DeepTrace, chứng thư giám định, deepfake detection, tra cứu chứng thư {{CERTIFICATE_ID}}, EU AI Act Article 50, xác thực ảnh số">
+  <meta name="description" content="{{SEO_DESCRIPTION}}">
+  <meta name="keywords" content="{{CERTIFICATE_ID}}, DeepTrace, tra cứu chứng thư {{CERTIFICATE_ID}}, chứng thư giám định deepfake, EU AI Act Article 50, {{MODALITY_LABEL}}">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
   <meta name="googlebot" content="index, follow">
   <link rel="canonical" href="{{CANONICAL_URL}}">
 
-  <!-- Schema.org Multi-Type Structured Data for Google Rich Results Test -->
+  <!-- Dynamic Schema.org Multi-Type Structured Data -->
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "TechArticle",
-        "@id": "{{CANONICAL_URL}}#article",
-        "headline": "Chứng thư Giám định Kỹ thuật số {{CERTIFICATE_ID}}",
-        "description": "Hồ sơ bằng chứng giám định Deepfake/Authentic Media mã {{CERTIFICATE_ID}} tuân thủ EU AI Act Article 50 & DSA Auditable Media. Kết luận: {{VERDICT}}.",
-        "url": "{{CANONICAL_URL}}",
-        "datePublished": "{{TIMESTAMP_ISO}}",
-        "dateModified": "{{TIMESTAMP_ISO}}",
-        "mainEntityOfPage": "{{CANONICAL_URL}}",
-        "author": {
-          "@type": "Organization",
-          "name": "DeepTrace AI Forensic System",
-          "url": "{{BASE_ORIGIN}}"
-        },
-        "publisher": {
-          "@type": "Organization",
-          "name": "DeepTrace.io.vn AI Forensic",
-          "url": "{{BASE_ORIGIN}}",
-          "logo": {
-            "@type": "ImageObject",
-            "url": "{{BASE_ORIGIN}}/static/images/favicon.png"
-          }
-        },
-        "image": "{{BASE_ORIGIN}}/static/images/deeptrace-logo.jpg"
-      },
-      {
-        "@type": "BreadcrumbList",
-        "@id": "{{CANONICAL_URL}}#breadcrumb",
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "Trang chủ DeepTrace",
-            "item": "{{BASE_ORIGIN}}/"
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "Kho Chứng Thư Giám Định",
-            "item": "{{BASE_ORIGIN}}/certificates"
-          },
-          {
-            "@type": "ListItem",
-            "position": 3,
-            "name": "{{CERTIFICATE_ID}}",
-            "item": "{{CANONICAL_URL}}"
-          }
-        ]
-      },
-      {
-        "@type": "ClaimReview",
-        "@id": "{{CANONICAL_URL}}#claimreview",
-        "url": "{{CANONICAL_URL}}",
-        "claimReviewed": "Xác thực tính nguyên bản và phát hiện can thiệp Deepfake phương tiện truyền thông mã {{CERTIFICATE_ID}}",
-        "datePublished": "{{TIMESTAMP_ISO}}",
-        "reviewRating": {
-          "@type": "Rating",
-          "ratingValue": "{{RATING_VALUE}}",
-          "bestRating": "5",
-          "worstRating": "1",
-          "alternateName": "{{VERDICT}}",
-          "ratingExplanation": "Hệ thống giám định pháp y đa chiều DeepTrace phân tích tệp tin qua cảm biến CMOS PRNU, phổ Fourier 2D và mô hình ViT hiệu chuẩn Youden-Platt. Kết luận phán quyết: {{VERDICT}} (Rủi ro: {{COMPOSITE_RISK_PERCENT}}%)."
-        },
-        "itemReviewed": {
-          "@type": "MediaObject",
-          "name": "Media Asset {{CERTIFICATE_ID}}",
-          "contentUrl": "{{BASE_ORIGIN}}/api/verify/{{CERTIFICATE_ID}}",
-          "sha256": "{{SHA256_HASH}}"
-        },
-        "author": {
-          "@type": "Organization",
-          "name": "DeepTrace AI Forensic Authority",
-          "url": "{{BASE_ORIGIN}}"
-        }
-      },
-      {
-        "@type": "FAQPage",
-        "@id": "{{CANONICAL_URL}}#faq",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Chứng thư giám định số {{CERTIFICATE_ID}} là gì?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Chứng thư số {{CERTIFICATE_ID}} là hồ sơ pháp y kỹ thuật số được cấp bởi hệ thống DeepTrace.io.vn nhằm xác thực tính nguyên bản và phát hiện giả mạo Deepfake cho ảnh và video, tuân thủ tiêu chuẩn EU AI Act Điều 50 và DSA Auditable Media."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Phương tiện truyền thông mang mã {{CERTIFICATE_ID}} là Thật hay Deepfake?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Tệp tin mang mã {{CERTIFICATE_ID}} được hệ thống phân tích và đưa ra kết luận phán quyết là: {{VERDICT}} với điểm rủi ro tổng hợp {{COMPOSITE_RISK_PERCENT}}% và mã băm toàn vẹn SHA-256."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Làm thế nào để tra cứu và kiểm tra lại tính hợp lệ của mã {{CERTIFICATE_ID}}?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Bạn có thể tra cứu trực tiếp bằng cách nhập mã {{CERTIFICATE_ID}} tại Cổng tra cứu quốc gia DeepTrace.io.vn hoặc gọi API bảo mật tại {{BASE_ORIGIN}}/api/verify/{{CERTIFICATE_ID}}."
-            }
-          }
-        ]
-      }
-    ]
-  }
+{{JSON_LD_SCRIPT}}
   </script>
 
   <style>
@@ -153,7 +44,7 @@
     .cert-card {
       background: var(--card-bg);
       width: 100%;
-      max-width: 800px;
+      max-width: 820px;
       border-radius: 16px;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
       border: 1px solid var(--border-color);
@@ -170,11 +61,12 @@
       gap: 1rem;
     }
     .cert-title h1 {
-      font-size: 1.5rem;
+      font-size: 1.35rem;
       font-weight: 700;
-      letter-spacing: -0.5px;
+      letter-spacing: -0.3px;
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 0.5rem;
     }
     .cert-id {
@@ -220,16 +112,16 @@
       word-break: break-all;
     }
     .evidence-section {
-      margin-top: 1.5rem;
+      margin-top: 1.25rem;
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 1.5rem;
+      padding: 1.35rem;
     }
     .evidence-title {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 700;
       color: #0f172a;
-      margin-bottom: 1rem;
+      margin-bottom: 0.85rem;
       display: flex;
       align-items: center;
       gap: 0.5rem;
@@ -238,12 +130,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0.75rem 0;
+      padding: 0.7rem 0;
       border-bottom: 1px dashed #e2e8f0;
+      gap: 0.75rem;
     }
     .evidence-item:last-child { border-bottom: none; }
     .evidence-label { font-size: 0.9rem; color: #334155; font-weight: 500; }
-    .evidence-val { font-size: 0.9rem; font-weight: 700; font-family: 'Roboto Mono', monospace; }
+    .evidence-val { font-size: 0.9rem; font-weight: 700; font-family: 'Roboto Mono', monospace; text-align: right; }
 
     .cert-footer {
       background: #f8fafc;
@@ -270,6 +163,23 @@
       gap: 0.4rem;
     }
     .btn-download:hover { background: var(--primary-hover); }
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.65rem;
+      margin-top: 0.65rem;
+    }
+    .related-card {
+      display: block;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #fff;
+      text-decoration: none;
+      color: #0f172a;
+      font-size: 0.82rem;
+    }
+    .related-card:hover { border-color: #0284c7; background: #f8fafc; }
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -282,7 +192,7 @@
       <nav aria-label="Breadcrumb">
         <a href="{{BASE_ORIGIN}}/" style="color: #38bdf8; text-decoration: none;">Trang chủ DeepTrace</a>
         <span style="margin: 0 0.4rem;">&gt;</span>
-        <span style="color: #cbd5e1;">Chứng thư giám định</span>
+        <a href="{{BASE_ORIGIN}}/certificates" style="color: #38bdf8; text-decoration: none;">Kho Chứng Thư Giám Định</a>
         <span style="margin: 0 0.4rem;">&gt;</span>
         <strong style="color: #f8fafc;">{{CERTIFICATE_ID}}</strong>
       </nav>
@@ -290,8 +200,8 @@
 
     <div class="cert-header">
       <div class="cert-title">
-        <h1 style="font-size: 1.25rem; font-weight: 700; margin: 0; line-height: 1.4;">
-          📜 Chứng Thư Giám Định Deepfake Số <span class="cert-id" style="font-size: 0.95rem; vertical-align: middle;">{{CERTIFICATE_ID}}</span>
+        <h1>
+          📜 Chứng Thư Giám Định {{MODALITY_LABEL}} <span class="cert-id">{{CERTIFICATE_ID}}</span>
         </h1>
       </div>
       <div class="verdict-badge {{BADGE_CLASS}}">
@@ -300,10 +210,19 @@
     </div>
 
     <div class="cert-body">
+      <div class="evidence-section" style="margin-top: 0; margin-bottom: 1.25rem; background: #f8fafc; border-color: #cbd5e1;">
+        <h2 class="evidence-title">🔎 Tóm Tắt Pháp Y Kỹ Thuật Số</h2>
+        {{UNIQUE_FORENSIC_SUMMARY}}
+      </div>
+
       <div class="meta-grid">
         <div class="meta-item">
           <label>Mã Chứng nhận</label>
           <value>{{CERTIFICATE_ID}}</value>
+        </div>
+        <div class="meta-item">
+          <label>Loại Phương Tiện</label>
+          <value>{{MODALITY_LABEL}}</value>
         </div>
         <div class="meta-item">
           <label>Mốc thời gian (UTC)</label>
@@ -328,8 +247,7 @@
       </div>
 
       <div class="evidence-section">
-        <h2 class="evidence-title" style="font-size: 1.05rem;">{{EVIDENCE_TITLE}}</h2>
-        
+        <h2 class="evidence-title">{{EVIDENCE_TITLE}}</h2>
         <div class="evidence-item">
           <span class="evidence-label">{{EV_1_LABEL}}</span>
           <span class="evidence-val">{{EV_1_VAL}}</span>
@@ -348,47 +266,45 @@
         </div>
       </div>
 
-      <div class="evidence-section" style="margin-top: 1.25rem; background: #fffbeb; border-color: #fde68a; {{XAI_STYLE}}">
-        <h2 class="evidence-title" style="color: #92400e; font-size: 1.05rem;">⚖️ Giải trình XAI Chuẩn EU AI Act Art. 50</h2>
+      <div class="evidence-section" style="background: #fffbeb; border-color: #fde68a; {{XAI_STYLE}}">
+        <h2 class="evidence-title" style="color: #92400e;">⚖️ Giải trình XAI Chuẩn EU AI Act Art. 50</h2>
         <p style="margin: 0; font-size: 0.88rem; color: #78350f; line-height: 1.55;">{{XAI_STATEMENT}}</p>
       </div>
 
-      <div class="evidence-section" style="margin-top: 1.25rem; background: #eef2ff; border-color: #c7d2fe; {{TRIAD_STYLE}}">
-        <h2 class="evidence-title" style="color: #312e81; font-size: 1.05rem;">🏛️ Hội Đồng Ba Tác Thể Thẩm Định &amp; Phản Biện (Triad Council)</h2>
+      <div class="evidence-section" style="background: #eef2ff; border-color: #c7d2fe; {{TRIAD_STYLE}}">
+        <h2 class="evidence-title" style="color: #312e81;">🏛️ Hội Đồng Ba Tác Thể Thẩm Định &amp; Phản Biện (Triad Council)</h2>
         <p style="margin: 0; font-size: 0.88rem; color: #312e81; line-height: 1.55;">{{TRIAD_SUMMARY}}</p>
       </div>
 
-      <div class="evidence-section" style="margin-top: 1.25rem; background: #f8fafc; border-color: #e2e8f0;">
-        <h2 class="evidence-title" style="font-size: 1.05rem; color: #1e293b;">❓ Câu Hỏi Thường Gặp &amp; Xác Thực (FAQ)</h2>
-        <details style="margin-bottom: 0.75rem; cursor: pointer;" open>
-          <summary style="font-weight: 600; color: #0284c7; font-size: 0.9rem;">Chứng thư giám định số {{CERTIFICATE_ID}} là gì?</summary>
-          <p style="margin-top: 0.4rem; font-size: 0.85rem; color: #475569; line-height: 1.55;">Chứng thư số <strong>{{CERTIFICATE_ID}}</strong> là hồ sơ pháp y kỹ thuật số được cấp bởi hệ thống DeepTrace.io.vn nhằm xác thực tính nguyên bản và phát hiện can thiệp Deepfake cho ảnh, video theo tiêu chuẩn EU AI Act Điều 50 và DSA Auditable Media.</p>
-        </details>
-        <details style="margin-bottom: 0.75rem; cursor: pointer;">
-          <summary style="font-weight: 600; color: #0284c7; font-size: 0.9rem;">Phương tiện truyền thông mang mã {{CERTIFICATE_ID}} là Thật hay Deepfake?</summary>
-          <p style="margin-top: 0.4rem; font-size: 0.85rem; color: #475569; line-height: 1.55;">Tệp tin mang mã {{CERTIFICATE_ID}} được hệ thống phân tích và đưa ra kết luận phán quyết là: <strong>{{VERDICT}}</strong> với điểm rủi ro tổng hợp <strong>{{COMPOSITE_RISK_PERCENT}}%</strong> và mã băm toàn vẹn SHA-256 được lưu trữ bất biến.</p>
-        </details>
-        <details style="cursor: pointer;">
-          <summary style="font-weight: 600; color: #0284c7; font-size: 0.9rem;">Làm thế nào để tra cứu và kiểm tra lại tính hợp lệ?</summary>
-          <p style="margin-top: 0.4rem; font-size: 0.85rem; color: #475569; line-height: 1.55;">Bạn có thể tra cứu trực tiếp bằng cách nhập mã {{CERTIFICATE_ID}} tại Cổng tra cứu <a href="{{BASE_ORIGIN}}/" style="color: #0284c7; text-decoration: underline;">DeepTrace.io.vn</a> hoặc tải file JSON kiểm định độc lập qua nút tải phía dưới.</p>
-        </details>
+      <div class="evidence-section" style="background: #f0f9ff; border-color: #bae6fd;">
+        <h2 class="evidence-title" style="color: #0369a1;">🔍 Tra Cứu Nhanh Mã Chứng Thư Khác</h2>
+        <form action="{{BASE_ORIGIN}}/certificates" method="get" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <input type="text" name="q" placeholder="Nhập mã CERT-DT-... hoặc SHA-256..."
+                 style="flex: 1; min-width: 220px; padding: 0.55rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 8px; font-family: 'Roboto Mono', monospace; font-size: 0.86rem;">
+          <button type="submit" class="btn-download">Tra Cứu</button>
+        </form>
+      </div>
+
+      <div class="evidence-section" style="background: #f8fafc; border-color: #e2e8f0;">
+        <h2 class="evidence-title" style="color: #1e293b;">🔗 Chứng Thư Liên Quan &amp; Điều Hướng Kho Lưu Trữ</h2>
+        {{INTERNAL_LINKS_HTML}}
       </div>
     </div>
 
     <div class="cert-footer">
       <span style="font-size: 0.8rem; color: var(--text-muted);">Tiêu chuẩn: {{COMPLIANCE_STANDARD}}</span>
-      <a href="{{BASE_ORIGIN}}/api/verify/{{CERTIFICATE_ID}}" target="_blank" class="btn-download">
+      <a href="{{BASE_ORIGIN}}/api/verify/{{CERTIFICATE_ID}}" target="_blank" rel="nofollow" class="btn-download">
         📥 Tải File JSON Chứng thư
       </a>
     </div>
 
     <div style="padding: 1rem 2rem; background: #f1f5f9; font-size: 0.8rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; border-top: 1px solid var(--border-color);">
       <div>
-        <a href="{{BASE_ORIGIN}}/" style="color: #475569; text-decoration: none; margin-right: 1.25rem;">🏠 Trang Chủ DeepTrace</a>
-        <a href="{{BASE_ORIGIN}}/sitemap.xml" target="_blank" style="color: #475569; text-decoration: none; margin-right: 1.25rem;">🗺️ Sơ đồ Sitemap (2,001+ URLs)</a>
-        <a href="{{BASE_ORIGIN}}/api/verify/{{CERTIFICATE_ID}}" target="_blank" style="color: #475569; text-decoration: none;">🔍 Kiểm Tra API REST</a>
+        <a href="{{BASE_ORIGIN}}/" style="color: #475569; text-decoration: none; margin-right: 1rem;">🏠 Trang Chủ DeepTrace</a>
+        <a href="{{BASE_ORIGIN}}/certificates" style="color: #0284c7; font-weight: 600; text-decoration: none; margin-right: 1rem;">📜 Kho Chứng Thư</a>
+        <a href="{{BASE_ORIGIN}}/sitemap.xml" style="color: #475569; text-decoration: none;">🗺️ Sơ đồ Sitemap</a>
       </div>
-      <span style="color: #94a3b8;">Hệ thống Giám định Deepfake Đa Phương Thức Chuẩn Quốc Tế</span>
+      <span style="color: #94a3b8;">Hệ thống Giám định Deepfake Đa Phương Thức • DeepTrace.io.vn</span>
     </div>
   </div>
 

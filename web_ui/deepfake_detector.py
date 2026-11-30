@@ -17,13 +17,15 @@ import numpy as np
 try:
     sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
     from benchmark.deepfake_memory import save_forensic_certificate
-    from benchmark.google_indexing import publish_google_indexing_url
+    from benchmark.google_indexing import publish_certificate_seo_notifications, publish_google_indexing_url
     from human_multimodal_detector import HumanMultiModalDetector
     from agents.triad_council_engine import ForensicFactManifest, TriadCouncilEngine
 except Exception:
     def save_forensic_certificate(cert, db_path=None):
         return cert.get("certificate_id")
     def publish_google_indexing_url(cert_url):
+        pass
+    def publish_certificate_seo_notifications(cert_id, base_origin="https://deeptrace.io.vn"):
         pass
     HumanMultiModalDetector = None
     TriadCouncilEngine = None
@@ -2994,7 +2996,7 @@ class DeepfakeDetector:
             # Save certificate persistently to SQLite memory for internet query lookup
             try:
                 save_forensic_certificate(forensic_certificate)
-                publish_google_indexing_url(f"https://deeptrace.io.vn/certificate/{cert_id}")
+                publish_certificate_seo_notifications(cert_id)
             except Exception as se:
                 print(f"[warning] Failed to save forensic certificate or notify Google indexer: {se}")
 

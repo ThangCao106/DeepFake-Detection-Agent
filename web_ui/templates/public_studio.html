@@ -7,10 +7,46 @@
     <meta name="theme-color" content="#04152E">
     <meta name="google-site-verification" content="d51260c813ad2ea8">
     <meta name="description"
-        content="DeepTrace.io.vn - AI Deepfake Multi-Agent Detection &amp; In-the-wild Social Media Digital Forensic Certification.">
+        content="DeepTrace.io.vn - Hệ thống Giám định Deepfake Đa Tác Thể &amp; Cổng Tra Cứu Chứng Thư Pháp Y Số (Ảnh, Video, Âm Thanh) chuẩn EU AI Act Article 50.">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <link rel="canonical" href="https://deeptrace.io.vn/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="DeepTrace.io.vn">
+    <meta property="og:title" content="DeepTrace.io.vn - Giám Định Deepfake &amp; Tra Cứu Chứng Thư Số">
+    <meta property="og:description" content="Kiểm định tính nguyên bản ảnh, video, giọng nói và tra cứu chứng thư pháp y kỹ thuật số minh bạch theo EU AI Act Điều 50.">
+    <meta property="og:url" content="https://deeptrace.io.vn/">
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
     <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
-    <title>DeepTrace.io.vn - Multi-Agent Deepfake Forensic System</title>
+    <title>DeepTrace.io.vn - Multi-Agent Deepfake Forensic &amp; Certificate Registry</title>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://deeptrace.io.vn/#website",
+          "name": "DeepTrace.io.vn",
+          "url": "https://deeptrace.io.vn/",
+          "inLanguage": ["vi-VN", "en-US"],
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": "https://deeptrace.io.vn/certificates?q={search_term_string}",
+            "query-input": "required name=search_term_string"
+          }
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://deeptrace.io.vn/#organization",
+          "name": "DeepTrace.io.vn AI Forensic Authority",
+          "url": "https://deeptrace.io.vn/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://deeptrace.io.vn/static/images/favicon.png"
+          }
+        }
+      ]
+    }
+    </script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=6.2.0&t=20261126_101000">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,7 +84,10 @@
             </div>
 
             <div class="nav-links">
-            <div class="nav-links">
+                <a href="/certificates" title="Kho Chứng Thư Giám Định Công Khai"
+                   style="font-size: 0.85rem; font-weight: 600; color: #0284c7; text-decoration: none; padding: 0.4rem 0.75rem; border: 1px solid #bae6fd; border-radius: 8px; background: rgba(255,255,255,0.85);">
+                    📜 Kho Chứng Thư
+                </a>
                 <div class="lang-switcher">
                     <button type="button" class="lang-btn active" id="langBtnEn" onclick="switchLanguage('en')">🌐 EN</button>
                     <button type="button" class="lang-btn" id="langBtnVi" onclick="switchLanguage('vi')">🇻🇳 VI</button>
@@ -67,6 +106,20 @@
 {% include 'partials/public_studio_body.html' %}
         </div>
     </main>
+
+    <!-- Crawl-friendly Registry & Sitemap Discovery Footer -->
+    <footer style="margin: 2rem auto 1.5rem; max-width: 1120px; padding: 1rem 1.25rem; border-top: 1px solid rgba(148,163,184,0.28); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; font-size: 0.82rem; color: #475569;">
+        <div>
+            <strong>DeepTrace.io.vn</strong> • Hệ thống Giám định Pháp y Kỹ thuật số Chuẩn EU AI Act Điều 50
+        </div>
+        <nav aria-label="Public Certificate Directory Links" style="display: flex; flex-wrap: wrap; gap: 1rem;">
+            <a href="/certificates" style="color: #0284c7; text-decoration: none; font-weight: 600;">📜 Kho Chứng Thư Công Khai</a>
+            <a href="/certificates?modality=image" style="color: #475569; text-decoration: none;">Chứng thư Ảnh</a>
+            <a href="/certificates?modality=video" style="color: #475569; text-decoration: none;">Chứng thư Video</a>
+            <a href="/certificates?modality=audio" style="color: #475569; text-decoration: none;">Chứng thư Âm thanh</a>
+            <a href="/sitemap.xml" style="color: #475569; text-decoration: none;">🗺️ Sitemap XML</a>
+        </nav>
+    </footer>
 
     <!-- Minimal Report Modal for Public Cert Inspection -->
     <div class="modal-backdrop" id="reportModalBackdrop" style="display: none;" onclick="closeReportModal(event)">

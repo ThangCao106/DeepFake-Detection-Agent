@@ -3,94 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{CERTIFICATE_ID}} - Chứng Thư Giám Định Deepfake Số | DTP Deepfake Detection</title>
+  <title>{{SEO_TITLE}}</title>
 
   <!-- OpenGraph Metadata for Social & Search Indexing -->
-  <meta property="og:title" content="📜 Chứng thư Giám định Kỹ thuật số {{CERTIFICATE_ID}} - {{VERDICT}}">
-  <meta property="og:description" content="Kết quả giám định pháp y kỹ thuật số đa chiều 4D đối với tệp media mang mã {{CERTIFICATE_ID}}. Kết luận: {{VERDICT}} (Điểm rủi ro: {{COMPOSITE_RISK_PERCENT}}%).">
+  <meta property="og:title" content="{{SEO_TITLE}}">
+  <meta property="og:description" content="{{SEO_DESCRIPTION}}">
   <meta property="og:type" content="article">
-  <meta property="og:url" content="https://detection.dtpsoft.vn/certificate/{{CERTIFICATE_ID}}">
-  <meta name="description" content="Chứng thư giám định số {{CERTIFICATE_ID}}: Phán quyết {{VERDICT}} (Rủi ro tổng hợp: {{COMPOSITE_RISK_PERCENT}}%, Độ tin cậy: {{PASSIVE_CONF}}). Tuân thủ chuẩn mực EU AI Act Article 50 & DSA Auditable Media.">
-  <meta name="keywords" content="{{CERTIFICATE_ID}}, chứng thư giám định, deepfake detection, tra cứu chứng thư {{CERTIFICATE_ID}}, EU AI Act Article 50, xác thực ảnh số">
+  <meta property="og:url" content="https://deeptrace.io.vn/certificate/{{CERTIFICATE_ID}}">
+  <meta name="description" content="{{SEO_DESCRIPTION}}">
+  <meta name="keywords" content="{{CERTIFICATE_ID}}, DeepTrace, chứng thư giám định, deepfake detection, tra cứu chứng thư {{CERTIFICATE_ID}}, EU AI Act Article 50, xác thực ảnh số">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
   <meta name="googlebot" content="index, follow">
-  <link rel="canonical" href="https://detection.dtpsoft.vn/certificate/{{CERTIFICATE_ID}}">
+  <link rel="canonical" href="https://deeptrace.io.vn/certificate/{{CERTIFICATE_ID}}">
 
   <!-- Schema.org Multi-Type Structured Data for Google Rich Results Test -->
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "TechArticle",
-        "@id": "https://detection.dtpsoft.vn/certificate/{{CERTIFICATE_ID}}#article",
-        "headline": "Chứng thư Giám định Kỹ thuật số {{CERTIFICATE_ID}}",
-        "description": "Hồ sơ bằng chứng giám định Deepfake/Authentic Media mã {{CERTIFICATE_ID}} tuân thủ EU AI Act Article 50 & DSA Auditable Media. Kết luận: {{VERDICT}}.",
-        "url": "https://detection.dtpsoft.vn/certificate/{{CERTIFICATE_ID}}",
-        "datePublished": "{{TIMESTAMP_ISO}}",
-        "dateModified": "{{TIMESTAMP_ISO}}",
-        "mainEntityOfPage": "https://detection.dtpsoft.vn/certificate/{{CERTIFICATE_ID}}",
-        "author": {
-          "@type": "Organization",
-          "name": "DTP Digital Forensic AI System",
-          "url": "https://detection.dtpsoft.vn"
-        },
-        "publisher": {
-          "@type": "Organization",
-          "name": "DTP Software Forensic AI",
-          "url": "https://detection.dtpsoft.vn",
-          "logo": {
-            "@type": "ImageObject",
-            "url": "https://detection.dtpsoft.vn/static/favicon.ico"
-          }
-        },
-        "image": "https://detection.dtpsoft.vn/static/favicon.ico"
-      },
-      {
-        "@type": "BreadcrumbList",
-        "@id": "https://detection.dtpsoft.vn/certificate/{{CERTIFICATE_ID}}#breadcrumb",
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "Trang chủ",
-            "item": "https://detection.dtpsoft.vn/"
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "Chứng thư {{CERTIFICATE_ID}}",
-            "item": "https://detection.dtpsoft.vn/certificate/{{CERTIFICATE_ID}}"
-          }
-        ]
-      },
-      {
-        "@type": "ClaimReview",
-        "@id": "https://detection.dtpsoft.vn/certificate/{{CERTIFICATE_ID}}#claimreview",
-        "url": "https://detection.dtpsoft.vn/certificate/{{CERTIFICATE_ID}}",
-        "claimReviewed": "Xác thực tính nguyên bản phương tiện truyền thông mã {{CERTIFICATE_ID}}",
-        "datePublished": "{{TIMESTAMP_ISO}}",
-        "reviewRating": {
-          "@type": "Rating",
-          "ratingValue": "{{RATING_VALUE}}",
-          "bestRating": "5",
-          "worstRating": "1",
-          "alternateName": "{{VERDICT}}"
-        },
-        "itemReviewed": {
-          "@type": "MediaObject",
-          "name": "Media Asset {{CERTIFICATE_ID}}",
-          "contentUrl": "https://detection.dtpsoft.vn/api/verify/{{CERTIFICATE_ID}}",
-          "sha256": "{{SHA256_HASH}}"
-        },
-        "author": {
-          "@type": "Organization",
-          "name": "DTP Digital Forensic AI System",
-          "url": "https://detection.dtpsoft.vn"
-        }
-      }
-    ]
-  }
+{{JSON_LD_SCRIPT}}
   </script>
 
   <style>
@@ -299,7 +227,7 @@
 
     <div class="cert-footer">
       <span style="font-size: 0.8rem; color: var(--text-muted);">Tiêu chuẩn: {{COMPLIANCE_STANDARD}}</span>
-      <a href="https://detection.dtpsoft.vn/api/verify/{{CERTIFICATE_ID}}" target="_blank" class="btn-download">
+      <a href="https://deeptrace.io.vn/api/verify/{{CERTIFICATE_ID}}" target="_blank" rel="nofollow" class="btn-download">
         📥 Tải File JSON Chứng thư
       </a>
     </div>
