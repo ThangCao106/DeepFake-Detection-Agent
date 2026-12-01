@@ -13,7 +13,8 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="DeepTrace.io.vn">
     <meta property="og:title" content="DeepTrace.io.vn - Giám Định Deepfake &amp; Tra Cứu Chứng Thư Số">
-    <meta property="og:description" content="Kiểm định tính nguyên bản ảnh, video, giọng nói và tra cứu chứng thư pháp y kỹ thuật số minh bạch theo EU AI Act Điều 50.">
+    <meta property="og:description"
+        content="Kiểm định tính nguyên bản ảnh, video, giọng nói và tra cứu chứng thư pháp y kỹ thuật số minh bạch theo EU AI Act Điều 50.">
     <meta property="og:url" content="https://deeptrace.io.vn/">
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
     <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
@@ -50,7 +51,8 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=6.2.0&t=20261126_101000">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap"
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -85,12 +87,14 @@
 
             <div class="nav-links">
                 <a href="/certificates" title="Kho Chứng Thư Giám Định Công Khai"
-                   style="font-size: 0.85rem; font-weight: 600; color: #0284c7; text-decoration: none; padding: 0.4rem 0.75rem; border: 1px solid #bae6fd; border-radius: 8px; background: rgba(255,255,255,0.85);">
+                    style="font-size: 0.85rem; font-weight: 600; color: #0284c7; text-decoration: none; padding: 0.4rem 0.75rem; border: 1px solid #bae6fd; border-radius: 8px; background: rgba(255,255,255,0.85);">
                     📜 Kho Chứng Thư
                 </a>
                 <div class="lang-switcher">
-                    <button type="button" class="lang-btn active" id="langBtnEn" onclick="switchLanguage('en')">🌐 EN</button>
-                    <button type="button" class="lang-btn" id="langBtnVi" onclick="switchLanguage('vi')">🇻🇳 VI</button>
+                    <button type="button" class="lang-btn active" id="langBtnEn" onclick="switchLanguage('en')">🌐
+                        EN</button>
+                    <button type="button" class="lang-btn" id="langBtnVi" onclick="switchLanguage('vi')">🇻🇳
+                        VI</button>
                 </div>
 
                 <div class="status-indicator">
@@ -103,17 +107,19 @@
 
     <main class="main-content">
         <div class="container">
-{% include 'partials/public_studio_body.html' %}
+            {% include 'partials/public_studio_body.html' %}
         </div>
     </main>
 
     <!-- Crawl-friendly Registry & Sitemap Discovery Footer -->
-    <footer style="margin: 2rem auto 1.5rem; max-width: 1120px; padding: 1rem 1.25rem; border-top: 1px solid rgba(148,163,184,0.28); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; font-size: 0.82rem; color: #475569;">
+    <footer
+        style="margin: 2rem auto 1.5rem; max-width: 1120px; padding: 1rem 1.25rem; border-top: 1px solid rgba(148,163,184,0.28); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; font-size: 0.82rem; color: #475569;">
         <div>
             <strong>DeepTrace.io.vn</strong> • Hệ thống Giám định Pháp y Kỹ thuật số Chuẩn EU AI Act Điều 50
         </div>
         <nav aria-label="Public Certificate Directory Links" style="display: flex; flex-wrap: wrap; gap: 1rem;">
-            <a href="/certificates" style="color: #0284c7; text-decoration: none; font-weight: 600;">📜 Kho Chứng Thư Công Khai</a>
+            <a href="/certificates" style="color: #0284c7; text-decoration: none; font-weight: 600;">📜 Kho Chứng Thư
+                Công Khai</a>
             <a href="/certificates?modality=image" style="color: #475569; text-decoration: none;">Chứng thư Ảnh</a>
             <a href="/certificates?modality=video" style="color: #475569; text-decoration: none;">Chứng thư Video</a>
             <a href="/certificates?modality=audio" style="color: #475569; text-decoration: none;">Chứng thư Âm thanh</a>

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,7 +12,8 @@
   <meta property="og:type" content="article">
   <meta property="og:url" content="{{CANONICAL_URL}}">
   <meta name="description" content="{{SEO_DESCRIPTION}}">
-  <meta name="keywords" content="{{CERTIFICATE_ID}}, DeepTrace, tra cứu chứng thư {{CERTIFICATE_ID}}, chứng thư giám định deepfake, EU AI Act Article 50, {{MODALITY_LABEL}}">
+  <meta name="keywords"
+    content="{{CERTIFICATE_ID}}, DeepTrace, tra cứu chứng thư {{CERTIFICATE_ID}}, chứng thư giám định deepfake, EU AI Act Article 50, {{MODALITY_LABEL}}">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
   <meta name="googlebot" content="index, follow">
   <link rel="canonical" href="{{CANONICAL_URL}}">
@@ -31,7 +33,13 @@
       --text-muted: #64748b;
       --border-color: #bae6fd;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
       font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
       background-color: var(--bg-main);
@@ -41,6 +49,7 @@
       justify-content: center;
       min-height: 100vh;
     }
+
     .cert-card {
       background: var(--card-bg);
       width: 100%;
@@ -50,6 +59,7 @@
       border: 1px solid var(--border-color);
       overflow: hidden;
     }
+
     .cert-header {
       background: linear-gradient(135deg, #1e1b2e 0%, #2a243d 100%);
       color: #fff;
@@ -60,6 +70,7 @@
       flex-wrap: wrap;
       gap: 1rem;
     }
+
     .cert-title h1 {
       font-size: 1.35rem;
       font-weight: 700;
@@ -69,6 +80,7 @@
       flex-wrap: wrap;
       gap: 0.5rem;
     }
+
     .cert-id {
       font-family: 'Roboto Mono', monospace;
       background: rgba(255, 255, 255, 0.15);
@@ -77,6 +89,7 @@
       font-size: 0.95rem;
       color: #80dfea;
     }
+
     .verdict-badge {
       font-weight: 800;
       font-size: 0.9rem;
@@ -85,10 +98,23 @@
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
-    .verdict-authentic { background: #dcfce7; color: #15803d; border: 1.5px solid #22c55e; }
-    .verdict-fake { background: #fee2e2; color: #b91c1c; border: 1.5px solid #ef4444; }
 
-    .cert-body { padding: 2rem; }
+    .verdict-authentic {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1.5px solid #22c55e;
+    }
+
+    .verdict-fake {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1.5px solid #ef4444;
+    }
+
+    .cert-body {
+      padding: 2rem;
+    }
+
     .meta-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -98,6 +124,7 @@
       border-radius: 12px;
       margin-bottom: 1.5rem;
     }
+
     .meta-item label {
       display: block;
       font-size: 0.75rem;
@@ -106,17 +133,20 @@
       text-transform: uppercase;
       margin-bottom: 0.25rem;
     }
+
     .meta-item value {
       font-size: 0.95rem;
       font-weight: 600;
       word-break: break-all;
     }
+
     .evidence-section {
       margin-top: 1.25rem;
       border: 1px solid var(--border-color);
       border-radius: 12px;
       padding: 1.35rem;
     }
+
     .evidence-title {
       font-size: 1.05rem;
       font-weight: 700;
@@ -126,6 +156,7 @@
       align-items: center;
       gap: 0.5rem;
     }
+
     .evidence-item {
       display: flex;
       justify-content: space-between;
@@ -134,9 +165,23 @@
       border-bottom: 1px dashed #e2e8f0;
       gap: 0.75rem;
     }
-    .evidence-item:last-child { border-bottom: none; }
-    .evidence-label { font-size: 0.9rem; color: #334155; font-weight: 500; }
-    .evidence-val { font-size: 0.9rem; font-weight: 700; font-family: 'Roboto Mono', monospace; text-align: right; }
+
+    .evidence-item:last-child {
+      border-bottom: none;
+    }
+
+    .evidence-label {
+      font-size: 0.9rem;
+      color: #334155;
+      font-weight: 500;
+    }
+
+    .evidence-val {
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-family: 'Roboto Mono', monospace;
+      text-align: right;
+    }
 
     .cert-footer {
       background: #f8fafc;
@@ -148,6 +193,7 @@
       flex-wrap: wrap;
       gap: 1rem;
     }
+
     .btn-download {
       background: var(--primary);
       color: #fff;
@@ -162,13 +208,18 @@
       align-items: center;
       gap: 0.4rem;
     }
-    .btn-download:hover { background: var(--primary-hover); }
+
+    .btn-download:hover {
+      background: var(--primary-hover);
+    }
+
     .related-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 0.65rem;
       margin-top: 0.65rem;
     }
+
     .related-card {
       display: block;
       padding: 0.65rem 0.8rem;
@@ -179,20 +230,29 @@
       color: #0f172a;
       font-size: 0.82rem;
     }
-    .related-card:hover { border-color: #0284c7; background: #f8fafc; }
+
+    .related-card:hover {
+      border-color: #0284c7;
+      background: #f8fafc;
+    }
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
 </head>
+
 <body>
 
   <div class="cert-card">
-    <div style="padding: 0.75rem 2rem; background: #0f172a; border-bottom: 1px solid #1e293b; font-size: 0.8rem; color: #94a3b8;">
+    <div
+      style="padding: 0.75rem 2rem; background: #0f172a; border-bottom: 1px solid #1e293b; font-size: 0.8rem; color: #94a3b8;">
       <nav aria-label="Breadcrumb">
         <a href="{{BASE_ORIGIN}}/" style="color: #38bdf8; text-decoration: none;">Trang chủ DeepTrace</a>
         <span style="margin: 0 0.4rem;">&gt;</span>
-        <a href="{{BASE_ORIGIN}}/certificates" style="color: #38bdf8; text-decoration: none;">Kho Chứng Thư Giám Định</a>
+        <a href="{{BASE_ORIGIN}}/certificates" style="color: #38bdf8; text-decoration: none;">Kho Chứng Thư Giám
+          Định</a>
         <span style="margin: 0 0.4rem;">&gt;</span>
         <strong style="color: #f8fafc;">{{CERTIFICATE_ID}}</strong>
       </nav>
@@ -210,7 +270,8 @@
     </div>
 
     <div class="cert-body">
-      <div class="evidence-section" style="margin-top: 0; margin-bottom: 1.25rem; background: #f8fafc; border-color: #cbd5e1;">
+      <div class="evidence-section"
+        style="margin-top: 0; margin-bottom: 1.25rem; background: #f8fafc; border-color: #cbd5e1;">
         <h2 class="evidence-title">🔎 Tóm Tắt Pháp Y Kỹ Thuật Số</h2>
         {{UNIQUE_FORENSIC_SUMMARY}}
       </div>
@@ -238,11 +299,14 @@
         </div>
         <div class="meta-item" style="grid-column: 1 / -1;">
           <label>Mã SHA-256 Media Hash</label>
-          <value style="font-family: 'Roboto Mono', monospace; font-size: 0.85rem; background: #e2e8f0; padding: 0.2rem 0.5rem; border-radius: 4px;">{{SHA256_HASH}}</value>
+          <value
+            style="font-family: 'Roboto Mono', monospace; font-size: 0.85rem; background: #e2e8f0; padding: 0.2rem 0.5rem; border-radius: 4px;">
+            {{SHA256_HASH}}</value>
         </div>
         <div class="meta-item" style="grid-column: 1 / -1; {{SOURCE_URL_STYLE}}">
           <label>Nguồn liên kết mạng xã hội (Source Ingestion Link)</label>
-          <value style="font-size: 0.85rem; word-break: break-all;"><a href="{{SOURCE_URL}}" target="_blank" rel="noopener noreferrer" style="color: #4f46e5; text-decoration: underline;">{{SOURCE_URL}}</a></value>
+          <value style="font-size: 0.85rem; word-break: break-all;"><a href="{{SOURCE_URL}}" target="_blank"
+              rel="noopener noreferrer" style="color: #4f46e5; text-decoration: underline;">{{SOURCE_URL}}</a></value>
         </div>
       </div>
 
@@ -272,7 +336,8 @@
       </div>
 
       <div class="evidence-section" style="background: #eef2ff; border-color: #c7d2fe; {{TRIAD_STYLE}}">
-        <h2 class="evidence-title" style="color: #312e81;">🏛️ Hội Đồng Ba Tác Thể Thẩm Định &amp; Phản Biện (Triad Council)</h2>
+        <h2 class="evidence-title" style="color: #312e81;">🏛️ Hội Đồng Ba Tác Thể Thẩm Định &amp; Phản Biện (Triad
+          Council)</h2>
         <p style="margin: 0; font-size: 0.88rem; color: #312e81; line-height: 1.55;">{{TRIAD_SUMMARY}}</p>
       </div>
 
@@ -280,7 +345,7 @@
         <h2 class="evidence-title" style="color: #0369a1;">🔍 Tra Cứu Nhanh Mã Chứng Thư Khác</h2>
         <form action="{{BASE_ORIGIN}}/certificates" method="get" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
           <input type="text" name="q" placeholder="Nhập mã CERT-DT-... hoặc SHA-256..."
-                 style="flex: 1; min-width: 220px; padding: 0.55rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 8px; font-family: 'Roboto Mono', monospace; font-size: 0.86rem;">
+            style="flex: 1; min-width: 220px; padding: 0.55rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 8px; font-family: 'Roboto Mono', monospace; font-size: 0.86rem;">
           <button type="submit" class="btn-download">Tra Cứu</button>
         </form>
       </div>
@@ -298,10 +363,13 @@
       </a>
     </div>
 
-    <div style="padding: 1rem 2rem; background: #f1f5f9; font-size: 0.8rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; border-top: 1px solid var(--border-color);">
+    <div
+      style="padding: 1rem 2rem; background: #f1f5f9; font-size: 0.8rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; border-top: 1px solid var(--border-color);">
       <div>
-        <a href="{{BASE_ORIGIN}}/" style="color: #475569; text-decoration: none; margin-right: 1rem;">🏠 Trang Chủ DeepTrace</a>
-        <a href="{{BASE_ORIGIN}}/certificates" style="color: #0284c7; font-weight: 600; text-decoration: none; margin-right: 1rem;">📜 Kho Chứng Thư</a>
+        <a href="{{BASE_ORIGIN}}/" style="color: #475569; text-decoration: none; margin-right: 1rem;">🏠 Trang Chủ
+          DeepTrace</a>
+        <a href="{{BASE_ORIGIN}}/certificates"
+          style="color: #0284c7; font-weight: 600; text-decoration: none; margin-right: 1rem;">📜 Kho Chứng Thư</a>
         <a href="{{BASE_ORIGIN}}/sitemap.xml" style="color: #475569; text-decoration: none;">🗺️ Sơ đồ Sitemap</a>
       </div>
       <span style="color: #94a3b8;">Hệ thống Giám định Deepfake Đa Phương Thức • DeepTrace.io.vn</span>
@@ -309,4 +377,5 @@
   </div>
 
 </body>
+
 </html>
