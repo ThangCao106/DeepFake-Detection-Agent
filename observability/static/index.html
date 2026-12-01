@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Deepfake Forensic Agent — SRE Cockpit & Dual Engine Gateway</title>
+  <title>DeepTrace | Bảng điều hành giám định</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -35,7 +35,6 @@
       --font-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --sidebar-width: 270px;
       --agent-drawer-width: 440px;
-      --header-height: 64px;
       --radius-sm: 6px;
       --radius-md: 10px;
       --radius-lg: 14px;
@@ -53,6 +52,7 @@
       background: var(--bg-darkest);
       color: var(--text-main);
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -60,49 +60,41 @@
 
     /* TOP HEADER */
     .top-header {
-      height: var(--header-height);
+      min-height: 72px;
+      flex-shrink: 0;
       background: var(--bg-darker);
       border-bottom: 1px solid var(--border-color);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 1.5rem;
+      gap: 1rem;
+      padding: 0.75rem 1.5rem;
       z-index: 50;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
     }
     .brand-area {
       display: flex;
       align-items: center;
-      gap: 0.9rem;
+      gap: 0.75rem;
     }
     .brand-logo {
-      width: 38px;
-      height: 38px;
-      background: linear-gradient(135deg, #00e5ff, #7c4dff);
+      display: grid;
+      place-items: center;
+      flex: 0 0 42px;
+      height: 42px;
+      border: 1px solid #315369;
       border-radius: var(--radius-md);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.25rem;
-      box-shadow: 0 0 18px var(--primary-glow);
+      background: #152c3c;
+      font-size: 1.3rem;
     }
     .brand-titles h1 {
-      font-size: 1.15rem;
+      font-size: 1.25rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
-      background: linear-gradient(90deg, #ffffff, #d3e2ff);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.035em;
       line-height: 1.2;
     }
     .brand-titles .subtitle {
-      font-size: 0.72rem;
+      font-size: 0.8rem;
       color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
     }
     .badge-sub {
       background: rgba(0, 229, 255, 0.12);
@@ -113,22 +105,155 @@
       font-size: 0.65rem;
       font-family: var(--font-mono);
     }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .header-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0.45rem 0.85rem;
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font: inherit;
+      font-size: 0.875rem;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .header-link-primary {
+      background: #b6f2ff;
+      border-color: #b6f2ff;
+      color: #072230;
+      font-weight: 700;
+    }
+    .header-link:hover,
+    .header-link[aria-expanded="true"] {
+      background: var(--bg-card-hover);
+      border-color: #62bdd7;
+    }
+    .header-link-primary:hover {
+      background: #dbf9ff;
+      color: #072230;
+    }
 
-    .header-status-area {
+    /* APP LAYOUT & NAVIGATION */
+    .app-body {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+    }
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--bg-darker);
+      border-right: 1px solid var(--border-color);
+      padding: 1rem 0.75rem;
+      flex-shrink: 0;
+      overflow-y: auto;
+    }
+    .sidebar-toggle {
+      display: none;
+    }
+    .nav-group + .nav-group {
+      margin-top: 1rem;
+    }
+    .nav-group-title {
+      padding: 0.25rem 0.65rem 0.4rem;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .nav-list {
+      list-style: none;
+      display: grid;
+      gap: 0.2rem;
+    }
+    .nav-item {
       display: flex;
       align-items: center;
-      gap: 1rem;
+      gap: 0.55rem;
+      min-height: 44px;
+      padding: 0.4rem 0.6rem;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      color: #c5d0e1;
+      font-size: 0.875rem;
+      font-weight: 500;
+      line-height: 1.35;
+      text-decoration: none;
+    }
+    .nav-item:hover {
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+    .nav-item[aria-current="location"] {
+      background: #132d3b;
+      border-color: #315769;
+      color: #b6f2ff;
+      font-weight: 650;
+    }
+    .nav-icon {
+      display: grid;
+      place-items: center;
+      flex: 0 0 25px;
+      height: 25px;
+      border-radius: 5px;
+      background: rgba(139, 155, 180, 0.12);
+      font-size: 1rem;
+    }
+    .nav-badge {
+      margin-inline-start: auto;
+      color: #a8ddea;
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+    .engine-status-list {
+      display: grid;
+      gap: 0.2rem;
+      margin-top: 1rem;
+      padding: 0.8rem 0.35rem 0;
+      border-top: 1px solid var(--border-color);
+    }
+    .connection-heading {
+      padding: 0.15rem 0.3rem;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .connection-heading:hover {
+      color: var(--text-main);
     }
     .engine-badge {
-      display: flex;
-      align-items: center;
+      padding: 0.35rem 0.3rem;
+      display: grid;
+      grid-template-columns: auto auto 1fr;
+      align-items: baseline;
       gap: 0.45rem;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-main);
+      font: inherit;
+      font-size: 0.8rem;
+      text-align: start;
+      cursor: pointer;
+    }
+    .engine-badge:hover {
       background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      padding: 0.35rem 0.75rem;
-      border-radius: 999px;
+    }
+    .engine-badge strong {
+      color: var(--text-muted);
       font-size: 0.75rem;
-      font-weight: 500;
+      text-align: end;
+      overflow-wrap: anywhere;
     }
     .engine-badge .dot {
       width: 7px;
@@ -138,162 +263,20 @@
     }
     .engine-badge.active .dot {
       background: var(--accent-emerald);
-      box-shadow: 0 0 8px var(--accent-emerald);
     }
     .engine-badge.warn .dot {
       background: var(--accent-amber);
-      box-shadow: 0 0 8px var(--accent-amber);
     }
-
-    .btn-toggle-agent {
-      background: linear-gradient(135deg, rgba(124, 77, 255, 0.2), rgba(0, 229, 255, 0.2));
-      border: 1px solid var(--secondary);
-      color: #fff;
-      padding: 0.45rem 1rem;
-      border-radius: var(--radius-md);
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      transition: all 0.2s ease;
-    }
-    .btn-toggle-agent:hover {
-      background: linear-gradient(135deg, rgba(124, 77, 255, 0.4), rgba(0, 229, 255, 0.4));
-      box-shadow: 0 0 15px var(--secondary-glow);
-    }
-
-    /* APP LAYOUT */
-    .app-body {
-      display: flex;
-      flex: 1;
-      height: calc(100vh - var(--header-height));
-      overflow: hidden;
-      position: relative;
-    }
-
-    /* LEFT SIDEBAR WITH REPORT BADGES */
-    .sidebar {
-      width: var(--sidebar-width);
-      background: var(--bg-darker);
-      border-right: 1px solid var(--border-color);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 1.25rem 0.75rem;
-      user-select: none;
-      flex-shrink: 0;
-    }
-    .nav-group-title {
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: var(--text-dim);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 0.5rem 0.8rem 0.25rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .nav-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-    }
-    .nav-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.65rem 0.85rem;
-      border-radius: var(--radius-md);
-      color: var(--text-muted);
-      font-size: 0.84rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-    .nav-item:hover {
-      background: var(--bg-card);
-      color: var(--text-main);
-    }
-    .nav-item.active {
-      background: linear-gradient(90deg, rgba(0, 229, 255, 0.14), transparent);
-      color: var(--accent-cyan);
-      border-left: 3px solid var(--accent-cyan);
-      font-weight: 600;
-    }
-    .nav-left-part {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-    }
-    .nav-item .nav-icon {
-      font-size: 1.05rem;
-      width: 20px;
-      text-align: center;
-    }
-
-    /* SIDEBAR REPORT BADGES */
-    .nav-badge {
-      font-size: 0.65rem;
-      font-family: var(--font-mono);
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 999px;
-      white-space: nowrap;
-      border: 1px solid transparent;
-    }
-    .nav-badge.cyan {
-      background: rgba(0, 229, 255, 0.12);
-      color: var(--accent-cyan);
-      border-color: rgba(0, 229, 255, 0.3);
-    }
-    .nav-badge.emerald {
-      background: rgba(0, 230, 118, 0.12);
-      color: var(--accent-emerald);
-      border-color: rgba(0, 230, 118, 0.3);
-    }
-    .nav-badge.purple {
-      background: rgba(124, 77, 255, 0.14);
-      color: #b388ff;
-      border-color: rgba(124, 77, 255, 0.35);
-    }
-    .nav-badge.amber {
-      background: rgba(255, 171, 0, 0.12);
-      color: var(--accent-amber);
-      border-color: rgba(255, 171, 0, 0.3);
-    }
-    .nav-badge.dim {
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text-dim);
-      border-color: var(--border-color);
-    }
-
-    .sidebar-footer {
-      border-top: 1px solid var(--border-color);
-      padding-top: 0.8rem;
-      font-size: 0.72rem;
-      color: var(--text-dim);
-      display: flex;
-      flex-direction: column;
-      gap: 0.3rem;
-    }
-    .badge-iso {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.04);
-      padding: 3px 6px;
-      border-radius: 4px;
-      font-family: var(--font-mono);
-      font-size: 0.65rem;
-      color: var(--accent-emerald);
-      border: 1px solid rgba(0, 230, 118, 0.25);
+    :is(.header-link, .sidebar-toggle, .nav-item, .connection-heading, .engine-badge):focus-visible {
+      outline: 2px solid #b6f2ff;
+      outline-offset: 2px;
     }
 
     /* MAIN VIEW CONTAINER */
     .main-workspace {
       flex: 1;
+      min-width: 0;
+      min-height: 0;
       background: var(--bg-darkest);
       overflow-y: auto;
       padding: 1.5rem 2rem;
@@ -527,9 +510,7 @@
       z-index: 40;
     }
     .agent-drawer.collapsed {
-      width: 0;
-      border-left: none;
-      overflow: hidden;
+      display: none;
     }
     .drawer-header {
       padding: 0.9rem 1.1rem;
@@ -1007,248 +988,316 @@
     ::-webkit-scrollbar-thumb:hover {
       background: var(--text-dim);
     }
+
+    @media (max-width: 1150px) {
+      .agent-drawer {
+        position: absolute;
+        inset: 0 0 0 auto;
+        width: min(100%, var(--agent-drawer-width));
+      }
+    }
+
+    @media (max-width: 820px) {
+      .top-header {
+        flex-wrap: wrap;
+        gap: 0.7rem;
+        padding: 0.65rem 1rem;
+      }
+      .app-body {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        padding: 0;
+        border-right: 0;
+        border-bottom: 1px solid var(--border-color);
+        overflow: visible;
+      }
+      .sidebar-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        width: 100%;
+        min-height: 48px;
+        padding: 0.4rem 1rem;
+        border: 0;
+        background: var(--bg-darker);
+        color: var(--text-main);
+        font: inherit;
+        text-align: start;
+        cursor: pointer;
+      }
+      .sidebar-toggle:focus-visible {
+        outline-offset: -3px;
+      }
+      .sidebar-toggle-label {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 0.35rem 0.75rem;
+      }
+      .sidebar-toggle-label > span {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+      }
+      .sidebar-chevron {
+        flex: 0 0 8px;
+        height: 8px;
+        margin-inline-end: 0.25rem;
+        border-right: 1px solid currentColor;
+        border-bottom: 1px solid currentColor;
+        transform: rotate(45deg);
+      }
+      .sidebar-toggle[aria-expanded="true"] .sidebar-chevron {
+        transform: rotate(225deg);
+      }
+      .sidebar-content {
+        display: none;
+        position: absolute;
+        inset: 48px 0 auto;
+        z-index: 45;
+        max-height: calc(100% - 48px);
+        overflow-y: auto;
+        padding: 0.75rem 1rem 1rem;
+        background: var(--bg-darker);
+        border-bottom: 1px solid var(--border-accent);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+      }
+      .sidebar-toggle[aria-expanded="true"] + .sidebar-content {
+        display: block;
+      }
+      .main-workspace {
+        padding: 1.15rem 1rem;
+      }
+      .view-header {
+        flex-wrap: wrap;
+      }
+      .grid-3, .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .cert-body-grid {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 1rem;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .header-actions {
+        width: 100%;
+      }
+      .header-link {
+        flex: 1 0 auto;
+        min-height: 44px;
+        padding-inline: 0.55rem;
+      }
+      .view-title {
+        font-size: 1.25rem;
+      }
+      .grid-2, .grid-3, .grid-4 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .vault-search-box {
+        flex-wrap: wrap;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tab-view {
+        animation: none;
+      }
+    }
   </style>
 </head>
 <body>
 
-  <!-- TOP HEADER -->
   <header class="top-header">
     <div class="brand-area">
-      <div class="brand-logo">🛡️</div>
+      <div class="brand-logo" aria-hidden="true">🛡</div>
       <div class="brand-titles">
-        <h1>Deepfake Forensic Agent</h1>
-        <div class="subtitle">
-          <span>Tiered SRE Cockpit</span>
-          <span class="badge-sub">v2.5 Hybrid</span>
-          <span class="badge-sub">Port :8787</span>
-        </div>
+        <h1>DeepTrace</h1>
+        <p class="subtitle">Bảng điều hành giám định</p>
       </div>
     </div>
-
-    <div class="header-status-area">
-      <a href="/" class="btn-toggle-agent" style="text-decoration: none; background: linear-gradient(135deg, #4338ca, #6366f1); color: #fff; box-shadow: 0 0 15px rgba(99, 102, 241, 0.4); display: flex; align-items: center; gap: 6px;" title="Chuyển sang Giao diện Giám định Trực tiếp & Generative UI (Port 5000)">
-        <span>⚡</span>
-        <span>Live Forensic Studio (GenUI)</span>
-      </a>
-      <a href="/benchmark/" class="btn-toggle-agent" style="text-decoration: none; background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; box-shadow: 0 0 15px rgba(37, 99, 235, 0.35); display: flex; align-items: center; gap: 6px;" title="Mở Khu vực Thực nghiệm & Hiệu chuẩn (/benchmark)">
-        <span>🔬</span>
-        <span>Benchmark Lab</span>
-      </a>
-      <button type="button" class="btn-toggle-agent" onclick="switchTab('agentic-model')" style="background: linear-gradient(135deg, #059669, #0d9488); color: #fff; box-shadow: 0 0 15px rgba(16, 185, 129, 0.4); display: flex; align-items: center; gap: 6px; cursor: pointer; border: none;" title="Mô hình hóa Toán học & Kiến trúc C-Dec-POMDP 9 Tác Thể Pháp Y">
-        <span>🧠</span>
-        <span>Agentic AI Model</span>
-      </button>
-      <div class="engine-badge active" id="claudeStatusBadge" onclick="switchTab('settings'); checkAuthStatus(true);" style="cursor: pointer;" title="Anthropic Claude Sonnet 5.5: Trưởng Ban Phản Biện & Kiểm Toán EU AI Act (Nhấn để vào Cài đặt)">
-        <span class="dot"></span>
-        <span>Claude Sonnet 5.5: <strong id="claudeStatusText">Active (PKCE)</strong></span>
-      </div>
-      <div class="engine-badge" id="geminiStatusBadge" onclick="switchTab('settings'); checkAuthStatus(true);" style="cursor: pointer;" title="Google Gemini 3.8 Flash: Chủ Trì Thẩm Định Đa Phương Thức (Nhấn để cấu hình Key)">
-        <span class="dot"></span>
-        <span>Gemini 3.8 Flash: <strong id="geminiStatusText">Checking...</strong></span>
-      </div>
-      <div class="engine-badge active" id="museStatusBadge" onclick="switchTab('settings'); checkAuthStatus(true);" style="cursor: pointer;" title="Meta Muse AI: Tác thể Điều tra Kháng chứng & Dấu vết Mô hình Trọng số Mở (Nhấn để vào Cài đặt)">
-        <span class="dot" style="background: #c084fc; box-shadow: 0 0 8px #c084fc;"></span>
-        <span>Meta Muse: <strong id="museStatusText" style="color: #e9d5ff;">Ready (Spark)</strong></span>
-      </div>
-      <button class="btn-toggle-agent" onclick="toggleAgentDrawer()">
-        <span>🤖</span>
-        <span>AI Forensic Drawer</span>
-      </button>
-    </div>
+    <nav class="header-actions" aria-label="Công cụ DeepTrace">
+      <a href="/" class="header-link header-link-primary">Phân tích tệp</a>
+      <a href="/benchmark/" class="header-link">Benchmark Lab</a>
+      <button type="button" class="header-link" id="agentDrawerToggle"
+        aria-expanded="false" aria-controls="agentDrawer" onclick="toggleAgentDrawer()">Trợ lý AI</button>
+    </nav>
   </header>
 
-  <!-- APP BODY LAYOUT -->
   <div class="app-body">
-
-    <!-- LEFT SIDEBAR WITH REPORT STATUS BADGES -->
     <aside class="sidebar">
-      <div>
-        <div class="nav-group-title">
-          <span>SRE & Forensic Console</span>
-          <span style="font-size: 0.6rem; color: var(--accent-cyan); font-weight: 600;">LIVE METRICS</span>
+      <button type="button" class="sidebar-toggle" id="sidebarToggle"
+        aria-expanded="false" aria-controls="cockpitNavigation">
+        <span class="sidebar-toggle-label">
+          <span>Điều hướng</span>
+          <strong id="activeSectionLabel">Tra cứu chứng thư</strong>
+        </span>
+        <span class="sidebar-chevron" aria-hidden="true"></span>
+      </button>
+      <div class="sidebar-content" id="cockpitNavigation">
+        <nav id="sectionNav" aria-label="Bảng điều hành">
+          <div class="nav-group">
+            <h2 class="nav-group-title">Giám định</h2>
+            <ul class="nav-list">
+              <li>
+                <a href="#vault" id="nav-vault" class="nav-item" aria-current="location">
+                  <span class="nav-icon" aria-hidden="true">▤</span>
+                  <span class="nav-label">Tra cứu chứng thư</span>
+                </a>
+              </li>
+              <li>
+                <a href="#review-queue" id="nav-review-queue" class="nav-item">
+                  <span class="nav-icon" aria-hidden="true">✓</span>
+                  <span class="nav-label">Yêu cầu kiểm tra lại</span>
+                  <span class="nav-badge" id="badgeReviewPending" hidden></span>
+                </a>
+              </li>
+              <li>
+                <a href="#live-agent" id="nav-live-agent" class="nav-item">
+                  <span class="nav-icon" aria-hidden="true">◉</span>
+                  <span class="nav-label">Điều phối MLOps</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div class="nav-group">
+            <h2 class="nav-group-title">Đánh giá mô hình</h2>
+            <ul class="nav-list">
+              <li>
+                <a href="#calibration" id="nav-calibration" class="nav-item">
+                  <span class="nav-icon" aria-hidden="true">≋</span>
+                  <span class="nav-label">Hiệu chỉnh mô hình</span>
+                  <span class="nav-badge" id="badgeCalibEce" hidden></span>
+                </a>
+              </li>
+              <li>
+                <a href="#lora" id="nav-lora" class="nav-item">
+                  <span class="nav-icon" aria-hidden="true">◈</span>
+                  <span class="nav-label">Thử nghiệm LoRA</span>
+                </a>
+              </li>
+              <li>
+                <a href="#reports" id="nav-reports" class="nav-item">
+                  <span class="nav-icon" aria-hidden="true">▥</span>
+                  <span class="nav-label">Báo cáo kiểm định</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div class="nav-group">
+            <h2 class="nav-group-title">Hệ thống</h2>
+            <ul class="nav-list">
+              <li>
+                <a href="#agentic-model" id="nav-agentic-model" class="nav-item">
+                  <span class="nav-icon" aria-hidden="true">◇</span>
+                  <span class="nav-label">Mô hình đa tác thể 3D</span>
+                </a>
+              </li>
+              <li>
+                <a href="#editorial-diagrams" id="nav-editorial-diagrams" class="nav-item">
+                  <span class="nav-icon" aria-hidden="true">⌘</span>
+                  <span class="nav-label">Sơ đồ kiến trúc</span>
+                </a>
+              </li>
+              <li>
+                <a href="#settings" id="nav-settings" class="nav-item">
+                  <span class="nav-icon" aria-hidden="true">⚙</span>
+                  <span class="nav-label">Cài đặt kết nối</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </nav>
+        <div class="engine-status-list" aria-label="Trạng thái kết nối AI">
+          <a href="#settings" class="connection-heading" onclick="switchTab('settings'); return false;">Kết nối AI</a>
+          <button type="button" class="engine-badge" id="claudeStatusBadge" onclick="switchTab('settings'); checkAuthStatus(true);">
+            <span class="dot" aria-hidden="true"></span>
+            <span>Claude</span>
+            <strong id="claudeStatusText">Đang kiểm tra</strong>
+          </button>
+          <button type="button" class="engine-badge" id="geminiStatusBadge" onclick="switchTab('settings'); checkAuthStatus(true);">
+            <span class="dot" aria-hidden="true"></span>
+            <span>Gemini</span>
+            <strong id="geminiStatusText">Đang kiểm tra</strong>
+          </button>
+          <button type="button" class="engine-badge" id="museStatusBadge" onclick="switchTab('settings'); checkAuthStatus(true);">
+            <span class="dot" aria-hidden="true"></span>
+            <span>Meta Muse</span>
+            <strong id="museStatusText">Đang kiểm tra</strong>
+          </button>
         </div>
-        <ul class="nav-list">
-          <!-- NAVIGATION TO FORMAL AGENTIC AI MODEL (V1: 3D CRYSTAL) -->
-          <li class="nav-item" id="nav-agentic-model" onclick="switchTab('agentic-model')" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(6, 182, 212, 0.18)); border-left: 3px solid #10b981; margin-bottom: 6px; cursor: pointer;">
-            <div class="nav-left-part">
-              <span class="nav-icon">💎</span>
-              <span style="font-weight: 700; color: #6ee7b7;">Agentic AI (3D v1)</span>
-            </div>
-            <span class="nav-badge emerald" style="background: rgba(16, 185, 129, 0.35); color: #a7f3d0;">C-Dec-POMDP</span>
-          </li>
-          <!-- NAVIGATION TO EDITORIAL DIAGRAMS & FLOWS (V2: DIAGRAM-DESIGN) -->
-          <li class="nav-item" id="nav-editorial-diagrams" onclick="switchTab('editorial-diagrams')" style="background: rgba(240, 138, 89, 0.14); border-left: 3px solid #f08a59; margin-bottom: 8px; cursor: pointer;">
-            <div class="nav-left-part">
-              <span class="nav-icon">📐</span>
-              <span style="font-weight: 700; color: #fdba74;">Editorial Diagrams</span>
-            </div>
-            <span class="nav-badge amber" style="background: rgba(240, 138, 89, 0.25); color: #fed7aa;">SVG Flow v2</span>
-          </li>
-          <!-- NAVIGATION TO HUMAN-IN-THE-LOOP USER REVIEW QUEUE -->
-          <li class="nav-item" id="nav-review-queue" onclick="switchTab('review-queue')" style="background: rgba(245, 158, 11, 0.14); border-left: 3px solid #f59e0b; margin-bottom: 8px; cursor: pointer;">
-            <div class="nav-left-part">
-              <span class="nav-icon">🧑‍⚖️</span>
-              <span style="font-weight: 700; color: #fcd34d;">User Review Queue</span>
-            </div>
-            <span class="nav-badge amber" id="badgeReviewPending">0 Pending</span>
-          </li>
-          <!-- NAVIGATION TO LIVE AGENT METRICS & LIFECYCLE -->
-          <li class="nav-item" id="nav-live-agent" onclick="switchTab('live-agent')" style="background: rgba(99, 102, 241, 0.15); border-left: 3px solid #6366f1; margin-bottom: 8px; cursor: pointer;">
-            <div class="nav-left-part">
-              <span class="nav-icon">🤖</span>
-              <span style="font-weight: 700; color: #a5b4fc;">Orchestrator &amp; Lifecycle</span>
-            </div>
-            <span class="nav-badge cyan" style="background: rgba(99, 102, 241, 0.35); color: #c7d2fe;">Active</span>
-          </li>
-          <li class="nav-item active" id="nav-vault" onclick="switchTab('vault')">
-            <div class="nav-left-part">
-              <span class="nav-icon">📜</span>
-              <span>Tra cứu chứng thư</span>
-            </div>
-            <span class="nav-badge cyan" id="badgeVaultCount">1,420 Checked</span>
-          </li>
-          <li class="nav-item" id="nav-calibration" onclick="switchTab('calibration')">
-            <div class="nav-left-part">
-              <span class="nav-icon">⚖️</span>
-              <span>Hiệu chỉnh (ECE/Platt)</span>
-            </div>
-            <span class="nav-badge emerald" id="badgeCalibEce">ECE 0.0195</span>
-          </li>
-          <li class="nav-item" id="nav-lora" onclick="switchTab('lora')">
-            <div class="nav-left-part">
-              <span class="nav-icon">🧠</span>
-              <span>Test LoRA Adapter</span>
-            </div>
-            <span class="nav-badge purple" id="badgeLoraDelta">+8.4% Acc</span>
-          </li>
-          <li class="nav-item" id="nav-reports" onclick="switchTab('reports')">
-            <div class="nav-left-part">
-              <span class="nav-icon">📊</span>
-              <span>Báo cáo Pentest/Colab</span>
-            </div>
-            <span class="nav-badge amber">Daily W42</span>
-          </li>
-          <li class="nav-item" id="nav-settings" onclick="switchTab('settings')">
-            <div class="nav-left-part">
-              <span class="nav-icon">⚙️</span>
-              <span>Cài đặt kết nối</span>
-            </div>
-            <span class="nav-badge dim">Dual SDK</span>
-          </li>
-        </ul>
-      </div>
-
-      <div class="sidebar-footer">
-        <div><strong>Compliance Standard</strong></div>
-        <div class="badge-iso">EU AI Act Art. 50</div>
-        <div class="badge-iso">ISO/IEC 42001 Audited</div>
-        <div style="margin-top: 0.4rem; color: var(--text-dim);">Gateway: 127.0.0.1:8787</div>
       </div>
     </aside>
 
     <!-- MAIN VIEW CONTAINER -->
-    <main class="main-workspace">
+    <main class="main-workspace" id="mainWorkspace">
 
       <!-- TAB: FORMAL AGENTIC AI MODELING (V1: 3D CYBER-CRYSTAL STUDIO) -->
-      <section id="tab-agentic-model" class="tab-view">
+      <section id="tab-agentic-model" aria-labelledby="title-agentic-model" class="tab-view">
         <div class="view-header">
           <div>
-            <h2 class="view-title" style="color: #38bdf8;">💎 Mô Hình Hóa Đa Tác Thể Pháp Y — Bản 3D Crystal Cockpit (v1)</h2>
-            <p class="view-desc">Không gian 3D Holographic Crystal Core 9 Tác thể 3 Tầng, Đồ thị Cyber-Neural, Hội đồng Tranh biện (Gemini / Muse / Claude) và Bộ mô phỏng Cổng PPO.</p>
+            <h2 class="view-title" id="title-agentic-model" tabindex="-1">Mô hình đa tác thể 3D</h2>
+            <p class="view-desc">Khám phá vai trò của các tác thể, hội đồng thẩm định và cách bộ điều phối chọn bước xử lý. Có thể mở mô hình 3D trong trang riêng.</p>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
             <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('editorial-diagrams')" style="display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(240, 138, 89, 0.18); border: 1px solid #f08a59; color: #fed7aa; cursor: pointer;">
               <span>📐</span>
-              <span>Chuyển Sang Editorial Diagrams (v2)</span>
+              <span>Xem sơ đồ kiến trúc</span>
             </button>
             <a href="/dfagent/agentic-ai" target="_blank" class="btn btn-primary btn-sm" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; background: linear-gradient(135deg, #059669, #0d9488);">
               <span>↗</span>
-              <span>Mở Cửa Sổ Riêng (v1)</span>
+              <span>Mở mô hình trong tab mới</span>
             </a>
             <button type="button" class="btn btn-secondary btn-sm" onclick="const f=document.getElementById('frameAgentic'); if(f) f.src='/dfagent/agentic-ai?'+Date.now();" style="display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22); color:#fff; cursor:pointer;">
               <span>↻</span>
-              <span>Tải Lại Studio</span>
+              <span>Tải lại mô hình</span>
             </button>
-          </div>
-        </div>
-
-        <!-- Formal Agentic AI Model Preview Card in /dfagent -->
-        <div class="card" id="agenticModelPreviewCard" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(30, 27, 75, 0.94)); border: 1px solid rgba(139, 92, 246, 0.35); border-radius: 14px; padding: 18px; color: #f0f9ff; box-shadow: 0 8px 32px rgba(0,0,0,0.4);">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
-            <div>
-              <h3 style="margin: 0 0 6px 0; font-size: 1.15rem; color: #38bdf8;">
-                🧠 Mô Hình Hóa Hệ Thống Đa Tác Thể Pháp Y (C-Dec-POMDP &amp; LangGraph StateGraph)
-              </h3>
-              <p style="margin: 0 0 10px 0; font-size: 0.86rem; color: #cbd5e1;">
-                Hỗ trợ song song 2 phiên bản trực quan: <strong>Bản 1 (3D Cyber-Crystal Cockpit)</strong> và <strong>Bản 2 (Editorial Diagram-Design SVG Schematics)</strong>.
-              </p>
-              <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.78rem;">
-                <span style="padding: 4px 10px; border-radius: 999px; background: rgba(59, 130, 246, 0.22); border: 1px solid rgba(59, 130, 246, 0.45); color:#93c5fd;">Tầng I: A0–A1 Online Routing</span>
-                <span style="padding: 4px 10px; border-radius: 999px; background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.45); color:#fcd34d;">Tầng II: A2(G,M,C) Triad Council</span>
-                <span style="padding: 4px 10px; border-radius: 999px; background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.45); color:#6ee7b7;">Tầng III: A3–A6 LangGraph + PPO</span>
-              </div>
-            </div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <a href="/dfagent/agentic-ai" target="_blank" style="padding: 10px 16px; border-radius: 10px; background: linear-gradient(135deg, #059669, #0d9488); color: #ffffff; font-weight: 700; font-size: 0.82rem; text-decoration: none; white-space: nowrap;">
-                💎 Mở 3D Agentic (v1) →
-              </a>
-              <a href="/dfagent/diagrams" target="_blank" style="padding: 10px 16px; border-radius: 10px; background: rgba(240, 138, 89, 0.18); border: 1px solid #f08a59; color: #fed7aa; font-weight: 700; font-size: 0.82rem; text-decoration: none; white-space: nowrap;">
-                📐 Mở Editorial Diagrams (v2) →
-              </a>
-            </div>
           </div>
         </div>
 
         <!-- Embedded Interactive 3D Crystal Studio (v1) -->
-        <div style="border-radius: 16px; overflow: hidden; border: 1px solid rgba(139, 92, 246, 0.35); box-shadow: 0 12px 40px rgba(0,0,0,0.6);">
-          <iframe id="frameAgentic" src="/dfagent/agentic-ai" style="width: 100%; height: 980px; border: none; background: #040610;"></iframe>
+        <div id="agenticModelPreviewCard" style="border-radius: 16px; overflow: hidden; border: 1px solid rgba(139, 92, 246, 0.35); box-shadow: 0 12px 40px rgba(0,0,0,0.6);">
+          <iframe id="frameAgentic" title="Mô hình đa tác thể 3D" data-src="/dfagent/agentic-ai" style="width: 100%; height: 980px; border: none; background: #040610;"></iframe>
         </div>
       </section>
 
       <!-- TAB: EDITORIAL DIAGRAMS & FLOWS (V2: CATHRYNLAVERY/DIAGRAM-DESIGN) -->
-      <section id="tab-editorial-diagrams" class="tab-view">
+      <section id="tab-editorial-diagrams" aria-labelledby="title-editorial-diagrams" class="tab-view">
         <div class="view-header">
           <div>
-            <h2 class="view-title" style="color: #fdba74;">📐 Editorial Diagrams &amp; Flows — Chuẩn Diagram-Design (v2)</h2>
-            <p class="view-desc">Bộ 4 sơ đồ học thuật đường nét 1px (Inter · Roboto Mono): 01 Architecture · 02 Burst-GPU Swimlane · 03 Decision Flowchart · 04 Self-Healing StateGraph, hỗ trợ xuất SVG / 2x PNG.</p>
+            <h2 class="view-title" id="title-editorial-diagrams" tabindex="-1">Sơ đồ kiến trúc</h2>
+            <p class="view-desc">Xem sơ đồ kiến trúc, điều phối GPU, luồng ra quyết định và phục hồi lỗi. Có thể xuất sơ đồ dưới dạng SVG hoặc PNG.</p>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
             <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('agentic-model')" style="display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(16, 185, 129, 0.16); border: 1px solid #10b981; color: #a7f3d0; cursor: pointer;">
               <span>💎</span>
-              <span>Chuyển Sang 3D Agentic (v1)</span>
+              <span>Xem mô hình 3D</span>
             </button>
             <a href="/dfagent/diagrams" target="_blank" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; background: #bf4520; color: #fff;" class="btn btn-primary btn-sm">
               <span>↗</span>
-              <span>Mở Cửa Sổ Riêng (Light/Dark)</span>
+              <span>Mở sơ đồ trong tab mới</span>
             </a>
             <button type="button" class="btn btn-secondary btn-sm" onclick="const f=document.getElementById('frameEditorialDiagrams'); if(f) f.src='/dfagent/diagrams?'+Date.now();" style="display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22); color:#fff; cursor:pointer;">
               <span>↻</span>
-              <span>Tải Lại Diagrams</span>
+              <span>Tải lại sơ đồ</span>
             </button>
           </div>
         </div>
 
         <div style="border-radius: 8px; overflow: hidden; border: 1px solid rgba(245, 245, 245, 0.18);">
-          <iframe id="frameEditorialDiagrams" data-src="/dfagent/diagrams" src="about:blank" style="width: 100%; height: 980px; border: none; background: #f5f5f5;"></iframe>
+          <iframe id="frameEditorialDiagrams" title="Sơ đồ kiến trúc" data-src="/dfagent/diagrams" style="width: 100%; height: 980px; border: none; background: #f5f5f5;"></iframe>
         </div>
       </section>
 
       <!-- TAB 0: LIVE AGENT (MULTI-AGENT AUTONOMOUS LIFECYCLE) -->
-      <section id="tab-live-agent" class="tab-view">
+      <section id="tab-live-agent" aria-labelledby="title-live-agent" class="tab-view">
         <div class="view-header">
           <div>
-            <h2 class="view-title">🤖 Multi-Agent Autonomous MLOps Lifecycle</h2>
-            <p class="view-desc">Hệ thống 4 Agent Tự Hành Điều Phối Vòng Đời MLOps Toàn Diện: Giám định Thâm nhập Đối kháng (Pentest), Huấn luyện Tự hành (Continual LoRA PEFT), Đánh giá Đối chuẩn (Benchmark 14 Datasets &amp; Platt ECE) và Quản trị Vệ sinh Dữ liệu (Data Curation &amp; 64-bit dHash Hygiene).</p>
-          </div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-            <a href="/" class="btn btn-primary btn-sm" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;">
-              <span>🔬</span>
-              <span>Cổng Phân Tích Media (Port :5000)</span>
-            </a>
-            <a href="/benchmark/" class="btn btn-secondary btn-sm" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.22); color: #ffffff;">
-              <span>📊</span>
-              <span>Benchmark Lab (/benchmark)</span>
-            </a>
+            <h2 class="view-title" id="title-live-agent" tabindex="-1">Điều phối MLOps</h2>
+            <p class="view-desc">Theo dõi trạng thái các tác vụ kiểm định, huấn luyện LoRA, benchmark và rà soát dữ liệu.</p>
           </div>
         </div>
 
@@ -1444,20 +1493,20 @@
       </section>
 
       <!-- TAB REVIEW QUEUE: HUMAN-IN-THE-LOOP USER FEEDBACK & ESCALATION -->
-      <section id="tab-review-queue" class="tab-view">
+      <section id="tab-review-queue" aria-labelledby="title-review-queue" class="tab-view">
         <div class="view-header">
           <div>
-            <h2 class="view-title">🧑‍⚖️ Human-in-the-Loop User Review Queue</h2>
-            <p class="view-desc">Hàng đợi thẩm định các ca người dùng yêu cầu kiểm tra lại từ Live Forensic Studio (tách biệt hoàn toàn khỏi luồng <code>AUTO_PENTEST</code> nội bộ) trước khi chốt Ground Truth cho Calibration &amp; LoRA.</p>
+            <h2 class="view-title" id="title-review-queue" tabindex="-1">Yêu cầu kiểm tra lại</h2>
+            <p class="view-desc">Duyệt yêu cầu kiểm tra lại từ người dùng, lọc theo trạng thái và xác nhận nhãn sau khi xem bằng chứng.</p>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-            <select id="rqStatusFilter" class="form-input" onchange="loadReviewQueue()" style="width: auto; min-width: 170px; padding: 0.4rem 0.65rem; font-size: 0.8rem;">
-              <option value="PENDING" selected>PENDING (Chờ duyệt)</option>
-              <option value="APPROVED_REAL">APPROVED_REAL</option>
-              <option value="APPROVED_FAKE">APPROVED_FAKE</option>
-              <option value="APPROVED_CALIBRATED">APPROVED_CALIBRATED</option>
-              <option value="DISMISSED">DISMISSED</option>
-              <option value="ALL">ALL (Tất cả Human Review)</option>
+            <select id="rqStatusFilter" aria-label="Trạng thái yêu cầu" class="form-input" onchange="loadReviewQueue()" style="width: auto; min-width: 170px; padding: 0.4rem 0.65rem; font-size: 0.8rem;">
+              <option value="PENDING" selected>Chờ duyệt</option>
+              <option value="APPROVED_REAL">Đã xác nhận thật</option>
+              <option value="APPROVED_FAKE">Đã xác nhận giả</option>
+              <option value="APPROVED_CALIBRATED">Đã duyệt và hiệu chỉnh</option>
+              <option value="DISMISSED">Đã bác yêu cầu</option>
+              <option value="ALL">Tất cả trạng thái</option>
             </select>
             <button type="button" class="btn btn-secondary btn-sm" id="btnRunReviewJob" onclick="runFeedbackReviewJob()">
               <span>🤖</span><span>Chạy Job Review Phản Hồi</span>
@@ -1528,37 +1577,31 @@
       </section>
 
       <!-- TAB 1: TRA CỨU CHỨNG THƯ (FORENSIC CERTIFICATE VAULT) -->
-      <section id="tab-vault" class="tab-view active">
+      <section id="tab-vault" aria-labelledby="title-vault" class="tab-view active">
         <div class="view-header">
           <div>
-            <h2 class="view-title">📜 Forensic Certificate Vault</h2>
-            <p class="view-desc">Tra cứu biên bản giám định hình ảnh số, bằng chứng 6 chiều (PRNU, FFT, Coherence) và ảnh gốc đã được bảo chứng mật mã.</p>
+            <h2 class="view-title" id="title-vault" tabindex="-1">Tra cứu chứng thư</h2>
+            <p class="view-desc">Nhập mã chứng thư để xem kết quả giám định, dấu vân tay SHA-256 và bằng chứng kèm theo.</p>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
             <a href="/api/orchestrator/download/docx/latest" class="btn btn-primary btn-sm" target="_blank" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; background: linear-gradient(135deg, #4f46e5, #7c3aed); border: none; font-weight: 600;">
               <span>📥</span>
-              <span>Xuất Hồ Sơ Giám Định Thầy Hướng Dẫn (.docx)</span>
+              <span>Tải hồ sơ giám định mới nhất (.docx)</span>
             </a>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('live-agent')" style="display: inline-flex; align-items: center; gap: 0.4rem;">
-              <span>🧭</span>
-              <span>MLOps Orchestrator</span>
-            </button>
+            <a href="/certificates" class="btn btn-secondary btn-sm" style="text-decoration: none;">Kho chứng thư công khai</a>
             <button class="btn btn-secondary btn-sm" onclick="exportModuleReport('vault')">
               <span>📄</span>
-              <span>Xuất Báo Cáo Vault (.md)</span>
+              <span>Xuất báo cáo tra cứu (.md)</span>
             </button>
           </div>
         </div>
 
         <div class="card" style="margin-bottom: 1.5rem;">
-          <div class="form-label">Nhập mã định danh chứng thư giám định (Certificate ID)</div>
-          <div class="vault-search-box">
-            <input type="text" id="certIdInput" class="form-input mono" placeholder="VD: Nhập mã CERT-DF-XXXXXXXX vừa kiểm tra..." value="">
-            <button class="btn btn-primary" onclick="lookupCertificate()">
-              <span>🔍</span>
-              <span>Tra cứu ngay</span>
-            </button>
-          </div>
+          <label class="form-label" for="certIdInput">Mã chứng thư</label>
+          <form class="vault-search-box" onsubmit="event.preventDefault(); lookupCertificate();">
+            <input type="text" id="certIdInput" class="form-input mono" placeholder="Ví dụ: CERT-DF-…" value="" required>
+            <button type="submit" class="btn btn-primary">Tra cứu</button>
+          </form>
           <div style="display: flex; gap: 0.5rem; align-items: center; font-size: 0.75rem; color: var(--text-muted); flex-wrap: wrap;">
             <span>Gợi ý: Nhấp vào bất kỳ mã chứng chỉ nào trong bảng Lịch sử phía dưới để tra cứu ngay lập tức.</span>
           </div>
@@ -1685,11 +1728,11 @@
       </section>
 
       <!-- TAB 2: HIỆU CHỈNH (CALIBRATION & WEIGHT UPDATE AUDIT REPORT) -->
-      <section id="tab-calibration" class="tab-view">
+      <section id="tab-calibration" aria-labelledby="title-calibration" class="tab-view">
         <div class="view-header" style="flex-wrap: wrap; gap: 0.75rem;">
           <div>
-            <h2 class="view-title">⚖️ Thông số hiệu chỉnh &amp; Báo cáo cập nhật trọng số</h2>
-            <p class="view-desc">Đồng bộ trực tiếp dữ liệu hiệu chỉnh hậu huấn luyện (Platt Scaling / Conformal Band), lịch sử Pentest/Benchmark thực nghiệm mới nhất và báo cáo kiểm toán biến động trọng số (Before &rarr; After &rarr; &Delta;).</p>
+            <h2 class="view-title" id="title-calibration" tabindex="-1">Hiệu chỉnh mô hình</h2>
+            <p class="view-desc">Xem ngưỡng phân loại, sai số hiệu chỉnh (ECE), lịch sử đánh giá và thay đổi trọng số giữa các lần cập nhật.</p>
           </div>
           <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
             <span class="badge-sub" id="calibLastSyncBadge" style="color: var(--accent-cyan); border-color: rgba(0,229,255,0.35);">Đồng bộ: --</span>
@@ -1919,11 +1962,11 @@
       </section>
 
       <!-- TAB 3: TEST LORA -->
-      <section id="tab-lora" class="tab-view">
+      <section id="tab-lora" aria-labelledby="title-lora" class="tab-view">
         <div class="view-header">
           <div>
-            <h2 class="view-title">🧠 Thử nghiệm và Cấu hình LoRA Adapter</h2>
-            <p class="view-desc">Giám sát bộ tinh chỉnh tham số Low-Rank Adaptation (LoRA) trên kiến trúc VisionTransformer phục vụ phát hiện Deepfake tiếng Việt.</p>
+            <h2 class="view-title" id="title-lora" tabindex="-1">Thử nghiệm LoRA</h2>
+            <p class="view-desc">Xem cấu hình, so sánh mô hình có và không có LoRA, hoặc mở bản mô phỏng luồng suy luận.</p>
           </div>
           <button class="btn btn-secondary btn-sm" onclick="exportModuleReport('lora')">
             <span>📋</span>
@@ -1971,14 +2014,14 @@
 
         <div class="card" style="margin-bottom: 1.5rem;">
           <div class="card-title">
-            <span>Mô phỏng suy luận trực tiếp với LoRA Adapter</span>
+            <span>Minh họa quy trình suy luận LoRA</span>
             <button class="btn btn-secondary btn-sm" onclick="runLoraTestSimulation()">
               <span>⚡</span>
-              <span>Chạy kiểm tra Adapter</span>
+              <span>Xem các bước mô phỏng</span>
             </button>
           </div>
           <div id="loraSimOutput" style="background: var(--bg-darker); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem; font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent-emerald); line-height: 1.5;">
-            > Sẵn sàng kiểm tra. Nhấn "Chạy kiểm tra Adapter" để thực hiện inference kiểm chứng bộ trọng số LoRA...
+            Phần này minh họa quy trình bằng văn bản. Kết quả thực nghiệm được trình bày trong bảng đối sánh.
           </div>
         </div>
 
@@ -1992,7 +2035,7 @@
             <span class="badge-sub" style="color: #b388ff; border-color: rgba(124,77,255,0.4);">ADAPTER RANK 16</span>
           </div>
           <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;">
-            Bộ chuyển đổi LoRA đã giải quyết triệt để vấn đề cảnh báo nhầm (False Alarms) do hiệu ứng nén video TikTok/Facebook và ánh sáng khuôn mặt người Việt.
+            Các số liệu tham khảo dưới đây mô tả một cấu hình đánh giá LoRA trên dữ liệu tiếng Việt.
           </p>
           <div class="report-exec-stats">
             <div class="report-mini-stat">
@@ -2020,11 +2063,11 @@
       </section>
 
       <!-- TAB 4: BÁO CÁO TỔNG HỢP (DAILY / WEEKLY / MONTHLY FORENSIC CENTER) -->
-      <section id="tab-reports" class="tab-view">
+      <section id="tab-reports" aria-labelledby="title-reports" class="tab-view">
         <div class="view-header">
           <div>
-            <h2 class="view-title">📊 Trung Tâm Báo Cáo Điều Hành & Đối Soát (Executive SRE & Forensic Center)</h2>
-            <p class="view-desc">Quản lý và đối soát báo cáo toàn diện theo ngày, tuần, tháng: Benchmark thực tế vs công bố, Kiểm định an ninh Pentest OOD, và Thẩm định chứng thư số.</p>
+            <h2 class="view-title" id="title-reports" tabindex="-1">Báo cáo kiểm định</h2>
+            <p class="view-desc">Xem và tải báo cáo benchmark, kiểm thử đối kháng và chứng thư theo ngày, tuần hoặc tháng.</p>
           </div>
           <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
             <button class="btn btn-secondary btn-sm" onclick="analyzeDriftWithAi()">
@@ -2212,15 +2255,15 @@
 
 
       <!-- TAB 5: CÀI ĐẶT KẾT NỐI (SETTINGS) -->
-      <section id="tab-settings" class="tab-view">
+      <section id="tab-settings" aria-labelledby="title-settings" class="tab-view">
         <div class="view-header">
           <div>
-            <h2 class="view-title">⚙️ Cài đặt kết nối Triad-Engine Gateway (Option C: Dual-Role Hybrid)</h2>
-            <p class="view-desc">Quản lý định danh và mô hình mới nhất của Anthropic Claude SDK, Meta Muse AI & Video Tool, và Google Gemini SDK trên cùng một hệ sinh thái Gateway đồng bộ.</p>
+            <h2 class="view-title" id="title-settings" tabindex="-1">Cài đặt kết nối</h2>
+            <p class="view-desc">Kiểm tra kết nối và cấu hình xác thực cho Claude, Gemini và Meta Muse.</p>
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1.25rem;">
           <!-- Claude SDK Settings (Option B: Inline Interactive Stepper) -->
           <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
             <div>
@@ -2450,14 +2493,14 @@
     </main>
 
     <!-- RIGHT AI AGENT DRAWER -->
-    <aside class="agent-drawer" id="agentDrawer">
+    <aside class="agent-drawer collapsed" id="agentDrawer" aria-label="Trợ lý AI giám định">
       <div class="drawer-header">
         <div class="drawer-title">
           <span>🤖</span>
-          <span>Forensic SRE Assistant</span>
+          <span>Trợ lý giám định</span>
         </div>
         <div class="model-selector-wrap">
-          <select id="modelSelector" class="model-select">
+          <select id="modelSelector" class="model-select" aria-label="Mô hình trợ lý">
             <option value="gemini-3.8-flash" selected>Google Gemini 3.8 Flash (Mới nhất)</option>
             <option value="gemini-3-flash-preview">Gemini 3 Flash Preview (Siêu tốc)</option>
             <option value="claude-sonnet-5.5">Claude Sonnet 5.5 (Mới nhất)</option>
@@ -2501,7 +2544,6 @@
 
   <!-- JAVASCRIPT LOGIC -->
   <script>
-    let currentTab = 'vault';
     let currentCadence = 'daily';
     let reportsCache = null;
 
@@ -2541,6 +2583,7 @@
           keyInput.value = cachedKey;
         }
       } catch (e) {}
+      syncSectionFromLocation(false);
       renderAllMath();
       checkAuthStatus();
       loadLiveAgentLifecycle();
@@ -2562,48 +2605,95 @@
       });
     });
 
-    // TAB SWITCHING
-    function switchTab(tabId) {
-      currentTab = tabId;
-      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    // SECTION NAVIGATION
+    const sectionNav = document.getElementById('sectionNav');
+    const sidebarToggle = document.getElementById('sidebarToggle');
 
-      const target = document.getElementById(`tab-${tabId}`);
-      if (target) target.classList.add('active');
+    function setSidebarOpen(open) {
+      sidebarToggle.setAttribute('aria-expanded', String(open));
+    }
 
-      const navEl = document.getElementById(`nav-${tabId}`);
-      if (navEl) {
-        navEl.classList.add('active');
-      }
+    sidebarToggle.addEventListener('click', () => {
+      setSidebarOpen(sidebarToggle.getAttribute('aria-expanded') !== 'true');
+    });
 
-      // Re-trigger Math render if calibration or agentic-model is opened
-      if (tabId === 'calibration' || tabId === 'agentic-model') {
-        setTimeout(renderAllMath, 50);
-      }
-      if (tabId === 'editorial-diagrams') {
-        const edFrame = document.getElementById('frameEditorialDiagrams');
-        if (edFrame && (!edFrame.getAttribute('src') || edFrame.getAttribute('src') === 'about:blank')) {
-          edFrame.setAttribute('src', edFrame.getAttribute('data-src') || '/dfagent/diagrams');
+    sectionNav.addEventListener('click', (event) => {
+      const link = event.target.closest('a.nav-item');
+      if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      switchTab(link.hash.slice(1));
+    });
+
+    function syncSectionFromLocation(focus) {
+      const tabId = window.location.hash.slice(1);
+      const destination = document.getElementById(`nav-${tabId}`) ? tabId : 'vault';
+      switchTab(destination, { updateHistory: false, focus, refresh: focus });
+    }
+
+    window.addEventListener('hashchange', () => syncSectionFromLocation(true));
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      if (sidebarToggle.getAttribute('aria-expanded') === 'true') {
+        setSidebarOpen(false);
+        sidebarToggle.focus();
+      } else {
+        const toggle = document.getElementById('agentDrawerToggle');
+        if (toggle.getAttribute('aria-expanded') === 'true') {
+          setAgentDrawerOpen(false);
+          toggle.focus();
         }
       }
-      if (tabId === 'review-queue') {
-        loadReviewQueue();
+    });
+
+    function switchTab(tabId, { updateHistory = true, focus = true, refresh = true } = {}) {
+      const target = document.getElementById(`tab-${tabId}`);
+      const link = document.getElementById(`nav-${tabId}`);
+      if (!target || !link) return;
+
+      document.querySelector('.tab-view.active')?.classList.remove('active');
+      sectionNav.querySelector('[aria-current]')?.removeAttribute('aria-current');
+      target.classList.add('active');
+      link.setAttribute('aria-current', 'location');
+      document.getElementById('activeSectionLabel').textContent = link.querySelector('.nav-label').textContent;
+      setSidebarOpen(false);
+
+      if (updateHistory && window.location.hash !== `#${tabId}`) {
+        window.history.pushState(null, '', `#${tabId}`);
       }
+      if (focus) {
+        document.getElementById('mainWorkspace').scrollTop = 0;
+        target.querySelector('.view-title').focus({ preventScroll: true });
+      }
+
+      const frame = target.querySelector('iframe[data-src]:not([src])');
+      if (frame) frame.src = frame.dataset.src;
+      if (!refresh) return;
+
+      if (tabId === 'calibration') setTimeout(renderAllMath, 50);
+      if (tabId === 'review-queue') loadReviewQueue();
       if (tabId === 'live-agent') {
         loadLiveAgentLifecycle();
         loadOrchestratorTelemetry();
       }
-      if (tabId === 'reports') {
-        if (!reportsCalendarCache) {
-          loadReportsDigest();
-        }
-      }
+      if (tabId === 'reports' && !reportsCalendarCache) loadReportsDigest();
     }
 
-    // TOGGLE AGENT DRAWER
+    function setAgentDrawerOpen(open) {
+      document.getElementById('agentDrawer').classList.toggle('collapsed', !open);
+      document.getElementById('agentDrawerToggle').setAttribute('aria-expanded', String(open));
+      if (open) setSidebarOpen(false);
+    }
+
     function toggleAgentDrawer() {
-      const drawer = document.getElementById('agentDrawer');
-      drawer.classList.toggle('collapsed');
+      const toggle = document.getElementById('agentDrawerToggle');
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      setAgentDrawerOpen(open);
+      if (open) document.getElementById('modelSelector').focus();
+    }
+
+    function setConnectionUnavailable(provider) {
+      document.getElementById(`${provider}StatusBadge`).className = 'engine-badge warn';
+      document.getElementById(`${provider}StatusText`).textContent = 'Chưa kiểm tra được';
     }
 
     // ENGINE STATUS CHECK (UPFRONT TOKEN PRE-CHECK)
@@ -2644,7 +2734,7 @@
             }
           } else {
             museBadge.className = 'engine-badge warn';
-            museText.innerText = 'Offline';
+            museText.innerText = 'Chưa kết nối';
             museBadge.title = 'Động cơ Meta Muse chưa được kết nối.';
             if (museCardTag) {
               museCardTag.innerText = 'Needs Key';
@@ -2675,7 +2765,7 @@
           }
         } else if (claudeData.status === 'EXPIRED') {
           claudeBadge.className = 'engine-badge warn';
-          claudeText.innerText = 'Expired (Auto-fallback)';
+          claudeText.innerText = 'Phiên hết hạn';
           claudeBadge.title = 'Claude OAuth session đã hết hạn. Hệ thống tự động chuyển tiếp truy vấn sang Gemini 2.5!';
           if (claudeCardTag) {
             claudeCardTag.innerText = 'Expired (Hết hạn)';
@@ -2685,7 +2775,7 @@
           }
         } else {
           claudeBadge.className = 'engine-badge warn';
-          claudeText.innerText = 'Needs Auth';
+          claudeText.innerText = 'Cần xác thực';
           claudeBadge.title = 'Chưa hoàn tất xác thực Claude. Vào Cài đặt để nạp Key hoặc đăng nhập.';
           if (claudeCardTag) {
             claudeCardTag.innerText = 'Needs Auth';
@@ -2739,7 +2829,7 @@
           }
         } else if (geminiData.gemini_status === 'INVALID_KEY' || geminiData.status === 'INVALID_KEY') {
           geminiBadge.className = 'engine-badge warn';
-          geminiText.innerText = 'Invalid Key';
+          geminiText.innerText = 'Khóa không hợp lệ';
           geminiBadge.title = geminiData.message || 'API Key Google Gemini không hợp lệ!';
           if (geminiCardTag) {
             geminiCardTag.innerText = 'Invalid Key';
@@ -2749,7 +2839,7 @@
           }
         } else {
           geminiBadge.className = 'engine-badge warn';
-          geminiText.innerText = 'Needs Key';
+          geminiText.innerText = 'Cần khóa API';
           geminiBadge.title = 'Chưa cấu hình Google Gemini API Key.';
           if (geminiCardTag) {
             geminiCardTag.innerText = 'Needs Key';
@@ -2758,7 +2848,11 @@
             geminiCardTag.style.borderColor = 'rgba(249, 115, 22, 0.4)';
           }
         }
+        if (!claudeRes.ok) setConnectionUnavailable('claude');
+        if (!geminiRes.ok) setConnectionUnavailable('gemini');
+        if (!museRes.ok) setConnectionUnavailable('muse');
       } catch (err) {
+        ['claude', 'gemini', 'muse'].forEach(setConnectionUnavailable);
         console.error('Lỗi kiểm tra auth:', err);
       }
     }
@@ -3303,7 +3397,10 @@
           setEl('calibLastSyncBadge', `Đồng bộ live: ${data.latest_sync_timestamp || '--'}`);
 
           const badgeEce = document.getElementById('badgeCalibEce');
-          if (badgeEce) badgeEce.innerText = `ECE ${data.calibrated_ece}`;
+          if (badgeEce && data.calibrated_ece != null) {
+            badgeEce.textContent = `ECE ${data.calibrated_ece}`;
+            badgeEce.hidden = false;
+          }
 
           const driftFpr = document.getElementById('driftFprVal');
           const driftFnr = document.getElementById('driftFnrVal');
@@ -3438,9 +3535,6 @@
           kpiHygSub.textContent = `dHash=${curation.total_known_dhashes ?? 0} | AutoPentest=${autoCnt}`;
         }
 
-        const badgeReview = document.getElementById('badgeReviewPending');
-        if (badgeReview) badgeReview.textContent = `${pending} Pending`;
-
         renderWeightsHealthCards(null, bench, train);
       } catch (err) {
         console.debug('Notice loading live agent lifecycle:', err);
@@ -3525,7 +3619,10 @@
         setTxt('rqDismissedCount', stats.human_dismissed);
         setTxt('rqAutoPentestCount', stats.auto_pentest_total);
         const badgeReview = document.getElementById('badgeReviewPending');
-        if (badgeReview) badgeReview.textContent = `${stats.human_pending ?? 0} Pending`;
+        if (badgeReview && stats.human_pending != null) {
+          badgeReview.textContent = `${stats.human_pending} chờ duyệt`;
+          badgeReview.hidden = false;
+        }
         if (syncBadge) syncBadge.textContent = `Synced ${new Date().toLocaleTimeString()}`;
 
         const events = Array.isArray(data.events) ? data.events : [];
@@ -3686,17 +3783,12 @@
     }
 
     function runLoraTestSimulation() {
-      const output = document.getElementById('loraSimOutput');
-      output.innerText = '> [INIT] Khởi động ViT-LoRA Forward Pass trên mẫu kiểm thử ngẫu nhiên...';
-      setTimeout(() => {
-        output.innerText += '\n> [LOAD] Trọng số Adapter r=16 nạp vào GPU VRAM (7.2 GB đã cấp phát)...';
-      }, 350);
-      setTimeout(() => {
-        output.innerText += '\n> [ATTENTION] Target modules (query, value, dense) tính toán thành công trong 22.4ms!';
-      }, 700);
-      setTimeout(() => {
-        output.innerText += '\n> [RESULT] Dự đoán: REAL MEDIA (Độ tin cậy: 99.1% sau Platt Scaling T*=1.6178). Trạng thái: PASSED ✓';
-      }, 1050);
+      document.getElementById('loraSimOutput').innerText = [
+        'Minh họa quy trình suy luận LoRA',
+        '1. Chuẩn hóa mẫu đầu vào.',
+        '2. Kết hợp adapter LoRA với trọng số mô hình cơ sở.',
+        '3. Tính điểm dự đoán và áp dụng ngưỡng quyết định đã hiệu chỉnh.'
+      ].join('\n');
     }
 
     // TAB 4: REPORTS DIGEST & HYBRID FORENSIC CENTER
@@ -4036,11 +4128,7 @@
       const targetStr = currentReportTarget || currentCadence;
       const prompt = `Phân tích báo cáo kiểm định kỳ ${targetStr}: Hệ thống ghi nhận trạng thái kiểm định ${currentReportDetail.drift_detected ? '🔴 CẢNH BÁO LỆCH SỐ LIỆU (Metric Drift Detected)' : '🟢 Bình thường'}. Hãy giải thích chi tiết nguyên nhân kỹ thuật tại sao nhánh 2D FFT chưa kích hoạt hoặc tại sao Recall/Accuracy bị sai lệch và đưa ra 3 khuyến nghị hành động MLOps.`;
 
-      // Open drawer if closed
-      const drawer = document.getElementById('agentDrawer');
-      if (drawer && !drawer.classList.contains('open')) {
-        drawer.classList.add('open');
-      }
+      setAgentDrawerOpen(true);
 
       // Populate input and send
       const chatInput = document.getElementById('chatInput');
@@ -4519,10 +4607,7 @@ ${(cad?.model_metrics || []).map(m => `- **${m.model} (${m.metric_name})**: ${m.
 
     // AI AGENT DRAWER CHAT & STREAMING
     function sendQuickPrompt(promptText) {
-      const drawer = document.getElementById('agentDrawer');
-      if (drawer.classList.contains('collapsed')) {
-        drawer.classList.remove('collapsed');
-      }
+      setAgentDrawerOpen(true);
       document.getElementById('chatInput').value = promptText;
       sendMessage();
     }
