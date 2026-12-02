@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ description }}">
+  <meta name="robots" content="{{ robots }}">
+  <title>{{ title }} | DeepTrace.io.vn</title>
+  <link rel="canonical" href="{{ canonical }}">
+  <link rel="alternate" hreflang="vi" href="{{ alternate.vi }}">
+  <link rel="alternate" hreflang="en" href="{{ alternate.en }}">
+  {% if previous and not filtered %}<link rel="prev" href="{{ previous }}">{% endif %}
+  {% if next and not filtered %}<link rel="next" href="{{ next }}">{% endif %}
+  <script type="application/ld+json">{{ schema | tojson }}</script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f6fa; color: #142237; font: 1rem/1.5 system-ui, sans-serif; }
+    main { width: min(100% - 2rem, 61rem); margin: 1.5rem auto; }
+    header, li { border: 1px solid #d9e2eb; border-radius: 12px; background: #fff; }
+    header { padding: clamp(1rem, 4vw, 2rem); }
+    h1 { font-size: clamp(1.4rem, 4vw, 2rem); margin: 1rem 0 0.3rem; }
+    p { margin: 0 0 1rem; color: #52647b; }
+    a { color: #145c82; text-underline-offset: 0.2em; }
+    .bar, .filters, .row, .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
+    .bar, .row { justify-content: space-between; }
+    .languages { display: flex; gap: 0.3rem; }
+    .languages a, .pagination a, .pagination strong, button, select, input { border: 1px solid #aebdd0; border-radius: 8px; padding: 0.55rem 0.75rem; font: inherit; }
+    [aria-current], button { background: #124b67; color: #fff; }
+    .filters input { flex: 1 1 15rem; min-width: 0; }
+    button { cursor: pointer; }
+    ul { list-style: none; padding: 0; display: grid; gap: 0.55rem; }
+    li { padding: 0.85rem 1rem; }
+    .row a { font-weight: 700; }
+    .tag { color: #215d78; background: #e6f1f8; padding: 0.15rem 0.45rem; border-radius: 8px; }
+    .tag.risk { color: #992e2e; background: #fce9e6; }
+    small { color: #52647b; }
+    code { overflow-wrap: anywhere; }
+    footer { margin-top: 1.25rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="bar">
+        <a href="/?lang={{ lang }}">DeepTrace</a>
+        <nav class="languages" aria-label="{{ 'Language' if en else 'Ngôn ngữ' }}">
+          <a href="{{ switch.vi }}" lang="vi" hreflang="vi" onclick="try { localStorage.setItem('app_lang', this.lang); } catch (error) {}"{% if not en %} aria-current="true"{% endif %}>VI</a>
+          <a href="{{ switch.en }}" lang="en" hreflang="en" onclick="try { localStorage.setItem('app_lang', this.lang); } catch (error) {}"{% if en %} aria-current="true"{% endif %}>EN</a>
+        </nav>
+      </div>
+      <h1>{{ title }}</h1>
+      <p>{{ total }} {{ 'certificates' if en else 'chứng thư' }} · {{ 'Page' if en else 'Trang' }} {{ page }}/{{ total_pages }}</p>
+      <form class="filters" method="get" action="/certificates">
+        <input type="hidden" name="lang" value="{{ lang }}">
+        <input type="search" name="q" value="{{ query }}" aria-label="{{ 'Certificate ID or SHA-256' if en else 'Mã chứng thư hoặc SHA-256' }}" placeholder="{{ 'Certificate ID or SHA-256' if en else 'Mã chứng thư hoặc SHA-256' }}">
+        <select name="modality" aria-label="{{ 'Media type' if en else 'Loại phương tiện' }}">
+          <option value="">{{ 'All media types' if en else 'Mọi loại phương tiện' }}</option>
+          {% for value, label in modalities %}<option value="{{ value }}"{% if value == modality %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <select name="verdict" aria-label="{{ 'Verdict' if en else 'Kết luận' }}">
+          <option value="">{{ 'All verdicts' if en else 'Mọi kết luận' }}</option>
+          <option value="authentic"{% if verdict == 'authentic' %} selected{% endif %}>{{ 'Likely authentic' if en else 'Có khả năng chân thực' }}</option>
+          <option value="fake"{% if verdict == 'fake' %} selected{% endif %}>{{ 'Suspected deepfake' if en else 'Nghi ngờ deepfake' }}</option>
+        </select>
+        <button type="submit">{{ 'Search' if en else 'Tra cứu' }}</button>
+      </form>
+    </header>
+    <ul>
+      {% for item in items %}
+      <li>
+        <div class="row">
+          <a href="{{ item.url }}">{{ item.id }}</a>
+          <span class="tag">{{ item.modality }}</span>
+          <span class="tag{% if item.fake %} risk{% endif %}">{{ item.verdict }} · {{ item.risk }} {{ 'risk' if en else 'rủi ro' }}</span>
+          <small><time datetime="{{ item.timestamp }}">{{ item.timestamp }}</time></small>
+        </div>
+        <small>SHA-256 <code>{{ item.hash }}</code></small>
+      </li>
+      {% else %}<li>{{ 'No certificates match your filters.' if en else 'Không tìm thấy chứng thư phù hợp với bộ lọc.' }}</li>{% endfor %}
+    </ul>
+    <nav class="pagination" aria-label="{{ 'Pagination' if en else 'Phân trang' }}">
+      {% if previous %}<a href="{{ previous }}">{{ 'Previous' if en else 'Trang trước' }}</a>{% endif %}
+      {% for number, url in pages %}
+        {% if number == page %}<strong aria-current="page">{{ number }}</strong>{% else %}<a href="{{ url }}">{{ number }}</a>{% endif %}
+      {% endfor %}
+      {% if next %}<a href="{{ next }}">{{ 'Next' if en else 'Trang sau' }}</a>{% endif %}
+    </nav>
+    <footer><a href="/sitemap.xml">{{ 'Sitemap' if en else 'Sơ đồ trang' }}</a></footer>
+  </main>
+</body>
+</html>

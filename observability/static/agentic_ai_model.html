@@ -514,8 +514,8 @@
         </div>
         <div class="header-actions">
             <a href="/dfagent/diagrams" class="btn btn-primary" title="Editorial Diagram Design v2"><i class="fa-solid fa-compass-drafting"></i> Editorial Diagrams (v2)</a>
-            <button type="button" class="btn btn-outline btn-lang active" id="btnLangVi" onclick="setLang('vi')">🇻🇳 VI</button>
-            <button type="button" class="btn btn-outline btn-lang" id="btnLangEn" onclick="setLang('en')">🌐 EN</button>
+            <button type="button" class="btn btn-outline btn-lang active" id="btnLangVi" lang="vi" aria-pressed="true" onclick="setLang('vi')">🇻🇳 VI</button>
+            <button type="button" class="btn btn-outline btn-lang" id="btnLangEn" lang="en" aria-pressed="false" onclick="setLang('en')">🌐 EN</button>
             <button type="button" class="btn btn-primary" onclick="loadLiveModel()"><i class="fa-solid fa-rotate"></i> <span id="lblRefresh">Làm Mới Dữ Liệu Sống</span></button>
             <a href="/" class="btn btn-outline"><i class="fa-solid fa-shield-halved"></i> Live Studio</a>
             <a href="/benchmark/" class="btn btn-outline"><i class="fa-solid fa-flask-vial"></i> Benchmark Lab</a>
@@ -1295,8 +1295,17 @@
             el.textContent = tex;
         }
 
-        function setLang(lang) {
+        function setLang(lang, persist = true) {
             currentLang = lang;
+            document.documentElement.lang = lang;
+            document.getElementById('btnLangVi').setAttribute('aria-pressed', String(lang === 'vi'));
+            document.getElementById('btnLangEn').setAttribute('aria-pressed', String(lang === 'en'));
+            if (persist) {
+              try { localStorage.setItem('app_lang', lang); } catch (error) {}
+              const url = new URL(window.location.href);
+              url.searchParams.set('lang', lang);
+              window.history.replaceState(null, '', url);
+            }
             document.getElementById('btnLangVi').classList.toggle('active', lang === 'vi');
             document.getElementById('btnLangEn').classList.toggle('active', lang === 'en');
             if (lang === 'en') {
@@ -1497,6 +1506,11 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            const requested = new URLSearchParams(window.location.search).get('lang');
+            let saved;
+            try { saved = localStorage.getItem('app_lang'); } catch (error) {}
+            const locale = requested === 'en' || requested === 'vi' ? requested : saved;
+            setLang(locale === 'en' ? 'en' : 'vi', false);
             if (window.mermaid) {
                 window.mermaid.initialize({
                     startOnLoad: false,

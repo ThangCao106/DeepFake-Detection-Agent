@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{ 'Certificate not found' if lang == 'en' else 'Không tìm thấy chứng thư' }} | DeepTrace</title>
+  <style>
+    body { margin: 2rem auto; padding: 0 1rem; max-width: 44rem; background: #f2f6fa; color: #142237; font: 1rem/1.5 system-ui, sans-serif; }
+    main { padding: 1.25rem; border: 1px solid #ccd9e5; border-radius: 12px; background: #fff; }
+    nav { display: flex; gap: 0.85rem; }
+    a { color: #145c82; }
+    code { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="{{ 'Language' if lang == 'en' else 'Ngôn ngữ' }}">
+      <a href="?lang=vi" hreflang="vi" lang="vi" onclick="try { localStorage.setItem('app_lang', this.lang); } catch (error) {}"{% if lang == 'vi' %} aria-current="page"{% endif %}>VI</a>
+      <a href="?lang=en" hreflang="en" lang="en" onclick="try { localStorage.setItem('app_lang', this.lang); } catch (error) {}"{% if lang == 'en' %} aria-current="page"{% endif %}>EN</a>
+    </nav>
+    <h1>{{ 'Certificate not found' if lang == 'en' else 'Không tìm thấy chứng thư' }}</h1>
+    <p>{{ 'The public directory has no record for' if lang == 'en' else 'Kho công khai không có hồ sơ cho mã' }} <code>{{ cert_id }}</code>.</p>
+    <a href="/certificates?lang={{ lang }}">{{ 'Search the certificate directory' if lang == 'en' else 'Tra cứu kho chứng thư' }}</a>
+  </main>
+</body>
+</html>

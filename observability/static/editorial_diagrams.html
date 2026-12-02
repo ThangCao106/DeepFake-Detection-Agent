@@ -450,8 +450,8 @@
       <div class="brand-title">DeepTrace Forensic Architecture &amp; Closed-Loop Schematics</div>
     </div>
     <div class="toolbar">
-      <button type="button" class="btn-ed active" id="btnLangVi" onclick="setLang('vi')">VI</button>
-      <button type="button" class="btn-ed" id="btnLangEn" onclick="setLang('en')">EN</button>
+      <button type="button" class="btn-ed active" id="btnLangVi" lang="vi" aria-pressed="true" onclick="setLang('vi')">VI</button>
+      <button type="button" class="btn-ed" id="btnLangEn" lang="en" aria-pressed="false" onclick="setLang('en')">EN</button>
       <button type="button" class="btn-ed" id="btnSkinToggle" onclick="toggleSkin()">Skin: Light</button>
       <button type="button" class="btn-ed" onclick="loadLiveModel()"><span id="lblRefresh">↻ Live Telemetry</span></button>
       <a href="/dfagent/agentic-ai" class="btn-ed accent">💎 3D Agentic v1</a>
@@ -1149,8 +1149,17 @@
       el.textContent = tex;
     }
 
-    function setLang(lang) {
+    function setLang(lang, persist = true) {
       currentLang = lang;
+      document.documentElement.lang = lang;
+      document.getElementById('btnLangVi').setAttribute('aria-pressed', String(lang === 'vi'));
+      document.getElementById('btnLangEn').setAttribute('aria-pressed', String(lang === 'en'));
+      if (persist) {
+        try { localStorage.setItem('app_lang', lang); } catch (error) {}
+        const url = new URL(window.location.href);
+        url.searchParams.set('lang', lang);
+        window.history.replaceState(null, '', url);
+      }
       document.getElementById('btnLangVi').classList.toggle('active', lang === 'vi');
       document.getElementById('btnLangEn').classList.toggle('active', lang === 'en');
       if (lang === 'en') {
@@ -1305,6 +1314,11 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      const requested = new URLSearchParams(window.location.search).get('lang');
+      let saved;
+      try { saved = localStorage.getItem('app_lang'); } catch (error) {}
+      const locale = requested === 'en' || requested === 'vi' ? requested : saved;
+      setLang(locale === 'en' ? 'en' : 'vi', false);
       const params = new URLSearchParams(window.location.search);
       if (params.get('skin') === 'dark') {
         toggleSkin('dark');

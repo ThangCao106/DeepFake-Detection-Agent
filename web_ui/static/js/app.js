@@ -122,36 +122,77 @@ const TRANSLATIONS = {
     }
 };
 
-let currentLang = localStorage.getItem('app_lang') || (navigator.language && navigator.language.startsWith('vi') ? 'vi' : 'en');
+function readUiLanguage() {
+    const requested = new URLSearchParams(window.location.search).get('lang');
+    if (requested === 'en' || requested === 'vi') return requested;
+    try {
+        const saved = localStorage.getItem('app_lang');
+        if (saved === 'en' || saved === 'vi') return saved;
+    } catch (error) {}
+    return navigator.language?.toLowerCase().startsWith('vi') ? 'vi' : 'en';
+}
 
-function switchLanguage(lang) {
-    if (!TRANSLATIONS[lang]) return;
+let currentLang = readUiLanguage();
+let latestBenchmarkStatus = null;
+
+function uiCopy(vi, en) {
+    return currentLang === 'vi' ? vi : en;
+}
+
+function switchLanguage(lang, persist = true) {
+    if (lang !== 'en' && lang !== 'vi') return;
     currentLang = lang;
-    localStorage.setItem('app_lang', lang);
-
-    const btnEn = document.getElementById('langBtnEn');
-    const btnVi = document.getElementById('langBtnVi');
-    if (btnEn && btnVi) {
-        btnEn.classList.toggle('active', lang === 'en');
-        btnVi.classList.toggle('active', lang === 'vi');
+    document.documentElement.lang = lang;
+    if (persist) {
+        try { localStorage.setItem('app_lang', lang); } catch (error) {}
+        const address = new URL(location.href);
+        address.searchParams.set('lang', lang);
+        history.replaceState(null, '', address);
     }
 
+    ['en', 'vi'].forEach(locale => {
+        const button = document.getElementById(locale === 'en' ? 'langBtnEn' : 'langBtnVi');
+        if (button) {
+            button.classList.toggle('active', locale === lang);
+            button.setAttribute('aria-pressed', String(locale === lang));
+        }
+    });
+
+    document.querySelectorAll('[data-web-language]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.webLanguage === lang));
+    });
     document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
-        if (TRANSLATIONS[lang][key]) {
-            el.textContent = TRANSLATIONS[lang][key];
-        }
+        if (TRANSLATIONS[lang][key]) el.textContent = TRANSLATIONS[lang][key];
     });
-
     document.querySelectorAll('[data-i18n-ph]').forEach(el => {
         const key = el.getAttribute('data-i18n-ph');
-        if (TRANSLATIONS[lang][key]) {
-            el.placeholder = TRANSLATIONS[lang][key];
-        }
+        if (TRANSLATIONS[lang][key]) el.placeholder = TRANSLATIONS[lang][key];
+    });
+    document.querySelectorAll('[data-copy-' + lang + ']').forEach(el => {
+        el.textContent = el.getAttribute('data-copy-' + lang);
+    });
+    ['placeholder', 'aria-label', 'title'].forEach(attribute => {
+        document.querySelectorAll('[data-' + lang + '-' + attribute + ']').forEach(el => {
+            el.setAttribute(attribute, el.getAttribute('data-' + lang + '-' + attribute));
+        });
+    });
+    document.querySelectorAll('a[data-locale-link]').forEach(link => {
+        const url = new URL(link.getAttribute('href'), location.origin);
+        url.searchParams.set('lang', lang);
+        link.href = url.href;
     });
 
-    if (statusDot && statusDot.classList.contains('connected')) {
-        statusText.textContent = TRANSLATIONS[lang].status_connected;
+    if (statusDot && statusText) {
+        const state = statusDot.classList.contains('connected') ? 'status_connected' :
+            statusDot.classList.contains('disconnected') ? 'status_disconnected' : 'status_connecting';
+        statusText.textContent = TRANSLATIONS[lang][state];
+    }
+    if (document.getElementById('benchmarkSectionNav')) {
+        document.title = uiCopy('DeepTrace | Phòng benchmark', 'DeepTrace | Benchmark Lab');
+        const active = document.querySelector('[data-bench-tab][aria-pressed="true"]');
+        if (active) document.getElementById('benchmarkActiveSection').textContent = active.textContent.trim();
+        if (latestBenchmarkStatus) updateBenchmarkStatusUI(latestBenchmarkStatus);
     }
 }
 
@@ -270,22 +311,22 @@ if (browseBtn) {
     });
 }
 
-uploadArea.addEventListener('click', (e) => {
+if (uploadArea) uploadArea.addEventListener('click', (e) => {
     if (e.target.id !== 'removeBtn' && !e.target.classList.contains('btn-browse')) {
         fileInput.click();
     }
 });
 
-uploadArea.addEventListener('dragover', (e) => {
+if (uploadArea) uploadArea.addEventListener('dragover', (e) => {
     e.preventDefault();
     uploadArea.classList.add('dragover');
 });
 
-uploadArea.addEventListener('dragleave', () => {
+if (uploadArea) uploadArea.addEventListener('dragleave', () => {
     uploadArea.classList.remove('dragover');
 });
 
-uploadArea.addEventListener('drop', (e) => {
+if (uploadArea) uploadArea.addEventListener('drop', (e) => {
     e.preventDefault();
     uploadArea.classList.remove('dragover');
 
@@ -295,7 +336,7 @@ uploadArea.addEventListener('drop', (e) => {
     }
 });
 
-fileInput.addEventListener('change', (e) => {
+if (fileInput) fileInput.addEventListener('change', (e) => {
     if (e.target.files.length > 0) {
         handleFile(e.target.files[0]);
     }
@@ -311,7 +352,7 @@ if (urlInput) {
     });
 }
 
-removeBtn.addEventListener('click', (e) => {
+if (removeBtn) removeBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     clearUpload();
 });
@@ -450,7 +491,7 @@ async function optimizeImageIfNeeded(file) {
 }
 
 // ===== Analyze Media =====
-analyzeBtn.addEventListener('click', async () => {
+if (analyzeBtn) analyzeBtn.addEventListener('click', async () => {
     const rawUrl = urlInput ? urlInput.value.trim() : '';
     if (!uploadedFile && !rawUrl) return;
 
@@ -628,8 +669,8 @@ analyzeBtn.addEventListener('click', async () => {
 });
 
 // ===== Chat =====
-sendBtn.addEventListener('click', sendMessage);
-chatInput.addEventListener('keypress', (e) => {
+if (sendBtn) sendBtn.addEventListener('click', sendMessage);
+if (chatInput) chatInput.addEventListener('keypress', (e) => {
     if (e.key === 'Enter' && !chatInput.disabled) {
         sendMessage();
     }
@@ -1636,7 +1677,7 @@ async function handleBenchmarkGateLogin(event) {
 
     if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '⏳ Đang xác thực...';
+        submitBtn.textContent = uiCopy('Đang xác thực…', 'Signing in…');
     }
 
     try {
@@ -1660,19 +1701,19 @@ async function handleBenchmarkGateLogin(event) {
             fetchBenchmarkStatus();
         } else {
             if (gateError) {
-                gateError.textContent = `❌ ${data.detail || 'Tên đăng nhập hoặc mật khẩu không chính xác!'}`;
+                gateError.textContent = `❌ ${uiCopy('Tên đăng nhập hoặc mật khẩu không đúng.', 'Incorrect username or password.')}`;
                 gateError.style.display = 'block';
             }
         }
     } catch (err) {
         if (gateError) {
-            gateError.textContent = "❌ Không thể kết nối máy chủ xác thực (/api/auth/gate-login). Vui lòng thử lại!";
+            gateError.textContent = uiCopy('Không kết nối được máy chủ xác thực. Hãy thử lại.', 'Could not reach the sign-in service. Try again.');
             gateError.style.display = 'block';
         }
     } finally {
         if (submitBtn) {
             submitBtn.disabled = false;
-            submitBtn.innerHTML = '🔑 Đăng nhập Subsystem';
+            submitBtn.textContent = uiCopy('Đăng nhập Benchmark Lab', 'Sign in to Benchmark Lab');
         }
     }
 }
@@ -1769,6 +1810,7 @@ function fetchBenchmarkStatus() {
 
 function updateBenchmarkStatusUI(statusData) {
     if (!statusData) return;
+    latestBenchmarkStatus = statusData;
     const badge = document.getElementById('benchmarkStatusBadge');
     const startBtn = document.getElementById('startBenchBtn');
     const stopBtn = document.getElementById('stopBenchBtn');
@@ -1781,7 +1823,7 @@ function updateBenchmarkStatusUI(statusData) {
         window.benchmarkIsRunning = true;
         if (badge) {
             badge.className = 'benchmark-badge running';
-            badge.textContent = '🟢 RUNNING';
+            badge.textContent = uiCopy('Đang chạy', 'Running');
         }
         if (startBtn) startBtn.disabled = true;
         if (stopBtn) stopBtn.disabled = false;
@@ -1789,7 +1831,7 @@ function updateBenchmarkStatusUI(statusData) {
         window.benchmarkIsRunning = false;
         if (badge) {
             badge.className = 'benchmark-badge idle';
-            badge.textContent = statusData.status === 'COMPLETED' ? '✅ COMPLETED' : '⚪ IDLE';
+            badge.textContent = statusData.status === 'COMPLETED' ? uiCopy('Hoàn tất', 'Complete') : uiCopy('Chờ lượt chạy', 'Waiting for a run');
         }
         if (startBtn) startBtn.disabled = false;
         if (stopBtn) stopBtn.disabled = true;
@@ -2379,54 +2421,55 @@ socket.on('benchmark_completed', (data) => {
 let currentAuditPeriod = 'daily';
 let currentAuditDate = '';
 
-function switchBenchmarkSubtab(tab) {
-    const telBtn = document.getElementById('subtabTelemetryBtn');
-    const ablBtn = document.getElementById('subtabAblationBtn');
-    const audBtn = document.getElementById('subtabAuditReportBtn');
-    const telPane = document.getElementById('telemetryPane');
-    const ablPane = document.getElementById('ablationPane');
-    const audPane = document.getElementById('auditReportPane');
+function switchBenchmarkSubtab(tab, { updateHistory = true, focus = false, load = true } = {}) {
+    const nav = document.getElementById('benchmarkSectionNav');
+    if (!nav) return;
+    const buttons = [...nav.querySelectorAll('[data-bench-tab]')];
+    const active = buttons.find(button => button.dataset.benchTab === tab) || buttons[0];
+    buttons.forEach(button => {
+        const selected = button === active;
+        button.setAttribute('aria-pressed', String(selected));
+        document.getElementById(button.getAttribute('aria-controls')).hidden = !selected;
+    });
 
-    [telBtn, ablBtn, audBtn].forEach(b => {
-        if (b) {
-            b.style.color = '#64748b';
-            b.style.borderBottomColor = 'transparent';
-            b.classList.remove('active');
+    const pane = document.getElementById(active.getAttribute('aria-controls'));
+    const toggle = document.getElementById('benchmarkNavToggle');
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    document.getElementById('benchmarkActiveSection').textContent = active.textContent.trim();
+
+    const hash = `#${active.dataset.benchTab}`;
+    if (updateHistory && window.location.hash !== hash) history.pushState(null, '', hash);
+    if (focus) pane.querySelector('.benchmark-section-title')?.focus();
+
+    if (!load) return;
+    if (active.dataset.benchTab === 'ablation') {
+        fetchAblationGridData();
+        loadModalityCalibrationParams();
+    } else if (active.dataset.benchTab === 'audit_report') {
+        loadAuditReportData(currentAuditPeriod, currentAuditDate);
+    }
+}
+
+function initBenchmarkNavigation() {
+    const nav = document.getElementById('benchmarkSectionNav');
+    const toggle = document.getElementById('benchmarkNavToggle');
+    if (!nav || !toggle) return;
+    toggle.addEventListener('click', () => {
+        toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
+    });
+    nav.addEventListener('click', event => {
+        const button = event.target.closest('[data-bench-tab]');
+        if (button) switchBenchmarkSubtab(button.dataset.benchTab, { focus: true });
+    });
+    nav.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.focus();
         }
     });
-    if (telPane) telPane.style.display = 'none';
-    if (ablPane) ablPane.style.display = 'none';
-    if (audPane) audPane.style.display = 'none';
-
-    if (tab === 'ablation') {
-        if (ablBtn) {
-            ablBtn.style.color = '#4338ca';
-            ablBtn.style.borderBottomColor = '#4338ca';
-            ablBtn.classList.add('active');
-        }
-        if (ablPane) {
-            ablPane.style.display = 'block';
-            fetchAblationGridData();
-            loadModalityCalibrationParams();
-        }
-    } else if (tab === 'audit_report') {
-        if (audBtn) {
-            audBtn.style.color = '#4338ca';
-            audBtn.style.borderBottomColor = '#4338ca';
-            audBtn.classList.add('active');
-        }
-        if (audPane) {
-            audPane.style.display = 'block';
-            loadAuditReportData(currentAuditPeriod, currentAuditDate);
-        }
-    } else {
-        if (telBtn) {
-            telBtn.style.color = '#4338ca';
-            telBtn.style.borderBottomColor = '#4338ca';
-            telBtn.classList.add('active');
-        }
-        if (telPane) telPane.style.display = 'block';
-    }
+    const sync = () => switchBenchmarkSubtab(window.location.hash.slice(1), { updateHistory: false });
+    window.addEventListener('hashchange', sync);
+    sync();
 }
 
 function setAuditPeriod(period) {
@@ -2479,29 +2522,29 @@ async function loadAuditReportData(period = 'daily', targetDate = '') {
         // Populate KPIs with null-safe fallbacks
         const kpis = data.summary_kpis || {};
         const kpiAcc = document.getElementById('kpiAvgAcc');
-        if (kpiAcc) kpiAcc.textContent = `${(kpis.avg_accuracy_pct !== undefined) ? kpis.avg_accuracy_pct : 100.0}%`;
+        if (kpiAcc) kpiAcc.textContent = kpis.avg_accuracy_pct == null ? '—' : `${kpis.avg_accuracy_pct}%`;
 
         const kpiSamples = document.getElementById('kpiTotalSamples');
-        if (kpiSamples) kpiSamples.textContent = data.total_samples_evaluated || 500;
+        if (kpiSamples) kpiSamples.textContent = data.total_samples_evaluated ?? '—';
 
         const kpiRecall = document.getElementById('kpiFakeRecall');
-        if (kpiRecall) kpiRecall.textContent = `${(kpis.proposed_fake_recall_tpr !== undefined) ? kpis.proposed_fake_recall_tpr : 99.2}%`;
+        if (kpiRecall) kpiRecall.textContent = kpis.proposed_fake_recall_tpr == null ? '—' : `${kpis.proposed_fake_recall_tpr}%`;
 
         const kpiEdge = document.getElementById('kpiFakeEdge');
-        if (kpiEdge) kpiEdge.textContent = `${kpis.fake_recall_edge_pct || '+43.8%'} so với Tool ngoại 🔥`;
+        if (kpiEdge) kpiEdge.textContent = kpis.fake_recall_edge_pct ?? '—';
 
         const kpiWin = document.getElementById('kpiWinRate');
-        if (kpiWin) kpiWin.textContent = kpis.commercial_win_rate_pct || '85.7%';
+        if (kpiWin) kpiWin.textContent = kpis.commercial_win_rate_pct ?? '—';
 
         const kpiLat = document.getElementById('kpiAvgLatency');
-        if (kpiLat) kpiLat.textContent = `${kpis.avg_latency_ms || 20.3} ms`;
+        if (kpiLat) kpiLat.textContent = kpis.avg_latency_ms == null ? '—' : `${kpis.avg_latency_ms} ms`;
 
         // Populate Date Selector
         const dateSel = document.getElementById('auditDateSelect');
         if (dateSel && data.available_dates && data.available_dates.length > 0) {
             const currentVal = targetDate || data.selected_date || data.available_dates[0];
             dateSel.innerHTML = data.available_dates.map(d =>
-                `<option value="${d}" ${d === currentVal ? 'selected' : ''}>📅 ${d}${d === data.available_dates[0] ? ' (Hôm nay)' : ''}</option>`
+                `<option value="${d}" ${d === currentVal ? 'selected' : ''}>📅 ${d}</option>`
             ).join('');
         }
 
@@ -4947,12 +4990,13 @@ function initWebShareTarget() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    switchLanguage(currentLang);
+    switchLanguage(currentLang, false);
     checkSubsystemGateOnLoad();
+    initBenchmarkNavigation();
     initWebShareTarget();
     if (isBenchmarkModeActive()) {
         fetchBenchmarkStatus();
-        loadAuditReportData('daily');
+        if (window.location.hash !== '#audit_report') loadAuditReportData('daily');
     }
     if (typeof initGenUi === 'function') {
         initGenUi();

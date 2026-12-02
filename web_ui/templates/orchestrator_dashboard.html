@@ -426,6 +426,7 @@
             from { transform: translateY(100%); opacity: 0; }
             to { transform: translateY(0); opacity: 1; }
         }
+        #orchestratorLanguage [aria-pressed="true"] { border-color: var(--accent-cyan); color: var(--accent-cyan); }
     </style>
 </head>
 <body>
@@ -437,29 +438,33 @@
                 <i class="fa-solid fa-network-wired"></i>
             </div>
             <div>
-                <div class="header-title">Multi-Agent Defense Cockpit</div>
-                <div class="header-subtitle">Hệ thống Điều phối Tác thể Tự động (LangGraph StateGraph Engine)</div>
+                <div class="header-title"><span data-copy-vi="Bảng điều phối đa tác thể" data-copy-en="Multi-agent orchestration">Bảng điều phối đa tác thể</span></div>
+                <div class="header-subtitle"><span data-copy-vi="Điều phối tác thể bằng LangGraph StateGraph" data-copy-en="Agent orchestration with LangGraph StateGraph">Điều phối tác thể bằng LangGraph StateGraph</span></div>
             </div>
         </div>
         <div class="header-actions">
+            <div id="orchestratorLanguage" class="header-actions" role="group" aria-label="Ngôn ngữ" data-vi-aria-label="Ngôn ngữ" data-en-aria-label="Language">
+                <button type="button" class="btn btn-outline" lang="vi" aria-pressed="true" onclick="setOrchestratorLanguage('vi')">VI</button>
+                <button type="button" class="btn btn-outline" lang="en" aria-pressed="false" onclick="setOrchestratorLanguage('en')">EN</button>
+            </div>
             <div class="status-badge">
                 <div class="status-dot"></div>
-                <span>Autonomous Online</span>
+                <span><span data-copy-vi="Trạng thái điều phối" data-copy-en="Orchestration status">Trạng thái điều phối</span></span>
             </div>
             <a href="./" id="linkHomeNav" class="btn btn-outline">
-                <i class="fa-solid fa-house"></i> Trang Chủ
+                <i class="fa-solid fa-house"></i> <span data-copy-vi="Về trang chính" data-copy-en="Home">Về trang chính</span>
             </a>
             <a href="/dfagent/agentic-ai" id="linkAgenticModelNav" class="btn btn-outline">
-                <i class="fa-solid fa-diagram-project"></i> Mô Hình Agentic AI
+                <i class="fa-solid fa-diagram-project"></i> <span data-copy-vi="Mô hình đa tác thể" data-copy-en="Multi-agent model">Mô hình đa tác thể</span>
             </a>
             <button id="btnTriggerShortVideo" class="btn btn-outline" onclick="triggerShortVideoPentest()">
-                <i class="fa-solid fa-video"></i> Pentest Video Ngắn (4 Nền Tảng)
+                <i class="fa-solid fa-video"></i> <span data-copy-vi="Kiểm định video ngắn (4 nền tảng)" data-copy-en="Short-video audit (4 platforms)">Kiểm định video ngắn (4 nền tảng)</span>
             </button>
             <button id="btnTriggerLoRA" class="btn btn-outline" onclick="triggerLoRAFeedbackUpdate()">
-                <i class="fa-solid fa-sliders"></i> Cập Nhật LoRA Phản Ánh
+                <i class="fa-solid fa-sliders"></i> <span data-copy-vi="Cập nhật LoRA theo phản hồi" data-copy-en="Update LoRA from feedback">Cập nhật LoRA theo phản hồi</span>
             </button>
             <button id="btnTrigger" class="btn btn-primary" onclick="triggerAutonomousPipeline()">
-                <i class="fa-solid fa-bolt"></i> Kích Hoạt Chu Kỳ Ngay
+                <i class="fa-solid fa-bolt"></i> <span data-copy-vi="Chạy quy trình điều phối" data-copy-en="Run orchestration pipeline">Chạy quy trình điều phối</span>
             </button>
         </div>
     </header>
@@ -472,7 +477,7 @@
             <!-- 1. Real Data Ingested -->
             <div class="card">
                 <div class="card-header">
-                    <span class="card-title">Dữ Liệu Thật Thu Thập</span>
+                    <span class="card-title"><span data-copy-vi="Dữ liệu thực đã thu thập" data-copy-en="Real samples collected">Dữ liệu thực đã thu thập</span></span>
                     <div class="card-icon icon-blue"><i class="fa-solid fa-database"></i></div>
                 </div>
                 <div class="card-value" id="valImages">1,000+</div>
@@ -484,7 +489,7 @@
             <!-- 2. Continual Training Convergence -->
             <div class="card">
                 <div class="card-header">
-                    <span class="card-title">Hội Tụ Huấn Luyện (Loss)</span>
+                    <span class="card-title"><span data-copy-vi="Hàm mất mát huấn luyện" data-copy-en="Training loss">Hàm mất mát huấn luyện</span></span>
                     <div class="card-icon icon-purple"><i class="fa-solid fa-brain"></i></div>
                 </div>
                 <div class="card-value" id="valLoss">0.142</div>
@@ -496,7 +501,7 @@
             <!-- 3. Red-Team Pentest AUC -->
             <div class="card">
                 <div class="card-header">
-                    <span class="card-title">Độ Chính Xác Đối Kháng (AUC)</span>
+                    <span class="card-title"><span data-copy-vi="AUC kiểm thử đối kháng" data-copy-en="Adversarial evaluation AUC">AUC kiểm thử đối kháng</span></span>
                     <div class="card-icon icon-green"><i class="fa-solid fa-crosshairs"></i></div>
                 </div>
                 <div class="card-value" id="valAUC">0.9882</div>
@@ -508,12 +513,12 @@
             <!-- 4. Equal Error Rate (EER) -->
             <div class="card">
                 <div class="card-header">
-                    <span class="card-title">Tỷ Lệ Nhận Diện Lỗi (EER)</span>
+                    <span class="card-title"><span data-copy-vi="Tỷ lệ lỗi cân bằng (EER)" data-copy-en="Equal error rate (EER)">Tỷ lệ lỗi cân bằng (EER)</span></span>
                     <div class="card-icon icon-rose"><i class="fa-solid fa-triangle-exclamation"></i></div>
                 </div>
                 <div class="card-value" id="valEER">3.25%</div>
                 <div class="card-hint">
-                    <i class="fa-solid fa-circle-check"></i> Ngưỡng chuẩn an toàn &lt; 5.0%
+                    <i class="fa-solid fa-circle-check"></i> <span data-copy-vi="Mục tiêu EER dưới 5%" data-copy-en="Target EER under 5%">Mục tiêu EER dưới 5%</span>
                 </div>
             </div>
         </section>
@@ -523,36 +528,36 @@
             <div class="section-header">
                 <div class="section-title">
                     <i class="fa-solid fa-diagram-project" style="color: var(--accent-cyan);"></i>
-                    Chu Trình Handoff Tự Chủ 4 Tác Thể (Daily Autonomous StateGraph)
+                    <span data-copy-vi="Luồng bàn giao giữa bốn tác thể" data-copy-en="Four-agent handoff workflow">Luồng bàn giao giữa bốn tác thể</span>
                 </div>
-                <span class="mono" style="font-size: 0.8rem; color: var(--text-muted);" id="valRunId">Run ID: Initializing...</span>
+                <span class="mono" style="font-size: 0.8rem; color: var(--text-muted);" id="valRunId"><span data-copy-vi="Đang tải mã lượt chạy" data-copy-en="Loading run ID">Đang tải mã lượt chạy</span></span>
             </div>
             
             <div class="stepper-track">
                 <!-- Node 1 -->
                 <div class="step-node completed">
-                    <span class="step-badge badge-done">Completed</span>
+                    <span class="step-badge badge-done"><span data-copy-vi="Hoàn tất" data-copy-en="Completed">Hoàn tất</span></span>
                     <div class="step-title">1. Data Harvester Agent</div>
                     <div class="step-desc">Cào Threads/IG/FB & Face Vault, đồng bộ đúng thư mục GDrive 5 TB qua User OAuth.</div>
                 </div>
 
                 <!-- Node 2 -->
                 <div class="step-node completed">
-                    <span class="step-badge badge-done">Completed</span>
+                    <span class="step-badge badge-done"><span data-copy-vi="Hoàn tất" data-copy-en="Completed">Hoàn tất</span></span>
                     <div class="step-title">2. Colab Trainer Agent</div>
                     <div class="step-desc">Tự động kích hoạt GPU Colab, Continual LoRA Fine-Tuning 5 epochs, xuất checkpoint weights.</div>
                 </div>
 
                 <!-- Node 3 -->
                 <div class="step-node completed">
-                    <span class="step-badge badge-done">Completed</span>
+                    <span class="step-badge badge-done"><span data-copy-vi="Hoàn tất" data-copy-en="Completed">Hoàn tất</span></span>
                     <div class="step-title">3. Red-Team Pentester Agent</div>
                     <div class="step-desc">Kiểm thử đa giác mạc, LipSync & Wavelet đối kháng, thẩm định chuẩn EER &lt;= 5%.</div>
                 </div>
 
                 <!-- Node 4 -->
                 <div class="step-node completed">
-                    <span class="step-badge badge-done">Completed</span>
+                    <span class="step-badge badge-done"><span data-copy-vi="Hoàn tất" data-copy-en="Completed">Hoàn tất</span></span>
                     <div class="step-title">4. Executive Reporter Agent</div>
                     <div class="step-desc">Tự động xuất file Word (.docx) chuẩn Viện/Trường, cập nhật paper_v2.md & GDrive.</div>
                 </div>
@@ -667,7 +672,7 @@
             <!-- 2. Multi-Modal Biometric Radar Chart -->
             <div class="chart-card">
                 <div class="card-header">
-                    <span class="card-title">Khả Năng Phòng Thủ Đa Chiều</span>
+                    <span class="card-title"><span data-copy-vi="Hiệu suất theo nhóm tín hiệu" data-copy-en="Performance by signal family">Hiệu suất theo nhóm tín hiệu</span></span>
                     <span class="mono" style="font-size: 0.75rem; color: var(--text-secondary);">Biometric Radar</span>
                 </div>
                 <div class="chart-container">
@@ -681,29 +686,29 @@
             <div class="section-header">
                 <div class="section-title">
                     <i class="fa-solid fa-clock-rotate-left" style="color: var(--accent-purple);"></i>
-                    Nhật Ký Thực Nghiệm &amp; Kho Tải Báo Cáo Cho Thầy Hướng Dẫn (.DOCX)
+                    <span data-copy-vi="Nhật ký thực nghiệm và tải báo cáo" data-copy-en="Run history and report downloads">Nhật ký thực nghiệm và tải báo cáo</span>
                 </div>
                 <button class="btn btn-outline" onclick="loadDashboardData()">
-                    <i class="fa-solid fa-rotate-right"></i> Làm Mới Dữ Liệu
+                    <i class="fa-solid fa-rotate-right"></i> <span data-copy-vi="Làm mới dữ liệu" data-copy-en="Refresh data">Làm mới dữ liệu</span>
                 </button>
             </div>
 
             <table>
                 <thead>
                     <tr>
-                        <th>Ngày Chạy</th>
-                        <th>Ảnh / Video / Audio</th>
+                        <th><span data-copy-vi="Ngày chạy" data-copy-en="Run date">Ngày chạy</span></th>
+                        <th><span data-copy-vi="Ảnh / Video / Âm thanh" data-copy-en="Images / Video / Audio">Ảnh / Video / Âm thanh</span></th>
                         <th>Pentest AUC</th>
                         <th>EER (%)</th>
                         <th>Corneal Asym</th>
                         <th>LipSync Corr</th>
-                        <th>Báo Cáo Word (.docx)</th>
-                        <th>Chi Tiết Markdown</th>
+                        <th><span data-copy-vi="Báo cáo Word (.docx)" data-copy-en="Word report (.docx)">Báo cáo Word (.docx)</span></th>
+                        <th><span data-copy-vi="Báo cáo Markdown" data-copy-en="Markdown report">Báo cáo Markdown</span></th>
                     </tr>
                 </thead>
                 <tbody id="historyTableBody">
                     <tr>
-                        <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 24px;">Đang tải dữ liệu thực nghiệm...</td>
+                        <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 24px;"><span data-copy-vi="Đang tải dữ liệu thực nghiệm…" data-copy-en="Loading run history…">Đang tải dữ liệu thực nghiệm…</span></td>
                     </tr>
                 </tbody>
             </table>
@@ -714,7 +719,7 @@
     <!-- Notification Toast -->
     <div id="toast">
         <i class="fa-solid fa-circle-check" style="color: var(--accent-green); font-size: 20px;"></i>
-        <span id="toastMsg">Thành công!</span>
+        <span id="toastMsg"><span data-copy-vi="Hoàn tất" data-copy-en="Completed">Hoàn tất</span></span>
     </div>
 
     <!-- Script Logic -->
@@ -987,8 +992,38 @@
             setTimeout(() => { t.style.display = 'none'; }, 4000);
         }
 
-        // Auto load on page ready
-        document.addEventListener('DOMContentLoaded', loadDashboardData);
+        function setOrchestratorLanguage(lang, persist = true) {
+            document.documentElement.lang = lang;
+            document.title = lang === 'en' ? 'DeepTrace | Orchestration' : 'DeepTrace | Điều phối tác thể';
+            if (persist) {
+                try { localStorage.setItem('app_lang', lang); } catch (error) {}
+                const url = new URL(window.location.href);
+                url.searchParams.set('lang', lang);
+                window.history.replaceState(null, '', url);
+            }
+            document.querySelectorAll('[data-copy-' + lang + ']').forEach(node => {
+                node.textContent = node.getAttribute('data-copy-' + lang);
+            });
+            const languageGroup = document.getElementById('orchestratorLanguage');
+            languageGroup.setAttribute('aria-label', lang === 'en' ? 'Language' : 'Ngôn ngữ');
+            languageGroup.querySelectorAll('button').forEach(button => {
+                button.setAttribute('aria-pressed', String(button.lang === lang));
+            });
+            [linkHomeNav, document.getElementById('linkAgenticModelNav')].forEach(link => {
+                const url = new URL(link.href);
+                url.searchParams.set('lang', lang);
+                link.href = url.href;
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const explicit = new URLSearchParams(location.search).get('lang');
+            let saved;
+            try { saved = localStorage.getItem('app_lang'); } catch (error) {}
+            const lang = explicit === 'en' || explicit === 'vi' ? explicit : saved;
+            setOrchestratorLanguage(lang === 'en' ? 'en' : 'vi', false);
+            loadDashboardData();
+        });
     </script>
 </body>
 </html>

@@ -1134,6 +1134,7 @@ class ChatRequest(BaseModel):
     message: str
     model: Optional[str] = "claude-3-7-sonnet"
     attachments: list[ChatAttachment] = []
+    language: Optional[str] = None
 
 
 def check_api_key(x_api_key: str = Header(default="")) -> None:
@@ -1146,6 +1147,10 @@ async def chat(req: ChatRequest):
     sess_id = req.session_id or "default"
     target_model = req.model or "claude-sonnet-5.5"
 
+    en = req.language == "en"
+    language = {"en": "English", "vi": "Vietnamese"}.get(req.language)
+    prompt = f"Reply in {language}.\n\n{req.message}" if language else req.message
+
     async def sse_generator():
         # --- PATH 1: GEMINI SDK ROUTING ---
         if target_model.lower().startswith("gemini"):
@@ -1153,23 +1158,27 @@ async def chat(req: ChatRequest):
             gem_model = target_model if target_model.lower().startswith("gemini") else os.environ.get("GEMINI_DEFAULT_MODEL", "gemini-3.8-flash")
             try:
                 async for chunk in stream_gemini_generate(
-                    prompt=req.message,
+                    prompt=prompt,
                     system_instruction=CHAT_SYSTEM_PROMPT,
                     model=gem_model
                 ):
                     event = {"type": "content_block_delta", "delta": {"text": chunk}}
                     yield f"data: {json.dumps(event)}\n\n"
+                yield "data: [DONE]\n\n"
+                return
             except Exception as e:
                 # Triad Resilient Fallback: If Gemini is overloaded (503/404), route to Claude or SRE KB
                 recovery_notice = (
                     f"\n\n> ℹ️ **[Triad Council Tự Động Phục Hồi]**: Cụm Google Gemini đang bận hoặc quá tải tạm thời ({str(e)}).\n"
-                    f"> Hệ thống đã **tự động chuyển tiếp** truy vấn sang **Anthropic Claude 3.7 & SRE Forensic Engine**:\n\n---\n\n"
+                    f"> Hệ thống đã **tự động chuyển tiếp** truy vấn sang **Anthropic Claude**:\n\n---\n\n"
                 )
+                if en:
+                    recovery_notice = "> Gemini is unavailable. Trying Claude as a fallback.\n\n"
                 yield f"data: {json.dumps({'type': 'content_block_delta', 'delta': {'text': recovery_notice}})}\n\n"
                 claude_val = check_claude_token_validity()
                 if claude_val["valid"]:
                     try:
-                        c_content = build_user_content(req.message, [att.model_dump() for att in req.attachments])
+                        c_content = build_user_content(prompt, [att.model_dump() for att in req.attachments])
                         c_client, c_is_new = await get_client(sess_id, CHAT_SYSTEM_PROMPT)
                         if c_is_new:
                             c_content = prepend_history(c_content, sess_id)
@@ -1180,11 +1189,12 @@ async def chat(req: ChatRequest):
                         return
                     except Exception:
                         pass
-                # Second-tier SRE Knowledge Base Fallback
-                kb_answer = _generate_sre_knowledge_response(req.message)
-                for w in kb_answer.split(" "):
-                    yield f"data: {json.dumps({'type': 'content_block_delta', 'delta': {'text': w + ' '}})}\n\n"
-                    await asyncio.sleep(0.01)
+                notice = (
+                    "The assistant service is unavailable. Check AI connections or try again."
+                    if en else "Dịch vụ trợ lý tạm thời không khả dụng. Hãy kiểm tra kết nối AI hoặc thử lại."
+                )
+                event = {"type": "content_block_delta", "delta": {"text": notice}}
+                yield f"data: {json.dumps(event)}\n\n"
                 yield "data: [DONE]\n\n"
                 return
 
@@ -1194,7 +1204,7 @@ async def chat(req: ChatRequest):
             muse_model = target_model if target_model.lower().startswith("meta-muse") else os.environ.get("MUSE_MODEL", "meta-muse-spark")
             try:
                 async for chunk in stream_muse_generate(
-                    prompt=req.message,
+                    prompt=prompt,
                     system_instruction=CHAT_SYSTEM_PROMPT,
                     model=muse_model
                 ):
@@ -1218,10 +1228,12 @@ async def chat(req: ChatRequest):
                     "> ⚠️ **[Dual-Engine Smart Fallback]**: Phiên Claude OAuth PKCE đã hết hạn (`OAuth session expired`). "
                     f"Hệ thống đã **tự động chuyển tiếp** truy vấn sang **Google Gemini ({gem_model})** để phục vụ bạn ngay lập tức!\n\n---\n\n"
                 )
+                if en:
+                    fallback_header = f"> Claude authentication is unavailable. Continuing with Gemini ({gem_model}).\n\n"
                 yield f"data: {json.dumps({'type': 'content_block_delta', 'delta': {'text': fallback_header}})}\n\n"
                 try:
                     async for chunk in stream_gemini_generate(
-                        prompt=req.message,
+                        prompt=prompt,
                         system_instruction=CHAT_SYSTEM_PROMPT,
                         model=gem_model
                     ):
@@ -1234,7 +1246,7 @@ async def chat(req: ChatRequest):
                     return
 
         content = build_user_content(
-            req.message, [att.model_dump() for att in req.attachments]
+            prompt, [att.model_dump() for att in req.attachments]
         )
         try:
             client, is_new = await get_client(sess_id, CHAT_SYSTEM_PROMPT)
@@ -1267,10 +1279,12 @@ async def chat(req: ChatRequest):
                         "> ⚠️ **[Dual-Engine Smart Fallback]**: Phiên Claude OAuth PKCE đã hết hạn (`OAuth session expired`). "
                         f"Hệ thống đã **tự động chuyển tiếp** truy vấn sang **Google Gemini ({gem_model})** để phục vụ bạn ngay lập tức!\n\n---\n\n"
                     )
+                    if en:
+                        fallback_header = f"> Claude authentication is unavailable. Continuing with Gemini ({gem_model}).\n\n"
                     yield f"data: {json.dumps({'type': 'content_block_delta', 'delta': {'text': fallback_header}})}\n\n"
                     try:
                         async for gchunk in stream_gemini_generate(
-                            prompt=req.message,
+                            prompt=prompt,
                             system_instruction=CHAT_SYSTEM_PROMPT,
                             model=gem_model
                         ):
@@ -1278,9 +1292,10 @@ async def chat(req: ChatRequest):
                         yield "data: [DONE]\n\n"
                         return
                     except Exception as ge:
-                        err_msg = f"{err_msg} | Fallback Gemini Lỗi: {str(ge)}"
+                        label = 'Gemini fallback error' if en else 'Lỗi khi chuyển sang Gemini'
+                        err_msg = f"{err_msg} | {label}: {str(ge)}"
 
-            err_event = {"type": "content_block_delta", "delta": {"text": f"\n\n⚠️ Claude Lỗi: {err_msg}"}}
+            err_event = {"type": "content_block_delta", "delta": {"text": f"\n\n⚠️ {'Claude error' if en else 'Lỗi Claude'}: {err_msg}"}}
             yield f"data: {json.dumps(err_event)}\n\n"
 
         yield "data: [DONE]\n\n"
@@ -1567,6 +1582,8 @@ async def analyze_reports_with_llm_api(req: ReportLLMAnalysisRequest) -> dict:
             f"Câu hỏi của người dùng: {req.user_query or 'Hãy phân tích chi tiết độ tin cậy ECE, hiệu quả pentest Video/Audio và đưa ra khuyến nghị cải thiện mô hình.'}"
         )
 
+        language = "English" if req.language == "en" else "Vietnamese"
+        prompt += f"\n\nReply in {language}."
         try:
             client, _ = await get_client("report-llm-session", CHAT_SYSTEM_PROMPT)
             answer = await run_agent(client, prompt)
@@ -1578,8 +1595,9 @@ async def analyze_reports_with_llm_api(req: ReportLLMAnalysisRequest) -> dict:
                 t_star = cal_impact.get("platt_temperature_T", 1.6178)
                 tau_star = cal_impact.get("optimal_youden_tau", 0.8118)
                 ece_val = cal_impact.get("calibrated_ece", 0.0195)
+                title = "MLOps and forensic audit" if req.language == "en" else "Phân tích MLOps và giám định"
                 answer = (
-                    f"### 📊 Phân Tích MLOps & Forensic Audit Live ({req.report_type.upper()})\n\n"
+                    f"### {title} ({req.report_type.upper()})\n\n"
                     f"- **Platt Scaling ($T^*$ / $\\tau^*$)**: $T^* = {t_star}$, $\\tau^* = {tau_star}$, $ECE_{{calib}} = {ece_val}$.\n"
                     f"- **Short-Video & Audio Pentest**: Short-Video Acc = `{digest_res.get('weekly', {}).get('short_video_accuracy')}`, Audio Acc = `{digest_res.get('weekly', {}).get('audio_accuracy')}`.\n"
                 )

@@ -1308,36 +1308,8 @@ def _ensure_seo_junk_purged():
     _SEO_JUNK_PURGED = True
 
 
-def _render_cert_404_html(cert_id: str, base_origin: str) -> str:
-    import html as _html
-    safe_id = _html.escape((cert_id or "").strip())
-    origin = _html.escape(base_origin.rstrip("/"))
-    return f"""<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Không tìm thấy chứng thư {safe_id} | DeepTrace.io.vn</title>
-  <meta name="robots" content="noindex, nofollow">
-</head>
-<body style="font-family:'Inter',Arial,sans-serif;background:#f8fafc;color:#0f172a;padding:3rem 1rem;max-width:680px;margin:0 auto;">
-  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:2rem;box-shadow:0 8px 24px rgba(15,23,42,0.06);">
-    <h1 style="font-size:1.35rem;margin-bottom:0.75rem;color:#b91c1c;">404 — Không tìm thấy Chứng Thư Giám Định</h1>
-    <p style="color:#475569;line-height:1.6;margin-bottom:1.25rem;">
-      Mã chứng thư <code style="background:#f1f5f9;padding:0.15rem 0.45rem;border-radius:4px;">{safe_id}</code> không tồn tại hoặc chưa được cấp trong hệ thống DeepTrace.io.vn.
-    </p>
-    <form action="{origin}/certificates" method="get" style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.25rem;">
-      <input type="text" name="q" value="{safe_id}" placeholder="Nhập mã CERT-DT-... hoặc SHA-256..."
-             style="flex:1;min-width:220px;padding:0.6rem 0.85rem;border:1px solid #cbd5e1;border-radius:8px;font-family:monospace;">
-      <button type="submit" style="background:#0284c7;color:#fff;border:none;padding:0.6rem 1.2rem;border-radius:8px;font-weight:600;cursor:pointer;">Tìm trong Kho</button>
-    </form>
-    <div style="display:flex;gap:1rem;font-size:0.9rem;">
-      <a href="{origin}/certificates" style="color:#0284c7;font-weight:600;text-decoration:none;">📜 Xem Kho Chứng Thư Công Khai</a>
-      <a href="{origin}/" style="color:#475569;text-decoration:none;">🏠 Trang Chủ DeepTrace</a>
-    </div>
-  </div>
-</body>
-</html>"""
+def _render_cert_404_html(cert_id: str, lang: str) -> str:
+    return render_template("certificate_not_found.html", cert_id=cert_id, lang=lang)
 
 
 @app.route('/api/verify/<cert_id>', methods=['GET'])
@@ -1349,7 +1321,9 @@ def verify_certificate(cert_id):
 
     # Consolidate HTML crawls & browser hits permanently onto canonical `/certificate/<cert_id>`
     if 'text/html' in request.headers.get('Accept', '') and not request.path.startswith('/api/'):
-        return redirect(f"{base_origin}/certificate/{cert_id}", code=301)
+        lang = request.args.get("lang")
+        suffix = f"?lang={lang}" if lang in {"en", "vi"} else ""
+        return redirect(f"{base_origin}/certificate/{cert_id}{suffix}", code=301)
 
     try:
         from benchmark.deepfake_memory import get_forensic_certificate
@@ -1402,173 +1376,90 @@ def redirect_public_registry():
     """Permanently consolidate `/public-registry` onto canonical `/certificates` directory."""
     from forensics_kernel.certificate_seo import resolve_public_origin
     base_origin = resolve_public_origin(request.headers.get("Host", "deeptrace.io.vn"))
-    return redirect(f"{base_origin}/certificates", code=301)
+    lang = request.args.get("lang")
+    suffix = f"?lang={lang}" if lang in {"en", "vi"} else ""
+    return redirect(f"{base_origin}/certificates{suffix}", code=301)
 
 
 @app.route('/certificates', methods=['GET'])
 def view_certificates_directory():
-    """Paginated, Searchable Public SEO Hub of Verified Forensic Certificates for Googlebot & Users."""
+    """Render the searchable public certificate registry in Vietnamese or English."""
+    from urllib.parse import urlencode
+    from benchmark.deepfake_memory import get_indexable_certificates_paginated
+    from forensics_kernel.certificate_seo import (
+        certificate_locale, certificate_modality_label, certificate_verdict_label,
+        format_immutable_iso_utc, resolve_public_origin,
+    )
+
+    _ensure_seo_junk_purged()
+    lang = certificate_locale(request.args.get("lang"))
+    en = lang == "en"
+    origin = resolve_public_origin(request.headers.get("Host", "deeptrace.io.vn"))
+    page = max(1, request.args.get("page", 1, type=int))
+    filters = {key: request.args.get(key, "").strip() for key in ("modality", "verdict", "q")}
+    for key in ("modality", "verdict"):
+        filters[key] = filters[key].lower()
+    filtered = any(filters.values())
+
     try:
-        import html as _html
-        from benchmark.deepfake_memory import get_indexable_certificates_paginated
-        from forensics_kernel.certificate_seo import (
-            format_immutable_iso_utc,
-            infer_modality_vi,
-            resolve_public_origin,
-            verdict_to_vi_label,
-        )
-
-        _ensure_seo_junk_purged()
-        base_origin = resolve_public_origin(request.headers.get("Host", "deeptrace.io.vn"))
-
-        try:
-            page = max(1, int(request.args.get('page', 1)))
-        except ValueError:
-            page = 1
-        modality = (request.args.get('modality', '') or '').strip().lower()
-        verdict_filter = (request.args.get('verdict', '') or '').strip().lower()
-        query = (request.args.get('q', '') or '').strip()
-
         data = get_indexable_certificates_paginated(
-            page=page,
-            per_page=50,
-            modality=modality,
-            verdict=verdict_filter,
-            query=query,
+            page=page, per_page=50, modality=filters["modality"],
+            verdict=filters["verdict"], query=filters["q"],
         )
-        certs = data["items"]
-        total = data["total"]
-        cur_page = data["page"]
-        total_pages = data["total_pages"]
+        page, total_pages = data["page"], data["total_pages"]
 
-        has_facet_filter = bool(modality or verdict_filter or query)
-        robots_meta = "noindex, follow" if has_facet_filter else "index, follow"
-        canonical_url = (
-            f"{base_origin}/certificates"
-            if (cur_page == 1 or has_facet_filter)
-            else f"{base_origin}/certificates?page={cur_page}"
-        )
+        def directory_url(number, locale, include_filters=False, explicit=False):
+            params = {key: value for key, value in filters.items() if include_filters and value}
+            if number > 1:
+                params["page"] = number
+            if locale == "en" or explicit:
+                params["lang"] = locale
+            return f"{origin}/certificates" + (f"?{urlencode(params)}" if params else "")
 
-        nav_links_head = [f'<link rel="canonical" href="{canonical_url}">']
-        if not has_facet_filter:
-            if cur_page > 1:
-                prev_href = f"{base_origin}/certificates" if cur_page == 2 else f"{base_origin}/certificates?page={cur_page - 1}"
-                nav_links_head.append(f'<link rel="prev" href="{prev_href}">')
-            if cur_page < total_pages:
-                nav_links_head.append(f'<link rel="next" href="{base_origin}/certificates?page={cur_page + 1}">')
-        head_rel_html = "\n  ".join(nav_links_head)
-
-        item_list_elements = []
-        items_html_parts = []
-        for idx, c in enumerate(certs, start=(cur_page - 1) * data["per_page"] + 1):
-            cid = str(c.get("certificate_id") or "")
-            cert_url = f"{base_origin}/certificate/{cid}"
-            v_raw = str(c.get("auditable_verdict") or "VERIFIED")
-            v_vi, is_fake = verdict_to_vi_label(v_raw)
-            _, mod_vi = infer_modality_vi(c)
-            risk_pct = f"{float(c.get('composite_risk_score') or 0.0) * 100:.2f}%"
-            iso_ts = format_immutable_iso_utc(c.get("created_at"))
-            badge_css = "#fee2e2; color: #b91c1c;" if is_fake else "#dcfce7; color: #15803d;"
-            sha_val = str(c.get("media_sha256") or "N/A")
-
-            item_list_elements.append({
-                "@type": "ListItem",
-                "position": idx,
-                "url": cert_url,
-                "name": f"{cid} — {mod_vi}: {v_vi}",
+        canonical_page = 1 if filtered else page
+        alternates = {locale: directory_url(canonical_page, locale) for locale in ("vi", "en")}
+        switches = {locale: directory_url(page, locale, include_filters=True, explicit=True) for locale in ("vi", "en")}
+        items = []
+        for cert in data["items"]:
+            cid = str(cert.get("certificate_id") or "")
+            verdict, fake = certificate_verdict_label(cert.get("auditable_verdict"), lang)
+            items.append({
+                "id": cid, "url": f"{origin}/certificate/{cid}?lang={lang}",
+                "modality": certificate_modality_label(cert, lang),
+                "verdict": verdict, "fake": fake,
+                "risk": f"{float(cert.get('composite_risk_score') or 0) * 100:.2f}%",
+                "timestamp": format_immutable_iso_utc(cert.get("created_at")),
+                "hash": cert.get("media_sha256") or "N/A",
             })
-            items_html_parts.append(
-                f"""<li style="margin-bottom: 12px; padding: 14px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                    <div>
-                        <a href="{cert_url}" style="font-weight: 700; color: #0284c7; text-decoration: none; font-family: monospace; font-size: 1rem;">{_html.escape(cid)}</a>
-                        <span style="margin-left: 8px; font-size: 0.76rem; padding: 2px 8px; border-radius: 10px; background: #e0f2fe; color: #0369a1; font-weight: 600;">{_html.escape(mod_vi)}</span>
-                        <span style="margin-left: 6px; font-size: 0.78rem; padding: 3px 8px; border-radius: 12px; font-weight: 600; background: {badge_css}">{_html.escape(v_raw)} ({risk_pct})</span>
-                    </div>
-                    <span style="color: #64748b; font-size: 0.8rem;">{_html.escape(iso_ts)}</span>
-                </div>
-                <div style="margin-top: 6px; font-size: 0.8rem; color: #64748b; font-family: monospace; word-break: break-all;">
-                    SHA-256: {_html.escape(sha_val)}
-                </div>
-            </li>"""
-            )
-
-        items_html = "".join(items_html_parts) or '<li style="padding:1.5rem;background:#fff;border:1px solid #e2e8f0;border-radius:10px;color:#64748b;">Không tìm thấy chứng thư phù hợp với bộ lọc hiện tại.</li>'
-
-        collection_ld = json.dumps({
-            "@context": "https://schema.org",
-            "@type": "CollectionPage",
-            "name": f"Kho Chứng Thư Giám Định Deepfake Số - Trang {cur_page}",
-            "url": canonical_url,
-            "isPartOf": {"@type": "WebSite", "url": f"{base_origin}/"},
-            "mainEntity": {
-                "@type": "ItemList",
-                "numberOfItems": len(item_list_elements),
-                "itemListElement": item_list_elements,
-            },
-        }, ensure_ascii=False)
-
-        # Numeric pagination links for deep Googlebot crawling across all pages
-        p_start = max(1, cur_page - 3)
-        p_end = min(total_pages, cur_page + 3)
-        page_links = []
-        if cur_page > 1:
-            page_links.append(f'<a href="{base_origin}/certificates?page={cur_page - 1}" style="padding:6px 12px;border:1px solid #cbd5e1;border-radius:6px;text-decoration:none;color:#0f172a;background:#fff;">&larr; Trước</a>')
-        for p_num in range(p_start, p_end + 1):
-            active_style = "background:#0284c7;color:#fff;border-color:#0284c7;font-weight:700;" if p_num == cur_page else "background:#fff;color:#0f172a;border-color:#cbd5e1;"
-            href_p = f"{base_origin}/certificates" if p_num == 1 else f"{base_origin}/certificates?page={p_num}"
-            page_links.append(f'<a href="{href_p}" style="padding:6px 11px;border:1px solid;border-radius:6px;text-decoration:none;{active_style}">{p_num}</a>')
-        if cur_page < total_pages:
-            page_links.append(f'<a href="{base_origin}/certificates?page={cur_page + 1}" style="padding:6px 12px;border:1px solid #cbd5e1;border-radius:6px;text-decoration:none;color:#0f172a;background:#fff;">Sau &rarr;</a>')
-        pagination_html = " ".join(page_links)
-
-        html = f"""<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8">
-  <title>Kho Chứng Thư Giám Định Deepfake Số Công Khai (Trang {cur_page}/{total_pages}) | DeepTrace.io.vn</title>
-  <meta name="description" content="Danh mục tra cứu công khai {total} chứng thư giám định số AI Deepfake (Ảnh, Video, Âm thanh) tuân thủ EU AI Act Điều 50 tại DeepTrace.io.vn.">
-  <meta name="robots" content="{robots_meta}">
-  {head_rel_html}
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script type="application/ld+json">{collection_ld}</script>
-</head>
-<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; padding: 2rem 1rem; max-width: 920px; margin: 0 auto; color: #0f172a; line-height: 1.5;">
-  <header style="margin-bottom: 1.5rem;">
-    <a href="{base_origin}/" style="color: #0284c7; text-decoration: none; font-size: 0.9rem; font-weight: 600;">&larr; Quay lại Trang Chủ DeepTrace</a>
-    <h1 style="font-size: 1.6rem; font-weight: 800; margin-top: 0.65rem; color: #0f172a;">📜 Kho Chứng Thư Giám Định Kỹ Thuật Số ({total} hồ sơ)</h1>
-    <p style="color: #475569; font-size: 0.94rem;">Trang {cur_page}/{total_pages} • Danh mục tra cứu chứng thư đa phương thức tuân thủ EU AI Act Article 50 &amp; DSA.</p>
-    <form action="{base_origin}/certificates" method="get" style="margin-top: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
-      <input type="text" name="q" value="{_html.escape(query)}" placeholder="Tìm mã CERT-DT-... hoặc SHA-256..."
-             style="flex:1;min-width:220px;padding:0.55rem 0.85rem;border:1px solid #cbd5e1;border-radius:8px;font-family:monospace;">
-      <select name="modality" style="padding:0.55rem 0.75rem;border:1px solid #cbd5e1;border-radius:8px;background:#fff;">
-        <option value="">Tất cả loại media</option>
-        <option value="image" {"selected" if modality == "image" else ""}>Ảnh Số</option>
-        <option value="video" {"selected" if modality == "video" else ""}>Video</option>
-        <option value="audio" {"selected" if modality == "audio" else ""}>Âm Thanh</option>
-      </select>
-      <select name="verdict" style="padding:0.55rem 0.75rem;border:1px solid #cbd5e1;border-radius:8px;background:#fff;">
-        <option value="">Tất cả kết luận</option>
-        <option value="authentic" {"selected" if verdict_filter == "authentic" else ""}>Chân thực (Authentic)</option>
-        <option value="fake" {"selected" if verdict_filter == "fake" else ""}>Nghi ngờ Deepfake</option>
-      </select>
-      <button type="submit" style="background:#0284c7;color:#fff;border:none;padding:0.55rem 1.15rem;border-radius:8px;font-weight:600;cursor:pointer;">Tra cứu</button>
-    </form>
-  </header>
-  <ul style="list-style: none; padding: 0;">{items_html}</ul>
-  <nav aria-label="Pagination" style="margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center;">
-    {pagination_html}
-  </nav>
-  <footer style="margin-top: 2rem; color: #64748b; font-size: 0.85rem; border-top: 1px solid #e2e8f0; padding-top: 1.25rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
-    <span>DeepTrace.io.vn • Hệ thống Giám định Pháp y Kỹ thuật số</span>
-    <a href="{base_origin}/sitemap.xml" style="color: #0284c7; text-decoration: none;">🗺️ Sitemap Index ({total} chứng thư)</a>
-  </footer>
-</body>
-</html>"""
-        return html, 200, {'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300'}
-    except Exception as e:
-        logger.error(f"Error rendering certificates directory: {e}")
-        return jsonify({"status": "ERROR", "message": str(e)}), 500
+        title = "Public forensic certificates" if en else "Kho chứng thư giám định công khai"
+        description = (
+            "Search public DeepTrace forensic certificates for image, video and audio."
+            if en else "Tra cứu chứng thư giám định ảnh, video và âm thanh tại DeepTrace."
+        )
+        schema = {
+            "@context": "https://schema.org", "@type": "CollectionPage",
+            "url": alternates[lang], "name": title, "inLanguage": lang,
+            "mainEntity": {"@type": "ItemList", "numberOfItems": len(items), "itemListElement": [
+                {"@type": "ListItem", "position": idx, "url": item["url"], "name": item["id"]}
+                for idx, item in enumerate(items, start=(page - 1) * data["per_page"] + 1)
+            ]},
+        }
+        return render_template(
+            "certificates_directory.html", title=title, description=description, lang=lang, en=en,
+            items=items, page=page, total_pages=total_pages, total=data["total"],
+            modality=filters["modality"], verdict=filters["verdict"], query=filters["q"],
+            modalities=[(value, certificate_modality_label({"media_type": value}, lang))
+                        for value in ("image", "video", "audio")],
+            robots="noindex, follow" if filtered else "index, follow", filtered=filtered,
+            canonical=alternates[lang], alternate=alternates, switch=switches, schema=schema,
+            previous=directory_url(page - 1, lang, True) if page > 1 else None,
+            next=directory_url(page + 1, lang, True) if page < total_pages else None,
+            pages=[(n, directory_url(n, lang, True))
+                   for n in range(max(1, page - 3), min(total_pages, page + 3) + 1)],
+        ), 200, {"Content-Language": lang, "Cache-Control": "public, max-age=300"}
+    except Exception:
+        logger.exception("Error rendering certificates directory")
+        return jsonify({"status": "ERROR", "message": "Certificate directory unavailable"}), 500
 
 
 @app.route('/certificate/<cert_id>', methods=['GET'])
@@ -1579,6 +1470,8 @@ def view_certificate_page(cert_id):
         from benchmark.deepfake_memory import get_adjacent_and_related_certificates, get_forensic_certificate
         from forensics_kernel.certificate_seo import (
             build_certificate_seo_payload,
+            certificate_locale,
+            certificate_verdict_label,
             compute_certificate_etag,
             format_rfc2822_utc,
             is_indexable_certificate,
@@ -1588,16 +1481,20 @@ def view_certificate_page(cert_id):
 
         base_origin = resolve_public_origin(request.headers.get("Host", "deeptrace.io.vn"))
 
+        lang = certificate_locale(request.args.get("lang"))
+        en = lang == "en"
         if not is_valid_certificate_id_format(cert_id):
-            resp = Response(_render_cert_404_html(cert_id, base_origin), status=404, mimetype="text/html")
+            resp = Response(_render_cert_404_html(cert_id, lang), status=404, mimetype="text/html")
             resp.headers["X-Robots-Tag"] = "noindex, nofollow"
+            resp.headers["Content-Language"] = lang
             return resp
 
         cert = get_forensic_certificate(cert_id)
         if cert.get("status") == "NOT_FOUND" or not is_indexable_certificate(cert):
-            resp = Response(_render_cert_404_html(cert_id, base_origin), status=404, mimetype="text/html")
+            resp = Response(_render_cert_404_html(cert_id, lang), status=404, mimetype="text/html")
             resp.headers["X-Robots-Tag"] = "noindex, nofollow"
             resp.headers["Cache-Control"] = "no-store, max-age=0"
+            resp.headers["Content-Language"] = lang
             return resp
 
         template_candidates = [
@@ -1610,23 +1507,24 @@ def view_certificate_page(cert_id):
         if not template_path:
             return verify_certificate(cert_id)
 
-        seo = build_certificate_seo_payload(cert, base_origin=base_origin)
+        seo = build_certificate_seo_payload(cert, base_origin=base_origin, lang=lang)
         etag = compute_certificate_etag(
             str(cert.get("certificate_id", cert_id)),
             seo["iso_utc"],
             str(cert.get("auditable_verdict", "")),
             seo["sha256_hash"],
+            lang=lang,
         )
-        if request.headers.get("If-None-Match") == etag:
+        if request.if_none_match.contains(etag.strip('"')):
             resp304 = Response(status=304)
             resp304.headers["ETag"] = etag
+            resp304.headers["Content-Language"] = lang
             resp304.headers["Cache-Control"] = "public, max-age=3600, stale-while-revalidate=86400"
             return resp304
 
         with open(template_path, "r", encoding="utf-8") as f:
             html_content = f.read()
 
-        verdict = cert.get("auditable_verdict", "VERIFIED")
         is_fake = seo["is_fake"]
         badge_class = "verdict-fake" if is_fake else "verdict-authentic"
         risk_color = "#dc2626" if is_fake else "#16a34a"
@@ -1634,15 +1532,22 @@ def view_certificate_page(cert_id):
         ev = cert.get("multi_dimensional_evidence") or {}
         actual_cid = str(cert.get("certificate_id", cert_id))
 
+        from web_ui.certificate_copy import certificate_copy
+        for key, value in certificate_copy(lang, seo["modality_label"]).items():
+            html_content = html_content.replace("{{L_" + key.upper() + "}}", _html.escape(value))
+        html_content = html_content.replace("{{LANG}}", lang)
+        html_content = html_content.replace("{{CURRENT_EN}}", ' aria-current="page"' if en else "")
+        html_content = html_content.replace("{{CURRENT_VI}}", ' aria-current="page"' if not en else "")
+        html_content = html_content.replace("{{CERTIFICATE_URL}}", _html.escape(seo["certificate_url"]))
         html_content = html_content.replace("{{CERTIFICATE_ID}}", _html.escape(actual_cid))
         html_content = html_content.replace("{{BASE_ORIGIN}}", _html.escape(base_origin))
         html_content = html_content.replace("{{CANONICAL_URL}}", _html.escape(seo["canonical_url"]))
         html_content = html_content.replace("{{SEO_TITLE}}", _html.escape(seo["seo_title"]))
         html_content = html_content.replace("{{SEO_DESCRIPTION}}", _html.escape(seo["seo_description"]))
-        html_content = html_content.replace("{{MODALITY_LABEL}}", _html.escape(seo["mod_vi"]))
+        html_content = html_content.replace("{{MODALITY_LABEL}}", _html.escape(seo["modality_label"]))
         html_content = html_content.replace("{{JSON_LD_SCRIPT}}", seo["json_ld_script"])
         html_content = html_content.replace("{{UNIQUE_FORENSIC_SUMMARY}}", seo["unique_summary_html"])
-        html_content = html_content.replace("{{VERDICT}}", _html.escape(verdict))
+        html_content = html_content.replace("{{VERDICT}}", _html.escape(seo["verdict_label"]))
         html_content = html_content.replace("{{BADGE_CLASS}}", badge_class)
         html_content = html_content.replace("{{COMPOSITE_RISK_PERCENT}}", seo["risk_pct"])
         html_content = html_content.replace("{{RISK_COLOR}}", risk_color)
@@ -1717,6 +1622,20 @@ def view_certificate_page(cert_id):
                 ("4. Độ bất định Entropy & Ngưỡng Youden (τ*):", f"{ent_s.get('entropy', '0.0')} | τ* = {tau_val:.4f}"),
             ]
 
+        if en:
+            if media_type == "video":
+                ev_title = "Video forensic evidence"
+                labels = ("Peak and mean frame risk", "Temporal motion jitter", "SARAAB 7-second window risk", "Lip sync, PRNU and video decision threshold (τ*)")
+                ev_rows[2] = (ev_rows[2][0], f"{saraab_risk*100:.1f}% ({flagged_cnt} flagged segments)")
+            elif media_type == "audio":
+                ev_title = "Audio forensic evidence"
+                labels = ("Vocoder anomaly above 7.5 kHz", "F0 pitch jitter", "Phase consistency and ZCR", "Duration and audio decision threshold (τ*)")
+                cutoff = "Yes" if voc.get("hf_formant_cutoff_flag") else "No"
+                ev_rows[0] = (ev_rows[0][0], f"{voc_s*100:.1f}% (cutoff: {cutoff})")
+            else:
+                ev_title = "Image forensic evidence"
+                labels = ("Passive classifier (ViT / CNN)", "2D FFT spectral anomaly", "Spatial noise inconsistency", "Entropy and Youden threshold (τ*)")
+            ev_rows = [(label, row[1]) for label, row in zip(labels, ev_rows)]
         html_content = html_content.replace("{{EVIDENCE_TITLE}}", _html.escape(ev_title))
         for idx, (lbl, val) in enumerate(ev_rows, 1):
             html_content = html_content.replace(f"{{{{EV_{idx}_LABEL}}}}", _html.escape(str(lbl)))
@@ -1744,13 +1663,14 @@ def view_certificate_page(cert_id):
         # Internal link graph for Googlebot discovery & eliminating orphan pages
         neighbors = get_adjacent_and_related_certificates(actual_cid, limit=6)
         nav_btns = []
+        prev_label, all_label, next_label = ("Previous", "All certificates", "Next") if en else ("Trước", "Toàn bộ chứng thư", "Tiếp")
         if neighbors.get("prev_cert"):
             pcid = neighbors["prev_cert"]["certificate_id"]
-            nav_btns.append(f'<a href="{base_origin}/certificate/{_html.escape(pcid)}" style="color:#0284c7;text-decoration:none;font-weight:600;">&larr; Trước: {_html.escape(pcid)}</a>')
-        nav_btns.append(f'<a href="{base_origin}/certificates" style="color:#0f172a;text-decoration:none;font-weight:700;">📜 Toàn Bộ Kho Chứng Thư</a>')
+            nav_btns.append(f'<a href="{base_origin}/certificate/{_html.escape(pcid)}?lang={lang}" style="color:#0284c7;text-decoration:none;font-weight:600;">{prev_label} · {_html.escape(pcid)}</a>')
+        nav_btns.append(f'<a href="{base_origin}/certificates?lang={lang}" style="color:#0f172a;text-decoration:none;font-weight:700;">{all_label}</a>')
         if neighbors.get("next_cert"):
             ncid = neighbors["next_cert"]["certificate_id"]
-            nav_btns.append(f'<a href="{base_origin}/certificate/{_html.escape(ncid)}" style="color:#0284c7;text-decoration:none;font-weight:600;">Tiếp: {_html.escape(ncid)} &rarr;</a>')
+            nav_btns.append(f'<a href="{base_origin}/certificate/{_html.escape(ncid)}?lang={lang}" style="color:#0284c7;text-decoration:none;font-weight:600;">{next_label} · {_html.escape(ncid)}</a>')
 
         rel_cards = []
         for rc in neighbors.get("related_certs", []):
@@ -1758,9 +1678,9 @@ def view_certificate_page(cert_id):
             rv = str(rc.get("auditable_verdict") or "VERIFIED")
             rr = f"{float(rc.get('composite_risk_score') or 0.0) * 100:.1f}%"
             rel_cards.append(
-                f'<a class="related-card" href="{base_origin}/certificate/{_html.escape(rcid)}">'
+                f'<a class="related-card" href="{base_origin}/certificate/{_html.escape(rcid)}?lang={lang}">'
                 f'<div style="font-family:monospace;font-weight:700;color:#0284c7;">{_html.escape(rcid)}</div>'
-                f'<div style="color:#475569;margin-top:2px;">{_html.escape(rv)} • {rr}</div>'
+                f'<div style="color:#475569;margin-top:2px;">{_html.escape(certificate_verdict_label(rv, lang)[0])} • {rr}</div>'
                 f'</a>'
             )
         internal_links_html = (
@@ -1774,6 +1694,7 @@ def view_certificate_page(cert_id):
         resp.headers["Content-Type"] = "text/html; charset=utf-8"
         resp.headers["Cache-Control"] = "public, max-age=3600, stale-while-revalidate=86400"
         resp.headers["ETag"] = etag
+        resp.headers["Content-Language"] = lang
         last_mod = format_rfc2822_utc(seo["iso_utc"])
         if last_mod:
             resp.headers["Last-Modified"] = last_mod

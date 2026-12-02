@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="{{LANG}}">
 
 <head>
   <meta charset="UTF-8">
@@ -17,6 +17,8 @@
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
   <meta name="googlebot" content="index, follow">
   <link rel="canonical" href="{{CANONICAL_URL}}">
+  <link rel="alternate" hreflang="vi" href="{{CERTIFICATE_URL}}">
+  <link rel="alternate" hreflang="en" href="{{CERTIFICATE_URL}}?lang=en">
 
   <!-- Dynamic Schema.org Multi-Type Structured Data -->
   <script type="application/ld+json">
@@ -248,20 +250,23 @@
   <div class="cert-card">
     <div
       style="padding: 0.75rem 2rem; background: #0f172a; border-bottom: 1px solid #1e293b; font-size: 0.8rem; color: #94a3b8;">
-      <nav aria-label="Breadcrumb">
-        <a href="{{BASE_ORIGIN}}/" style="color: #38bdf8; text-decoration: none;">Trang chủ DeepTrace</a>
+      <nav aria-label="{{L_BREADCRUMB}}">
+        <a href="{{BASE_ORIGIN}}/?lang={{LANG}}" style="color: #38bdf8; text-decoration: none;">{{L_HOME}}</a>
         <span style="margin: 0 0.4rem;">&gt;</span>
-        <a href="{{BASE_ORIGIN}}/certificates" style="color: #38bdf8; text-decoration: none;">Kho Chứng Thư Giám
-          Định</a>
+        <a href="{{BASE_ORIGIN}}/certificates?lang={{LANG}}" style="color: #38bdf8; text-decoration: none;">{{L_DIRECTORY}}</a>
         <span style="margin: 0 0.4rem;">&gt;</span>
         <strong style="color: #f8fafc;">{{CERTIFICATE_ID}}</strong>
+      </nav>
+      <nav aria-label="{{L_LANGUAGE}}" style="display:flex;gap:0.75rem;margin-top:0.4rem;">
+        <a href="{{CERTIFICATE_URL}}?lang=vi" lang="vi" hreflang="vi" onclick="try { localStorage.setItem('app_lang', this.lang); } catch (error) {}"{{CURRENT_VI}} style="color:#7dd3fc;">VI</a>
+        <a href="{{CERTIFICATE_URL}}?lang=en" lang="en" hreflang="en" onclick="try { localStorage.setItem('app_lang', this.lang); } catch (error) {}"{{CURRENT_EN}} style="color:#7dd3fc;">EN</a>
       </nav>
     </div>
 
     <div class="cert-header">
       <div class="cert-title">
         <h1>
-          📜 Chứng Thư Giám Định {{MODALITY_LABEL}} <span class="cert-id">{{CERTIFICATE_ID}}</span>
+          {{L_HEADING}} <span class="cert-id">{{CERTIFICATE_ID}}</span>
         </h1>
       </div>
       <div class="verdict-badge {{BADGE_CLASS}}">
@@ -272,39 +277,39 @@
     <div class="cert-body">
       <div class="evidence-section"
         style="margin-top: 0; margin-bottom: 1.25rem; background: #f8fafc; border-color: #cbd5e1;">
-        <h2 class="evidence-title">🔎 Tóm Tắt Pháp Y Kỹ Thuật Số</h2>
+        <h2 class="evidence-title">{{L_SUMMARY}}</h2>
         {{UNIQUE_FORENSIC_SUMMARY}}
       </div>
 
       <div class="meta-grid">
         <div class="meta-item">
-          <label>Mã Chứng nhận</label>
+          <label>{{L_ID}}</label>
           <value>{{CERTIFICATE_ID}}</value>
         </div>
         <div class="meta-item">
-          <label>Loại Phương Tiện</label>
+          <label>{{L_MEDIA}}</label>
           <value>{{MODALITY_LABEL}}</value>
         </div>
         <div class="meta-item">
-          <label>Mốc thời gian (UTC)</label>
+          <label>{{L_TIMESTAMP}}</label>
           <value>{{TIMESTAMP}}</value>
         </div>
         <div class="meta-item">
-          <label>Điểm rủi ro tổng hợp</label>
+          <label>{{L_RISK}}</label>
           <value style="color: {{RISK_COLOR}};">{{COMPOSITE_RISK_PERCENT}}%</value>
         </div>
         <div class="meta-item">
-          <label>Trạng thái xác minh</label>
-          <value style="color: #16a34a;">✅ VERIFIED_VALID</value>
+          <label>{{L_VERIFICATION}}</label>
+          <value style="color: #16a34a;">{{L_VERIFIED}}</value>
         </div>
         <div class="meta-item" style="grid-column: 1 / -1;">
-          <label>Mã SHA-256 Media Hash</label>
+          <label>{{L_HASH}}</label>
           <value
             style="font-family: 'Roboto Mono', monospace; font-size: 0.85rem; background: #e2e8f0; padding: 0.2rem 0.5rem; border-radius: 4px;">
             {{SHA256_HASH}}</value>
         </div>
         <div class="meta-item" style="grid-column: 1 / -1; {{SOURCE_URL_STYLE}}">
-          <label>Nguồn liên kết mạng xã hội (Source Ingestion Link)</label>
+          <label>{{L_SOURCE}}</label>
           <value style="font-size: 0.85rem; word-break: break-all;"><a href="{{SOURCE_URL}}" target="_blank"
               rel="noopener noreferrer" style="color: #4f46e5; text-decoration: underline;">{{SOURCE_URL}}</a></value>
         </div>
@@ -331,48 +336,47 @@
       </div>
 
       <div class="evidence-section" style="background: #fffbeb; border-color: #fde68a; {{XAI_STYLE}}">
-        <h2 class="evidence-title" style="color: #92400e;">⚖️ Giải trình XAI Chuẩn EU AI Act Art. 50</h2>
-        <p style="margin: 0; font-size: 0.88rem; color: #78350f; line-height: 1.55;">{{XAI_STATEMENT}}</p>
+        <h2 class="evidence-title" style="color: #92400e;">{{L_XAI}}</h2>
+        <p style="margin: 0; font-size: 0.88rem; color: #78350f; line-height: 1.55;"><strong>{{L_ORIGINAL}}.</strong> {{XAI_STATEMENT}}</p>
       </div>
 
       <div class="evidence-section" style="background: #eef2ff; border-color: #c7d2fe; {{TRIAD_STYLE}}">
-        <h2 class="evidence-title" style="color: #312e81;">🏛️ Hội Đồng Ba Tác Thể Thẩm Định &amp; Phản Biện (Triad
-          Council)</h2>
-        <p style="margin: 0; font-size: 0.88rem; color: #312e81; line-height: 1.55;">{{TRIAD_SUMMARY}}</p>
+        <h2 class="evidence-title" style="color: #312e81;">{{L_COUNCIL}}</h2>
+        <p style="margin: 0; font-size: 0.88rem; color: #312e81; line-height: 1.55;"><strong>{{L_ORIGINAL}}.</strong> {{TRIAD_SUMMARY}}</p>
       </div>
 
       <div class="evidence-section" style="background: #f0f9ff; border-color: #bae6fd;">
-        <h2 class="evidence-title" style="color: #0369a1;">🔍 Tra Cứu Nhanh Mã Chứng Thư Khác</h2>
+        <h2 class="evidence-title" style="color: #0369a1;">{{L_SEARCH_TITLE}}</h2>
         <form action="{{BASE_ORIGIN}}/certificates" method="get" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-          <input type="text" name="q" placeholder="Nhập mã CERT-DT-... hoặc SHA-256..."
+          <input type="hidden" name="lang" value="{{LANG}}">
+          <input type="search" name="q" aria-label="{{L_PLACEHOLDER}}" placeholder="{{L_PLACEHOLDER}}"
             style="flex: 1; min-width: 220px; padding: 0.55rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 8px; font-family: 'Roboto Mono', monospace; font-size: 0.86rem;">
-          <button type="submit" class="btn-download">Tra Cứu</button>
+          <button type="submit" class="btn-download">{{L_SEARCH}}</button>
         </form>
       </div>
 
       <div class="evidence-section" style="background: #f8fafc; border-color: #e2e8f0;">
-        <h2 class="evidence-title" style="color: #1e293b;">🔗 Chứng Thư Liên Quan &amp; Điều Hướng Kho Lưu Trữ</h2>
+        <h2 class="evidence-title" style="color: #1e293b;">{{L_RELATED}}</h2>
         {{INTERNAL_LINKS_HTML}}
       </div>
     </div>
 
     <div class="cert-footer">
-      <span style="font-size: 0.8rem; color: var(--text-muted);">Tiêu chuẩn: {{COMPLIANCE_STANDARD}}</span>
+      <span style="font-size: 0.8rem; color: var(--text-muted);">{{L_STANDARD}} {{COMPLIANCE_STANDARD}}</span>
       <a href="{{BASE_ORIGIN}}/api/verify/{{CERTIFICATE_ID}}" target="_blank" rel="nofollow" class="btn-download">
-        📥 Tải File JSON Chứng thư
+        {{L_JSON}}
       </a>
     </div>
 
     <div
       style="padding: 1rem 2rem; background: #f1f5f9; font-size: 0.8rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; border-top: 1px solid var(--border-color);">
       <div>
-        <a href="{{BASE_ORIGIN}}/" style="color: #475569; text-decoration: none; margin-right: 1rem;">🏠 Trang Chủ
-          DeepTrace</a>
-        <a href="{{BASE_ORIGIN}}/certificates"
-          style="color: #0284c7; font-weight: 600; text-decoration: none; margin-right: 1rem;">📜 Kho Chứng Thư</a>
-        <a href="{{BASE_ORIGIN}}/sitemap.xml" style="color: #475569; text-decoration: none;">🗺️ Sơ đồ Sitemap</a>
+        <a href="{{BASE_ORIGIN}}/?lang={{LANG}}" style="color: #475569; text-decoration: none; margin-right: 1rem;">{{L_HOME}}</a>
+        <a href="{{BASE_ORIGIN}}/certificates?lang={{LANG}}"
+          style="color: #0284c7; font-weight: 600; text-decoration: none; margin-right: 1rem;">{{L_DIRECTORY}}</a>
+        <a href="{{BASE_ORIGIN}}/sitemap.xml" style="color: #475569; text-decoration: none;">{{L_SITEMAP}}</a>
       </div>
-      <span style="color: #94a3b8;">Hệ thống Giám định Deepfake Đa Phương Thức • DeepTrace.io.vn</span>
+      <span style="color: #94a3b8;">{{L_PRODUCT}} • DeepTrace.io.vn</span>
     </div>
   </div>
 

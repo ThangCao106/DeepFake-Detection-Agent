@@ -1290,6 +1290,25 @@ print("FASTAPI_RUNTIME_OK")
         self.assertNotIn("/verify/", chunk)
         self.assertNotIn("NONEXISTENT-999", chunk)
 
+        english = smod.build_certificate_seo_payload(
+            {
+                "certificate_id": "CERT-DT-AUD-LANG01",
+                "media_type": "audio",
+                "timestamp": "2026-11-20 08:15:30 UTC",
+                "auditable_verdict": "SYNTHETIC_DEEPFAKE_SUSPECTED",
+                "composite_risk_score": 0.25,
+            },
+            lang="en",
+        )
+        self.assertEqual(english["canonical_url"], "https://deeptrace.io.vn/certificate/CERT-DT-AUD-LANG01?lang=en")
+        self.assertEqual(english["modality_label"], "Audio")
+        self.assertIn("Suspected deepfake", english["seo_title"])
+        self.assertIn("25.00%", english["unique_summary_html"])
+        self.assertNotEqual(
+            smod.compute_certificate_etag("test", english["iso_utc"], "flagged", "sha", lang="en"),
+            smod.compute_certificate_etag("test", english["iso_utc"], "flagged", "sha", lang="vi"),
+        )
+
         # Retired domain check + homepage link graph check
         obs_cert_html = (REPO_ROOT / "observability" / "static" / "certificate.html").read_text(encoding="utf-8")
         self.assertNotIn("detection.dtpsoft.vn", obs_cert_html)
@@ -1302,7 +1321,7 @@ print("FASTAPI_RUNTIME_OK")
         self.assertIn('href="/certificates"', pub_html)
 
         cert_tpl = (REPO_ROOT / "web_ui" / "templates" / "certificate.html").read_text(encoding="utf-8")
-        self.assertIn('href="{{BASE_ORIGIN}}/certificates"', cert_tpl)
+        self.assertIn('href="{{BASE_ORIGIN}}/certificates?lang={{LANG}}"', cert_tpl)
         self.assertIn("{{INTERNAL_LINKS_HTML}}", cert_tpl)
 
         # Runtime DB + script check when stdlib sqlite3 is available

@@ -130,9 +130,10 @@ def compute_certificate_etag(
     timestamp: Any,
     verdict: str,
     sha256_hash: str,
+    lang: str = "vi",
 ) -> str:
     """Compute stable strong ETag for conditional HTTP 304 responses."""
-    raw = f"v2|{cert_id}|{timestamp}|{verdict}|{sha256_hash}"
+    raw = f"v3|{cert_id}|{timestamp}|{verdict}|{sha256_hash}|{lang}"
     digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
     return f'"{digest}"'
 
@@ -161,18 +162,42 @@ def verdict_to_vi_label(verdict: str) -> Tuple[str, bool]:
     return ("XÁC THỰC NGUYÊN BẢN (CHÂN THẬT)", False)
 
 
-def build_certificate_seo_payload(cert: Dict[str, Any], base_origin: str = CANONICAL_PUBLIC_ORIGIN) -> Dict[str, Any]:
+def certificate_locale(lang: Any) -> str:
+    return "en" if str(lang or "").strip().lower() == "en" else "vi"
+
+
+def certificate_modality_label(cert: Dict[str, Any], lang: str) -> str:
+    _, vi = infer_modality_vi(cert)
+    return {
+        "Ảnh Số": "Image", "Âm Thanh": "Audio", "Video": "Video",
+        "Cuộc Gọi Video": "Video call", "Luồng Trực Tiếp": "Live stream",
+    }[vi] if lang == "en" else vi
+
+
+def certificate_verdict_label(verdict: Any, lang: str) -> Tuple[str, bool]:
+    label, is_fake = verdict_to_vi_label(str(verdict or ""))
+    if lang == "en":
+        label = "Suspected deepfake" if is_fake else "Likely authentic"
+    return label, is_fake
+
+
+def build_certificate_seo_payload(cert: Dict[str, Any], base_origin: str = CANONICAL_PUBLIC_ORIGIN, lang: str = "vi") -> Dict[str, Any]:
     """
     Build unique, indexable SEO metadata, conditional Schema.org JSON-LD, and distinct
-    Vietnamese forensic summary prose for a single certificate SSR page.
+    forensic summary copy for a single certificate SSR page in the selected language.
     """
     cid = str(cert.get("certificate_id") or "").strip()
     origin = (base_origin or CANONICAL_PUBLIC_ORIGIN).rstrip("/")
-    canonical_url = f"{origin}/certificate/{cid}"
+    lang = certificate_locale(lang)
+    en = lang == "en"
+    certificate_url = f"{origin}/certificate/{cid}"
+    canonical_url = certificate_url + ("?lang=en" if en else "")
 
     verdict_raw = str(cert.get("auditable_verdict") or "VERIFIED")
     verdict_vi, is_fake = verdict_to_vi_label(verdict_raw)
     mod_slug, mod_vi = infer_modality_vi(cert)
+    modality = certificate_modality_label(cert, lang)
+    verdict = certificate_verdict_label(verdict_raw, lang)[0]
 
     risk_val = float(cert.get("composite_risk_score") or 0.0)
     risk_val = max(0.0, min(1.0, risk_val))
@@ -208,6 +233,13 @@ def build_certificate_seo_payload(cert: Dict[str, Any], base_origin: str = CANON
         f"Kết luận: {verdict_vi}, điểm rủi ro tổng hợp {risk_pct}%, độ tin cậy {conf_pct}, chuẩn {compliance}."
     )
 
+    if en:
+        seo_title = f"{cid} — {modality} forensic certificate: {verdict} ({risk_pct}% risk) | DeepTrace.io.vn"
+        seo_description = (
+            f"Review DeepTrace certificate {cid} for {modality.lower()} media, issued {date_only}. "
+            f"Verdict: {verdict}. Composite risk: {risk_pct}%. SHA-256 prefix: {sha_short}."
+        )
+
     graph: List[Dict[str, Any]] = [
         {
             "@type": "WebPage",
@@ -215,7 +247,7 @@ def build_certificate_seo_payload(cert: Dict[str, Any], base_origin: str = CANON
             "url": canonical_url,
             "name": seo_title,
             "description": seo_description,
-            "inLanguage": "vi-VN",
+            "inLanguage": "en" if en else "vi-VN",
             "isPartOf": {"@id": f"{origin}/#website"},
             "breadcrumb": {"@id": f"{canonical_url}#breadcrumb"},
             "datePublished": iso_utc,
@@ -224,7 +256,7 @@ def build_certificate_seo_payload(cert: Dict[str, Any], base_origin: str = CANON
         {
             "@type": "DigitalDocument",
             "@id": f"{canonical_url}#document",
-            "name": f"Chứng thư Giám định Kỹ thuật số {cid}",
+            "name": f"Digital forensic certificate {cid}" if en else f"Chứng thư Giám định Kỹ thuật số {cid}",
             "identifier": cid,
             "description": seo_description,
             "url": canonical_url,
@@ -251,8 +283,8 @@ def build_certificate_seo_payload(cert: Dict[str, Any], base_origin: str = CANON
             "@type": "BreadcrumbList",
             "@id": f"{canonical_url}#breadcrumb",
             "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": "Trang chủ DeepTrace", "item": f"{origin}/"},
-                {"@type": "ListItem", "position": 2, "name": "Kho Chứng Thư Giám Định", "item": f"{origin}/certificates"},
+                {"@type": "ListItem", "position": 1, "name": "DeepTrace home" if en else "Trang chủ DeepTrace", "item": f"{origin}/"},
+                {"@type": "ListItem", "position": 2, "name": "Certificate directory" if en else "Kho Chứng Thư Giám Định", "item": f"{origin}/certificates" + ("?lang=en" if en else "")},
                 {"@type": "ListItem", "position": 3, "name": cid, "item": canonical_url},
             ],
         },
@@ -262,18 +294,18 @@ def build_certificate_seo_payload(cert: Dict[str, Any], base_origin: str = CANON
             "mainEntity": [
                 {
                     "@type": "Question",
-                    "name": f"Kết quả kiểm định mã chứng thư {cid} trên DeepTrace là gì?",
+                    "name": f"What was the result for {cid}?" if en else f"Kết quả kiểm định mã chứng thư {cid} trên DeepTrace là gì?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": f"Hồ sơ {cid} ({mod_vi}, SHA-256 bắt đầu {sha_short}) được cấp lúc {iso_utc} với kết luận {verdict_raw} ({verdict_vi}) và điểm rủi ro {risk_pct}% theo chuẩn {compliance}.",
+                        "text": seo_description if en else f"Hồ sơ {cid} ({mod_vi}, SHA-256 bắt đầu {sha_short}) được cấp lúc {iso_utc} với kết luận {verdict_raw} ({verdict_vi}) và điểm rủi ro {risk_pct}% theo chuẩn {compliance}.",
                     },
                 },
                 {
                     "@type": "Question",
-                    "name": f"Cách xác minh độc lập tính nguyên vẹn của chứng thư {cid}?",
+                    "name": f"How can I verify {cid}?" if en else f"Cách xác minh độc lập tính nguyên vẹn của chứng thư {cid}?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": f"Đối chiếu trực tiếp mã {cid} hoặc dấu vân tay SHA-256 tại cổng công khai {origin}/certificates hoặc tải bản kiểm định JSON có chữ ký số.",
+                        "text": "Search by certificate ID or SHA-256, or download the signed JSON record." if en else f"Đối chiếu trực tiếp mã {cid} hoặc dấu vân tay SHA-256 tại cổng công khai {origin}/certificates hoặc tải bản kiểm định JSON có chữ ký số.",
                     },
                 },
             ],
@@ -287,7 +319,7 @@ def build_certificate_seo_payload(cert: Dict[str, Any], base_origin: str = CANON
                 "@type": "ClaimReview",
                 "@id": f"{canonical_url}#claimreview",
                 "url": canonical_url,
-                "claimReviewed": f"Xác thực nguồn đa phương tiện ({mod_vi}) liên kết {source_url} theo chứng thư {cid}",
+                "claimReviewed": f"{modality} provenance for certificate {cid}" if en else f"Xác thực nguồn đa phương tiện ({mod_vi}) liên kết {source_url} theo chứng thư {cid}",
                 "itemReviewed": {
                     "@type": "Claim",
                     "appearance": {"@type": "CreativeWork", "url": source_url},
@@ -329,8 +361,18 @@ def build_certificate_seo_payload(cert: Dict[str, Any], base_origin: str = CANON
         f"điểm rủi ro tổng hợp <strong>{risk_pct}%</strong>. {posture_note}</p>"
     )
 
+    if en:
+        summary_html = (
+            f'<p>Certificate <strong>{html.escape(cid)}</strong> records a {html.escape(modality.lower())} analysis '
+            f'issued at <time>{html.escape(iso_utc)}</time> with SHA-256 prefix <code>{html.escape(sha_short)}</code>. '
+            f'Verdict: <strong>{html.escape(verdict)}</strong>. Composite risk: <strong>{risk_pct}%</strong>.</p>'
+        )
+
     return {
         "canonical_url": canonical_url,
+        "certificate_url": certificate_url,
+        "modality_label": modality,
+        "verdict_label": verdict,
         "seo_title": seo_title,
         "seo_description": seo_description,
         "iso_utc": iso_utc,

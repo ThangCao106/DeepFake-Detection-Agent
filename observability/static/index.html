@@ -111,6 +111,19 @@
       align-items: center;
       gap: 0.5rem;
     }
+    .cockpit-languages {
+      display: inline-flex;
+      gap: 0.25rem;
+      align-items: center;
+    }
+    .cockpit-languages .header-link {
+      padding-inline: 0.5rem;
+    }
+    .cockpit-languages [aria-pressed="true"] {
+      color: #b6f2ff;
+      border-color: #62bdd7;
+      background: #132d3b;
+    }
     .header-link {
       display: inline-flex;
       align-items: center;
@@ -1116,14 +1129,18 @@
       <div class="brand-logo" aria-hidden="true">🛡</div>
       <div class="brand-titles">
         <h1>DeepTrace</h1>
-        <p class="subtitle">Bảng điều hành giám định</p>
+        <p class="subtitle"><span data-copy-vi="Bảng điều hành giám định" data-copy-en="Forensics dashboard">Bảng điều hành giám định</span></p>
       </div>
     </div>
-    <nav class="header-actions" aria-label="Công cụ DeepTrace">
-      <a href="/" class="header-link header-link-primary">Phân tích tệp</a>
-      <a href="/benchmark/" class="header-link">Benchmark Lab</a>
+    <nav class="header-actions" aria-label="Công cụ DeepTrace" data-vi-aria-label="Công cụ DeepTrace" data-en-aria-label="DeepTrace tools">
+      <a href="/" data-locale-link class="header-link header-link-primary"><span data-copy-vi="Phân tích tệp" data-copy-en="Analyze media">Phân tích tệp</span></a>
+      <a href="/benchmark/" data-locale-link class="header-link">Benchmark Lab</a>
       <button type="button" class="header-link" id="agentDrawerToggle"
-        aria-expanded="false" aria-controls="agentDrawer" onclick="toggleAgentDrawer()">Trợ lý AI</button>
+        aria-expanded="false" aria-controls="agentDrawer" onclick="toggleAgentDrawer()"><span data-copy-vi="Trợ lý AI" data-copy-en="AI assistant">Trợ lý AI</span></button>
+      <div class="cockpit-languages" role="group" aria-label="Ngôn ngữ" data-vi-aria-label="Ngôn ngữ" data-en-aria-label="Language">
+        <button type="button" class="header-link" data-cockpit-language="vi" lang="vi" aria-pressed="true">VI</button>
+        <button type="button" class="header-link" data-cockpit-language="en" lang="en" aria-pressed="false">EN</button>
+      </div>
     </nav>
   </header>
 
@@ -1132,101 +1149,101 @@
       <button type="button" class="sidebar-toggle" id="sidebarToggle"
         aria-expanded="false" aria-controls="cockpitNavigation">
         <span class="sidebar-toggle-label">
-          <span>Điều hướng</span>
-          <strong id="activeSectionLabel">Tra cứu chứng thư</strong>
+          <span><span data-copy-vi="Điều hướng" data-copy-en="Navigation">Điều hướng</span></span>
+          <strong id="activeSectionLabel"><span data-copy-vi="Tra cứu chứng thư" data-copy-en="Look up a certificate">Tra cứu chứng thư</span></strong>
         </span>
         <span class="sidebar-chevron" aria-hidden="true"></span>
       </button>
       <div class="sidebar-content" id="cockpitNavigation">
-        <nav id="sectionNav" aria-label="Bảng điều hành">
+        <nav id="sectionNav" aria-label="Bảng điều hành" data-vi-aria-label="Bảng điều hành" data-en-aria-label="Dashboard navigation">
           <div class="nav-group">
-            <h2 class="nav-group-title">Giám định</h2>
+            <h2 class="nav-group-title"><span data-copy-vi="Giám định" data-copy-en="Forensics">Giám định</span></h2>
             <ul class="nav-list">
               <li>
                 <a href="#vault" id="nav-vault" class="nav-item" aria-current="location">
                   <span class="nav-icon" aria-hidden="true">▤</span>
-                  <span class="nav-label">Tra cứu chứng thư</span>
+                  <span class="nav-label"><span data-copy-vi="Tra cứu chứng thư" data-copy-en="Look up a certificate">Tra cứu chứng thư</span></span>
                 </a>
               </li>
               <li>
                 <a href="#review-queue" id="nav-review-queue" class="nav-item">
                   <span class="nav-icon" aria-hidden="true">✓</span>
-                  <span class="nav-label">Yêu cầu kiểm tra lại</span>
+                  <span class="nav-label"><span data-copy-vi="Yêu cầu kiểm tra lại" data-copy-en="Review requests">Yêu cầu kiểm tra lại</span></span>
                   <span class="nav-badge" id="badgeReviewPending" hidden></span>
                 </a>
               </li>
               <li>
                 <a href="#live-agent" id="nav-live-agent" class="nav-item">
                   <span class="nav-icon" aria-hidden="true">◉</span>
-                  <span class="nav-label">Điều phối MLOps</span>
+                  <span class="nav-label"><span data-copy-vi="Điều phối MLOps" data-copy-en="MLOps orchestration">Điều phối MLOps</span></span>
                 </a>
               </li>
             </ul>
           </div>
           <div class="nav-group">
-            <h2 class="nav-group-title">Đánh giá mô hình</h2>
+            <h2 class="nav-group-title"><span data-copy-vi="Đánh giá mô hình" data-copy-en="Model evaluation">Đánh giá mô hình</span></h2>
             <ul class="nav-list">
               <li>
                 <a href="#calibration" id="nav-calibration" class="nav-item">
                   <span class="nav-icon" aria-hidden="true">≋</span>
-                  <span class="nav-label">Hiệu chỉnh mô hình</span>
+                  <span class="nav-label"><span data-copy-vi="Hiệu chỉnh mô hình" data-copy-en="Model calibration">Hiệu chỉnh mô hình</span></span>
                   <span class="nav-badge" id="badgeCalibEce" hidden></span>
                 </a>
               </li>
               <li>
                 <a href="#lora" id="nav-lora" class="nav-item">
                   <span class="nav-icon" aria-hidden="true">◈</span>
-                  <span class="nav-label">Thử nghiệm LoRA</span>
+                  <span class="nav-label"><span data-copy-vi="Thử nghiệm LoRA" data-copy-en="LoRA evaluation">Thử nghiệm LoRA</span></span>
                 </a>
               </li>
               <li>
                 <a href="#reports" id="nav-reports" class="nav-item">
                   <span class="nav-icon" aria-hidden="true">▥</span>
-                  <span class="nav-label">Báo cáo kiểm định</span>
+                  <span class="nav-label"><span data-copy-vi="Báo cáo kiểm định" data-copy-en="Audit reports">Báo cáo kiểm định</span></span>
                 </a>
               </li>
             </ul>
           </div>
           <div class="nav-group">
-            <h2 class="nav-group-title">Hệ thống</h2>
+            <h2 class="nav-group-title"><span data-copy-vi="Hệ thống" data-copy-en="System">Hệ thống</span></h2>
             <ul class="nav-list">
               <li>
                 <a href="#agentic-model" id="nav-agentic-model" class="nav-item">
                   <span class="nav-icon" aria-hidden="true">◇</span>
-                  <span class="nav-label">Mô hình đa tác thể 3D</span>
+                  <span class="nav-label"><span data-copy-vi="Mô hình đa tác thể 3D" data-copy-en="3D multi-agent model">Mô hình đa tác thể 3D</span></span>
                 </a>
               </li>
               <li>
                 <a href="#editorial-diagrams" id="nav-editorial-diagrams" class="nav-item">
                   <span class="nav-icon" aria-hidden="true">⌘</span>
-                  <span class="nav-label">Sơ đồ kiến trúc</span>
+                  <span class="nav-label"><span data-copy-vi="Sơ đồ kiến trúc" data-copy-en="Architecture diagrams">Sơ đồ kiến trúc</span></span>
                 </a>
               </li>
               <li>
                 <a href="#settings" id="nav-settings" class="nav-item">
                   <span class="nav-icon" aria-hidden="true">⚙</span>
-                  <span class="nav-label">Cài đặt kết nối</span>
+                  <span class="nav-label"><span data-copy-vi="Cài đặt kết nối" data-copy-en="Connection settings">Cài đặt kết nối</span></span>
                 </a>
               </li>
             </ul>
           </div>
         </nav>
-        <div class="engine-status-list" aria-label="Trạng thái kết nối AI">
-          <a href="#settings" class="connection-heading" onclick="switchTab('settings'); return false;">Kết nối AI</a>
+        <div class="engine-status-list" aria-label="Trạng thái kết nối AI" data-vi-aria-label="Trạng thái kết nối AI" data-en-aria-label="AI connection status">
+          <a href="#settings" class="connection-heading" onclick="switchTab('settings'); return false;"><span data-copy-vi="Kết nối AI" data-copy-en="AI connections">Kết nối AI</span></a>
           <button type="button" class="engine-badge" id="claudeStatusBadge" onclick="switchTab('settings'); checkAuthStatus(true);">
             <span class="dot" aria-hidden="true"></span>
             <span>Claude</span>
-            <strong id="claudeStatusText">Đang kiểm tra</strong>
+            <strong id="claudeStatusText"><span data-copy-vi="Đang kiểm tra" data-copy-en="Checking">Đang kiểm tra</span></strong>
           </button>
           <button type="button" class="engine-badge" id="geminiStatusBadge" onclick="switchTab('settings'); checkAuthStatus(true);">
             <span class="dot" aria-hidden="true"></span>
             <span>Gemini</span>
-            <strong id="geminiStatusText">Đang kiểm tra</strong>
+            <strong id="geminiStatusText"><span data-copy-vi="Đang kiểm tra" data-copy-en="Checking">Đang kiểm tra</span></strong>
           </button>
           <button type="button" class="engine-badge" id="museStatusBadge" onclick="switchTab('settings'); checkAuthStatus(true);">
             <span class="dot" aria-hidden="true"></span>
             <span>Meta Muse</span>
-            <strong id="museStatusText">Đang kiểm tra</strong>
+            <strong id="museStatusText"><span data-copy-vi="Đang kiểm tra" data-copy-en="Checking">Đang kiểm tra</span></strong>
           </button>
         </div>
       </div>
@@ -1239,28 +1256,28 @@
       <section id="tab-agentic-model" aria-labelledby="title-agentic-model" class="tab-view">
         <div class="view-header">
           <div>
-            <h2 class="view-title" id="title-agentic-model" tabindex="-1">Mô hình đa tác thể 3D</h2>
-            <p class="view-desc">Khám phá vai trò của các tác thể, hội đồng thẩm định và cách bộ điều phối chọn bước xử lý. Có thể mở mô hình 3D trong trang riêng.</p>
+            <h2 class="view-title" id="title-agentic-model" tabindex="-1"><span data-copy-vi="Mô hình đa tác thể 3D" data-copy-en="3D multi-agent model">Mô hình đa tác thể 3D</span></h2>
+            <p class="view-desc"><span data-copy-vi="Khám phá vai trò của các tác thể, hội đồng thẩm định và cách bộ điều phối chọn bước xử lý. Có thể mở mô hình 3D trong trang riêng." data-copy-en="Explore agent roles, the review council and how the orchestrator chooses the next action. The 3D model can also open in a separate tab.">Khám phá vai trò của các tác thể, hội đồng thẩm định và cách bộ điều phối chọn bước xử lý. Có thể mở mô hình 3D trong trang riêng.</span></p>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
             <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('editorial-diagrams')" style="display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(240, 138, 89, 0.18); border: 1px solid #f08a59; color: #fed7aa; cursor: pointer;">
               <span>📐</span>
-              <span>Xem sơ đồ kiến trúc</span>
+              <span><span data-copy-vi="Xem sơ đồ kiến trúc" data-copy-en="View architecture diagrams">Xem sơ đồ kiến trúc</span></span>
             </button>
-            <a href="/dfagent/agentic-ai" target="_blank" class="btn btn-primary btn-sm" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; background: linear-gradient(135deg, #059669, #0d9488);">
+            <a href="/dfagent/agentic-ai" data-locale-link target="_blank" class="btn btn-primary btn-sm" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; background: linear-gradient(135deg, #059669, #0d9488);">
               <span>↗</span>
-              <span>Mở mô hình trong tab mới</span>
+              <span><span data-copy-vi="Mở mô hình trong tab mới" data-copy-en="Open model in a new tab">Mở mô hình trong tab mới</span></span>
             </a>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="const f=document.getElementById('frameAgentic'); if(f) f.src='/dfagent/agentic-ai?'+Date.now();" style="display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22); color:#fff; cursor:pointer;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="const f=document.getElementById('frameAgentic'); if(f) f.src=f.dataset.src+'?lang='+cockpitLocale+'&amp;refresh='+Date.now();" style="display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22); color:#fff; cursor:pointer;">
               <span>↻</span>
-              <span>Tải lại mô hình</span>
+              <span><span data-copy-vi="Tải lại mô hình" data-copy-en="Reload model">Tải lại mô hình</span></span>
             </button>
           </div>
         </div>
 
         <!-- Embedded Interactive 3D Crystal Studio (v1) -->
         <div id="agenticModelPreviewCard" style="border-radius: 16px; overflow: hidden; border: 1px solid rgba(139, 92, 246, 0.35); box-shadow: 0 12px 40px rgba(0,0,0,0.6);">
-          <iframe id="frameAgentic" title="Mô hình đa tác thể 3D" data-src="/dfagent/agentic-ai" style="width: 100%; height: 980px; border: none; background: #040610;"></iframe>
+          <iframe id="frameAgentic" title="Mô hình đa tác thể 3D" data-src="/dfagent/agentic-ai" style="width: 100%; height: 980px; border: none; background: #040610;" data-vi-title="Mô hình đa tác thể 3D" data-en-title="3D multi-agent model"></iframe>
         </div>
       </section>
 
@@ -1268,27 +1285,27 @@
       <section id="tab-editorial-diagrams" aria-labelledby="title-editorial-diagrams" class="tab-view">
         <div class="view-header">
           <div>
-            <h2 class="view-title" id="title-editorial-diagrams" tabindex="-1">Sơ đồ kiến trúc</h2>
-            <p class="view-desc">Xem sơ đồ kiến trúc, điều phối GPU, luồng ra quyết định và phục hồi lỗi. Có thể xuất sơ đồ dưới dạng SVG hoặc PNG.</p>
+            <h2 class="view-title" id="title-editorial-diagrams" tabindex="-1"><span data-copy-vi="Sơ đồ kiến trúc" data-copy-en="Architecture diagrams">Sơ đồ kiến trúc</span></h2>
+            <p class="view-desc"><span data-copy-vi="Xem sơ đồ kiến trúc, điều phối GPU, luồng ra quyết định và phục hồi lỗi. Có thể xuất sơ đồ dưới dạng SVG hoặc PNG." data-copy-en="View architecture, GPU scheduling, decisions and recovery. Export the diagrams as SVG or PNG.">Xem sơ đồ kiến trúc, điều phối GPU, luồng ra quyết định và phục hồi lỗi. Có thể xuất sơ đồ dưới dạng SVG hoặc PNG.</span></p>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
             <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('agentic-model')" style="display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(16, 185, 129, 0.16); border: 1px solid #10b981; color: #a7f3d0; cursor: pointer;">
               <span>💎</span>
-              <span>Xem mô hình 3D</span>
+              <span><span data-copy-vi="Xem mô hình 3D" data-copy-en="View 3D model">Xem mô hình 3D</span></span>
             </button>
-            <a href="/dfagent/diagrams" target="_blank" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; background: #bf4520; color: #fff;" class="btn btn-primary btn-sm">
+            <a href="/dfagent/diagrams" data-locale-link target="_blank" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; background: #bf4520; color: #fff;" class="btn btn-primary btn-sm">
               <span>↗</span>
-              <span>Mở sơ đồ trong tab mới</span>
+              <span><span data-copy-vi="Mở sơ đồ trong tab mới" data-copy-en="Open diagrams in a new tab">Mở sơ đồ trong tab mới</span></span>
             </a>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="const f=document.getElementById('frameEditorialDiagrams'); if(f) f.src='/dfagent/diagrams?'+Date.now();" style="display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22); color:#fff; cursor:pointer;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="const f=document.getElementById('frameEditorialDiagrams'); if(f) f.src=f.dataset.src+'?lang='+cockpitLocale+'&amp;refresh='+Date.now();" style="display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22); color:#fff; cursor:pointer;">
               <span>↻</span>
-              <span>Tải lại sơ đồ</span>
+              <span><span data-copy-vi="Tải lại sơ đồ" data-copy-en="Reload diagrams">Tải lại sơ đồ</span></span>
             </button>
           </div>
         </div>
 
         <div style="border-radius: 8px; overflow: hidden; border: 1px solid rgba(245, 245, 245, 0.18);">
-          <iframe id="frameEditorialDiagrams" title="Sơ đồ kiến trúc" data-src="/dfagent/diagrams" style="width: 100%; height: 980px; border: none; background: #f5f5f5;"></iframe>
+          <iframe id="frameEditorialDiagrams" title="Sơ đồ kiến trúc" data-src="/dfagent/diagrams" style="width: 100%; height: 980px; border: none; background: #f5f5f5;" data-vi-title="Sơ đồ kiến trúc" data-en-title="Architecture diagrams"></iframe>
         </div>
       </section>
 
@@ -1296,20 +1313,20 @@
       <section id="tab-live-agent" aria-labelledby="title-live-agent" class="tab-view">
         <div class="view-header">
           <div>
-            <h2 class="view-title" id="title-live-agent" tabindex="-1">Điều phối MLOps</h2>
-            <p class="view-desc">Theo dõi trạng thái các tác vụ kiểm định, huấn luyện LoRA, benchmark và rà soát dữ liệu.</p>
+            <h2 class="view-title" id="title-live-agent" tabindex="-1"><span data-copy-vi="Điều phối MLOps" data-copy-en="MLOps orchestration">Điều phối MLOps</span></h2>
+            <p class="view-desc"><span data-copy-vi="Theo dõi trạng thái các tác vụ kiểm định, huấn luyện LoRA, benchmark và rà soát dữ liệu." data-copy-en="Track audit, LoRA training, benchmark and data review jobs.">Theo dõi trạng thái các tác vụ kiểm định, huấn luyện LoRA, benchmark và rà soát dữ liệu.</span></p>
           </div>
         </div>
 
         <!-- 4 LIVE TELEMETRY KPI CARDS -->
         <div class="grid-4" style="margin-bottom: 1.5rem;">
           <div class="stat-pill">
-            <span class="label">Vòng Đời MLOps Tự Động</span>
+            <span class="label"><span data-copy-vi="Vòng Đời MLOps Tự Động" data-copy-en="Automated MLOps lifecycle">Vòng Đời MLOps Tự Động</span></span>
             <span class="val" id="kpiActiveAgents" style="color: var(--accent-emerald);">9 Agents</span>
             <span class="sub">Autonomous MLOps Closed-Loop</span>
           </div>
           <div class="stat-pill">
-            <span class="label">Pentest Tấn Công Xuyên Phá</span>
+            <span class="label"><span data-copy-vi="Pentest Tấn Công Xuyên Phá" data-copy-en="Adversarial testing">Pentest Tấn Công Xuyên Phá</span></span>
             <span class="val" id="kpiPentestPerf" style="color: var(--accent-cyan);">--</span>
             <span class="sub" id="kpiPentestSub">Loading live SQLite telemetry...</span>
           </div>
@@ -1319,7 +1336,7 @@
             <span class="sub" id="kpiLoraSub">Loading LoRA &amp; PPO status...</span>
           </div>
           <div class="stat-pill">
-            <span class="label">Quản trị Dữ liệu &amp; Review</span>
+            <span class="label"><span data-copy-vi="Quản trị Dữ liệu &amp; Review" data-copy-en="Data governance and review">Quản trị Dữ liệu &amp; Review</span></span>
             <span class="val" id="kpiHygieneStat" style="color: var(--accent-amber);">--</span>
             <span class="sub" id="kpiHygieneSub">Human Queue &amp; 64-bit dHash Hygiene</span>
           </div>
@@ -1334,16 +1351,16 @@
             </div>
             <div style="display: flex; gap: 0.55rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
               <button type="button" class="btn btn-primary btn-sm" onclick="triggerOrchestratorAction('api/orchestrator/trigger', 'Autonomous Pipeline')">
-                <span>🚀</span><span>Autonomous Pipeline</span>
+                <span>🚀</span><span><span data-copy-vi="Điều phối tự động" data-copy-en="Run automated pipeline">Điều phối tự động</span></span>
               </button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="triggerOrchestratorAction('api/orchestrator/trigger_short_video_pentest', 'Short-Video Pentest (41)')">
-                <span>🎬</span><span>Short-Video Pentest (41)</span>
+                <span>🎬</span><span><span data-copy-vi="Kiểm định video ngắn (41)" data-copy-en="Short-video audit (41)">Kiểm định video ngắn (41)</span></span>
               </button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="triggerOrchestratorAction('api/pentest/audio', 'Audio Pentest (52)')">
-                <span>🎙️</span><span>Audio Pentest (52)</span>
+                <span>🎙️</span><span><span data-copy-vi="Kiểm định âm thanh (52)" data-copy-en="Audio audit (52)">Kiểm định âm thanh (52)</span></span>
               </button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="triggerOrchestratorAction('api/orchestrator/trigger_lora_update', 'LoRA PEFT Update')">
-                <span>🧠</span><span>LoRA PEFT Update</span>
+                <span>🧠</span><span><span data-copy-vi="Cập nhật LoRA PEFT" data-copy-en="Update LoRA PEFT">Cập nhật LoRA PEFT</span></span>
               </button>
             </div>
             <div id="orchActionStatus" style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-muted); background: var(--bg-darker); padding: 0.6rem 0.8rem; border-radius: var(--radius-sm);">
@@ -1354,7 +1371,7 @@
           <div class="card" style="border-left: 3px solid var(--accent-emerald);">
             <div class="card-title" style="margin-bottom: 0.75rem;">
               <span>🧬</span>
-              <span>Weights Mount Health &amp; Calibration Store</span>
+              <span><span data-copy-vi="Trạng thái trọng số và kho hiệu chỉnh" data-copy-en="Weights and calibration store health">Trạng thái trọng số và kho hiệu chỉnh</span></span>
             </div>
             <div id="weightsHealthGrid" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; font-size: 0.74rem; font-family: var(--font-mono);">
               <div style="background: var(--bg-darker); padding: 0.45rem 0.65rem; border-radius: var(--radius-sm);">Đang kiểm tra weights mount...</div>
@@ -1370,7 +1387,7 @@
               <div style="display: flex; align-items: center; gap: 0.6rem;">
                 <span style="font-size: 1.5rem;">🛡️</span>
                 <div>
-                  <h4 style="margin: 0; color: #fff; font-size: 0.95rem;">1. Autonomous Pentest Agent</h4>
+                  <h4 style="margin: 0; color: #fff; font-size: 0.95rem;"><span data-copy-vi="Kiểm định tự động" data-copy-en="Automated audit">Kiểm định tự động</span></h4>
                   <div style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono);">Adversarial Red-Teaming &amp; OOD Attack Generation</div>
                 </div>
               </div>
@@ -1391,7 +1408,7 @@
               <div style="display: flex; align-items: center; gap: 0.6rem;">
                 <span style="font-size: 1.5rem;">🧠</span>
                 <div>
-                  <h4 style="margin: 0; color: #fff; font-size: 0.95rem;">2. Continual Training Agent</h4>
+                  <h4 style="margin: 0; color: #fff; font-size: 0.95rem;"><span data-copy-vi="Huấn luyện liên tục" data-copy-en="Continual training">Huấn luyện liên tục</span></h4>
                   <div style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono);">Active Learning &amp; LoRA PEFT Fine-Tuning</div>
                 </div>
               </div>
@@ -1412,7 +1429,7 @@
               <div style="display: flex; align-items: center; gap: 0.6rem;">
                 <span style="font-size: 1.5rem;">📊</span>
                 <div>
-                  <h4 style="margin: 0; color: #fff; font-size: 0.95rem;">3. Benchmark &amp; Evaluation Agent</h4>
+                  <h4 style="margin: 0; color: #fff; font-size: 0.95rem;"><span data-copy-vi="Đánh giá đối chuẩn" data-copy-en="Benchmark and evaluation">Đánh giá đối chuẩn</span></h4>
                   <div style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono);">Multi-Dataset 6x6 Matrix &amp; ECE Calibration</div>
                 </div>
               </div>
@@ -1433,7 +1450,7 @@
               <div style="display: flex; align-items: center; gap: 0.6rem;">
                 <span style="font-size: 1.5rem;">🧹</span>
                 <div>
-                  <h4 style="margin: 0; color: #fff; font-size: 0.95rem;">4. Data Curation &amp; Purge Agent</h4>
+                  <h4 style="margin: 0; color: #fff; font-size: 0.95rem;"><span data-copy-vi="Rà soát dữ liệu" data-copy-en="Data curation">Rà soát dữ liệu</span></h4>
                   <div style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono);">Open Harvester, 64-bit dHash &amp; Storage Hygiene</div>
                 </div>
               </div>
@@ -1496,23 +1513,23 @@
       <section id="tab-review-queue" aria-labelledby="title-review-queue" class="tab-view">
         <div class="view-header">
           <div>
-            <h2 class="view-title" id="title-review-queue" tabindex="-1">Yêu cầu kiểm tra lại</h2>
-            <p class="view-desc">Duyệt yêu cầu kiểm tra lại từ người dùng, lọc theo trạng thái và xác nhận nhãn sau khi xem bằng chứng.</p>
+            <h2 class="view-title" id="title-review-queue" tabindex="-1"><span data-copy-vi="Yêu cầu kiểm tra lại" data-copy-en="Review requests">Yêu cầu kiểm tra lại</span></h2>
+            <p class="view-desc"><span data-copy-vi="Duyệt yêu cầu kiểm tra lại từ người dùng, lọc theo trạng thái và xác nhận nhãn sau khi xem bằng chứng." data-copy-en="Review user requests, filter by status and confirm labels based on the evidence.">Duyệt yêu cầu kiểm tra lại từ người dùng, lọc theo trạng thái và xác nhận nhãn sau khi xem bằng chứng.</span></p>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-            <select id="rqStatusFilter" aria-label="Trạng thái yêu cầu" class="form-input" onchange="loadReviewQueue()" style="width: auto; min-width: 170px; padding: 0.4rem 0.65rem; font-size: 0.8rem;">
-              <option value="PENDING" selected>Chờ duyệt</option>
-              <option value="APPROVED_REAL">Đã xác nhận thật</option>
-              <option value="APPROVED_FAKE">Đã xác nhận giả</option>
-              <option value="APPROVED_CALIBRATED">Đã duyệt và hiệu chỉnh</option>
-              <option value="DISMISSED">Đã bác yêu cầu</option>
-              <option value="ALL">Tất cả trạng thái</option>
+            <select id="rqStatusFilter" aria-label="Trạng thái yêu cầu" class="form-input" onchange="loadReviewQueue()" style="width: auto; min-width: 170px; padding: 0.4rem 0.65rem; font-size: 0.8rem;" data-vi-aria-label="Trạng thái yêu cầu" data-en-aria-label="Request status">
+              <option value="PENDING" selected data-copy-vi="Chờ duyệt" data-copy-en="Pending review">Chờ duyệt</option>
+              <option value="APPROVED_REAL" data-copy-vi="Đã xác nhận thật" data-copy-en="Confirmed authentic">Đã xác nhận thật</option>
+              <option value="APPROVED_FAKE" data-copy-vi="Đã xác nhận giả" data-copy-en="Confirmed fake">Đã xác nhận giả</option>
+              <option value="APPROVED_CALIBRATED" data-copy-vi="Đã duyệt và hiệu chỉnh" data-copy-en="Approved and calibrated">Đã duyệt và hiệu chỉnh</option>
+              <option value="DISMISSED" data-copy-vi="Đã bác yêu cầu" data-copy-en="Dismissed">Đã bác yêu cầu</option>
+              <option value="ALL" data-copy-vi="Tất cả trạng thái" data-copy-en="All statuses">Tất cả trạng thái</option>
             </select>
             <button type="button" class="btn btn-secondary btn-sm" id="btnRunReviewJob" onclick="runFeedbackReviewJob()">
-              <span>🤖</span><span>Chạy Job Review Phản Hồi</span>
+              <span>🤖</span><span><span data-copy-vi="Chạy Job Review Phản Hồi" data-copy-en="Run feedback review job">Chạy Job Review Phản Hồi</span></span>
             </button>
             <button type="button" class="btn btn-primary btn-sm" onclick="loadReviewQueue()">
-              <span>🔄</span><span>Làm mới Queue</span>
+              <span>🔄</span><span><span data-copy-vi="Làm mới Queue" data-copy-en="Refresh queue">Làm mới Queue</span></span>
             </button>
           </div>
         </div>
@@ -1552,18 +1569,18 @@
         <div class="card">
           <div class="card-title" style="margin-bottom: 0.9rem; display: flex; justify-content: space-between; align-items: center;">
             <span>📋 Danh sách Ca Người Dùng Yêu Cầu Kiểm Định (<code>source_type = HUMAN_REVIEW</code>)</span>
-            <span id="rqLastSyncBadge" class="badge-sub">Chưa đồng bộ</span>
+            <span id="rqLastSyncBadge" class="badge-sub"><span data-copy-vi="Chưa đồng bộ" data-copy-en="Not synced">Chưa đồng bộ</span></span>
           </div>
           <div style="overflow-x: auto;">
             <table class="custom-table">
               <thead>
                 <tr>
-                  <th>Feedback ID &amp; Cert</th>
-                  <th>Media / Nguồn</th>
-                  <th>Dự đoán &amp; Risk</th>
-                  <th>Đề xuất của User</th>
-                  <th>Trạng thái</th>
-                  <th>Thao tác Chuyên gia</th>
+                  <th><span data-copy-vi="Mã phản hồi và chứng thư" data-copy-en="Feedback and certificate IDs">Mã phản hồi và chứng thư</span></th>
+                  <th><span data-copy-vi="Media / Nguồn" data-copy-en="Media / source">Media / Nguồn</span></th>
+                  <th><span data-copy-vi="Dự đoán &amp; Risk" data-copy-en="Prediction and risk">Dự đoán &amp; Risk</span></th>
+                  <th><span data-copy-vi="Đề xuất của User" data-copy-en="User suggestion">Đề xuất của User</span></th>
+                  <th><span data-copy-vi="Trạng thái" data-copy-en="Status">Trạng thái</span></th>
+                  <th><span data-copy-vi="Thao tác Chuyên gia" data-copy-en="Reviewer actions">Thao tác Chuyên gia</span></th>
                 </tr>
               </thead>
               <tbody id="reviewQueueTableBody">
@@ -1580,30 +1597,30 @@
       <section id="tab-vault" aria-labelledby="title-vault" class="tab-view active">
         <div class="view-header">
           <div>
-            <h2 class="view-title" id="title-vault" tabindex="-1">Tra cứu chứng thư</h2>
-            <p class="view-desc">Nhập mã chứng thư để xem kết quả giám định, dấu vân tay SHA-256 và bằng chứng kèm theo.</p>
+            <h2 class="view-title" id="title-vault" tabindex="-1"><span data-copy-vi="Tra cứu chứng thư" data-copy-en="Look up a certificate">Tra cứu chứng thư</span></h2>
+            <p class="view-desc"><span data-copy-vi="Nhập mã chứng thư để xem kết quả giám định, dấu vân tay SHA-256 và bằng chứng kèm theo." data-copy-en="Enter a certificate ID to view the verdict, SHA-256 fingerprint and supporting evidence.">Nhập mã chứng thư để xem kết quả giám định, dấu vân tay SHA-256 và bằng chứng kèm theo.</span></p>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
             <a href="/api/orchestrator/download/docx/latest" class="btn btn-primary btn-sm" target="_blank" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; background: linear-gradient(135deg, #4f46e5, #7c3aed); border: none; font-weight: 600;">
               <span>📥</span>
-              <span>Tải hồ sơ giám định mới nhất (.docx)</span>
+              <span><span data-copy-vi="Tải hồ sơ giám định mới nhất (.docx)" data-copy-en="Download latest forensic record (.docx)">Tải hồ sơ giám định mới nhất (.docx)</span></span>
             </a>
-            <a href="/certificates" class="btn btn-secondary btn-sm" style="text-decoration: none;">Kho chứng thư công khai</a>
+            <a href="/certificates" data-locale-link class="btn btn-secondary btn-sm" style="text-decoration: none;"><span data-copy-vi="Kho chứng thư công khai" data-copy-en="Public certificate directory">Kho chứng thư công khai</span></a>
             <button class="btn btn-secondary btn-sm" onclick="exportModuleReport('vault')">
               <span>📄</span>
-              <span>Xuất báo cáo tra cứu (.md)</span>
+              <span><span data-copy-vi="Xuất báo cáo tra cứu (.md)" data-copy-en="Export lookup report (.md)">Xuất báo cáo tra cứu (.md)</span></span>
             </button>
           </div>
         </div>
 
         <div class="card" style="margin-bottom: 1.5rem;">
-          <label class="form-label" for="certIdInput">Mã chứng thư</label>
+          <label class="form-label" for="certIdInput"><span data-copy-vi="Mã chứng thư" data-copy-en="Certificate ID">Mã chứng thư</span></label>
           <form class="vault-search-box" onsubmit="event.preventDefault(); lookupCertificate();">
-            <input type="text" id="certIdInput" class="form-input mono" placeholder="Ví dụ: CERT-DF-…" value="" required>
-            <button type="submit" class="btn btn-primary">Tra cứu</button>
+            <input type="text" id="certIdInput" class="form-input mono" placeholder="Ví dụ: CERT-DF-…" value="" required data-vi-placeholder="Ví dụ: CERT-DF-…" data-en-placeholder="Example: CERT-DF-…">
+            <button type="submit" class="btn btn-primary"><span data-copy-vi="Tra cứu" data-copy-en="Look up">Tra cứu</span></button>
           </form>
           <div style="display: flex; gap: 0.5rem; align-items: center; font-size: 0.75rem; color: var(--text-muted); flex-wrap: wrap;">
-            <span>Gợi ý: Nhấp vào bất kỳ mã chứng chỉ nào trong bảng Lịch sử phía dưới để tra cứu ngay lập tức.</span>
+            <span><span data-copy-vi="Gợi ý: Nhấp vào bất kỳ mã chứng chỉ nào trong bảng Lịch sử phía dưới để tra cứu ngay lập tức." data-copy-en="Select a certificate ID from the history below to look up its record.">Gợi ý: Nhấp vào bất kỳ mã chứng chỉ nào trong bảng Lịch sử phía dưới để tra cứu ngay lập tức.</span></span>
           </div>
         </div>
 
@@ -1633,12 +1650,12 @@
             <div>
               <div class="grid-2" style="margin-bottom: 1rem;">
                 <div class="stat-pill">
-                  <span class="label">Độ tin cậy mô hình</span>
+                  <span class="label"><span data-copy-vi="Độ tin cậy mô hình" data-copy-en="Model confidence">Độ tin cậy mô hình</span></span>
                   <span class="val" id="certConfScore">98.4%</span>
                   <span class="sub">Calibrated via Platt Scaling</span>
                 </div>
                 <div class="stat-pill">
-                  <span class="label">Chỉ số rủi ro tổng hợp</span>
+                  <span class="label"><span data-copy-vi="Chỉ số rủi ro tổng hợp" data-copy-en="Composite risk score">Chỉ số rủi ro tổng hợp</span></span>
                   <span class="val" id="certRiskScore">1.6%</span>
                   <span class="sub" style="color: var(--accent-emerald);">Rất an toàn</span>
                 </div>
@@ -1662,9 +1679,9 @@
           <div class="card-title" style="display: flex; justify-content: space-between; align-items: center;">
             <div style="display: flex; align-items: center; gap: 0.5rem;">
               <span>🕒</span>
-              <span>Dữ liệu chứng thư mới & Lịch sử tra cứu gần đây</span>
+              <span><span data-copy-vi="Lịch sử tra cứu gần đây" data-copy-en="Recent certificate lookups">Lịch sử tra cứu gần đây</span></span>
             </div>
-            <span class="badge-sub" id="recentVaultCountBadge">4 mục gần nhất</span>
+            <span class="badge-sub" id="recentVaultCountBadge"><span data-copy-vi="Chưa tải lịch sử" data-copy-en="Lookup history pending">Chưa tải lịch sử</span></span>
           </div>
           <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.8rem;">
             Dữ liệu các mẫu ảnh/video vừa được tra cứu và thẩm định trong phiên làm việc. Nhấn <strong>"Xem lại"</strong> để nạp ngay kết quả phân tích 6D.
@@ -1673,13 +1690,13 @@
             <table class="custom-table">
               <thead>
                 <tr>
-                  <th style="width: 55px;">Mẫu ảnh</th>
-                  <th>Mã chứng thư</th>
-                  <th>Thời gian tra cứu</th>
-                  <th>Phán quyết</th>
-                  <th>Độ tin cậy</th>
+                  <th style="width: 55px;"><span data-copy-vi="Mẫu ảnh" data-copy-en="Image sample">Mẫu ảnh</span></th>
+                  <th><span data-copy-vi="Mã chứng thư" data-copy-en="Certificate ID">Mã chứng thư</span></th>
+                  <th><span data-copy-vi="Thời gian tra cứu" data-copy-en="Lookup time">Thời gian tra cứu</span></th>
+                  <th><span data-copy-vi="Phán quyết" data-copy-en="Verdict">Phán quyết</span></th>
+                  <th><span data-copy-vi="Độ tin cậy" data-copy-en="Confidence">Độ tin cậy</span></th>
                   <th>PRNU / FFT</th>
-                  <th style="text-align: right;">Thao tác</th>
+                  <th style="text-align: right;"><span data-copy-vi="Thao tác" data-copy-en="Actions">Thao tác</span></th>
                 </tr>
               </thead>
               <tbody id="recentVaultTableBody">
@@ -1718,10 +1735,10 @@
           </div>
           <div style="display: flex; gap: 0.8rem; margin-top: 0.8rem;">
             <button class="btn btn-secondary btn-sm" onclick="exportModuleReport('vault')">
-              <span>📥 Tải Báo Cáo Audit Vault (.MD)</span>
+              <span>📥 <span data-copy-vi="Tải Báo Cáo Audit Vault (.MD)" data-copy-en="Download vault audit report (.md)">Tải Báo Cáo Audit Vault (.MD)</span></span>
             </button>
             <button class="btn btn-secondary btn-sm" onclick="sendQuickPrompt('Tóm tắt báo cáo thống kê các vụ giả mạo Deepfake nghiêm trọng nhất trong Vault')">
-              <span>🤖 Hỏi Agent phân tích chi tiết</span>
+              <span>🤖 <span data-copy-vi="Hỏi Agent phân tích chi tiết" data-copy-en="Ask the assistant for details">Hỏi Agent phân tích chi tiết</span></span>
             </button>
           </div>
         </div>
@@ -1731,36 +1748,36 @@
       <section id="tab-calibration" aria-labelledby="title-calibration" class="tab-view">
         <div class="view-header" style="flex-wrap: wrap; gap: 0.75rem;">
           <div>
-            <h2 class="view-title" id="title-calibration" tabindex="-1">Hiệu chỉnh mô hình</h2>
-            <p class="view-desc">Xem ngưỡng phân loại, sai số hiệu chỉnh (ECE), lịch sử đánh giá và thay đổi trọng số giữa các lần cập nhật.</p>
+            <h2 class="view-title" id="title-calibration" tabindex="-1"><span data-copy-vi="Hiệu chỉnh mô hình" data-copy-en="Model calibration">Hiệu chỉnh mô hình</span></h2>
+            <p class="view-desc"><span data-copy-vi="Xem ngưỡng phân loại, sai số hiệu chỉnh (ECE), lịch sử đánh giá và thay đổi trọng số giữa các lần cập nhật." data-copy-en="View decision thresholds, expected calibration error (ECE), evaluation history and weight changes.">Xem ngưỡng phân loại, sai số hiệu chỉnh (ECE), lịch sử đánh giá và thay đổi trọng số giữa các lần cập nhật.</span></p>
           </div>
           <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
             <span class="badge-sub" id="calibLastSyncBadge" style="color: var(--accent-cyan); border-color: rgba(0,229,255,0.35);">Đồng bộ: --</span>
             <button type="button" class="btn btn-secondary btn-sm" onclick="loadCalibrationMetrics()" title="Đồng bộ lại dữ liệu live từ Pentest, Benchmark &amp; SQLite">
-              <span>🔄 Làm mới</span>
+              <span>🔄 <span data-copy-vi="Làm mới" data-copy-en="Refresh">Làm mới</span></span>
             </button>
             <button type="button" class="btn btn-secondary btn-sm" onclick="downloadWeightUpdateReport('md')">
-              <span>📄 Xuất Báo Cáo Trọng Số (.MD)</span>
+              <span>📄 <span data-copy-vi="Xuất Báo Cáo Trọng Số (.MD)" data-copy-en="Export weights report (.md)">Xuất Báo Cáo Trọng Số (.MD)</span></span>
             </button>
             <button type="button" class="btn btn-secondary btn-sm" onclick="downloadWeightUpdateReport('json')">
-              <span>📦 Xuất JSON Chi tiết</span>
+              <span>📦 <span data-copy-vi="Xuất JSON Chi tiết" data-copy-en="Export detailed JSON">Xuất JSON Chi tiết</span></span>
             </button>
           </div>
         </div>
 
         <div class="grid-4" style="margin-bottom: 1.5rem;" id="calibStatsGrid">
           <div class="stat-pill">
-            <span class="label">Nhiệt độ tối ưu T*</span>
+            <span class="label"><span data-copy-vi="Nhiệt độ tối ưu T*" data-copy-en="Optimal temperature T*">Nhiệt độ tối ưu T*</span></span>
             <span class="val" style="color: var(--accent-cyan);" id="statTStar">1.6178</span>
             <span class="sub" id="statTStarSub">2-Param Platt Scaling</span>
           </div>
           <div class="stat-pill">
-            <span class="label">Ngưỡng quyết định &tau;*</span>
+            <span class="label"><span data-copy-vi="Ngưỡng quyết định τ*" data-copy-en="Decision threshold τ*">Ngưỡng quyết định τ*</span></span>
             <span class="val" style="color: var(--secondary);" id="statTauStar">0.8118</span>
             <span class="sub" id="statTauStarSub">Youden's J Optimal Cutoff</span>
           </div>
           <div class="stat-pill">
-            <span class="label">ECE Giảm thiểu</span>
+            <span class="label"><span data-copy-vi="ECE Giảm thiểu" data-copy-en="ECE reduction">ECE Giảm thiểu</span></span>
             <span class="val" style="color: var(--accent-emerald);" id="statEceReduction">-78.19%</span>
             <span class="sub" id="statEceReductionSub">0.0894 &rarr; 0.0195</span>
           </div>
@@ -1778,26 +1795,26 @@
               <span class="badge-sub" id="calibHistorySourceBadge">Live Multi-Source</span>
             </div>
             <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;" id="calibHistoryFilterGroup">
-              <button type="button" class="btn btn-secondary btn-sm" data-cal-filter="all" onclick="filterCalibrationHistory('all', this)" style="font-size: 0.7rem; padding: 0.25rem 0.55rem; border-color: var(--accent-cyan); color: var(--accent-cyan);">Tất cả</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-cal-filter="all" onclick="filterCalibrationHistory('all', this)" style="font-size: 0.7rem; padding: 0.25rem 0.55rem; border-color: var(--accent-cyan); color: var(--accent-cyan);"><span data-copy-vi="Tất cả" data-copy-en="All">Tất cả</span></button>
               <button type="button" class="btn btn-secondary btn-sm" data-cal-filter="pentest" onclick="filterCalibrationHistory('pentest', this)" style="font-size: 0.7rem; padding: 0.25rem 0.55rem;">Pentest</button>
               <button type="button" class="btn btn-secondary btn-sm" data-cal-filter="benchmark" onclick="filterCalibrationHistory('benchmark', this)" style="font-size: 0.7rem; padding: 0.25rem 0.55rem;">Benchmark</button>
-              <button type="button" class="btn btn-secondary btn-sm" data-cal-filter="training" onclick="filterCalibrationHistory('training', this)" style="font-size: 0.7rem; padding: 0.25rem 0.55rem;">Training</button>
-              <button type="button" class="btn btn-secondary btn-sm" data-cal-filter="weight_update" onclick="filterCalibrationHistory('weight_update', this)" style="font-size: 0.7rem; padding: 0.25rem 0.55rem;">Weight Updates</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-cal-filter="training" onclick="filterCalibrationHistory('training', this)" style="font-size: 0.7rem; padding: 0.25rem 0.55rem;"><span data-copy-vi="Huấn luyện" data-copy-en="Training">Huấn luyện</span></button>
+              <button type="button" class="btn btn-secondary btn-sm" data-cal-filter="weight_update" onclick="filterCalibrationHistory('weight_update', this)" style="font-size: 0.7rem; padding: 0.25rem 0.55rem;"><span data-copy-vi="Cập nhật trọng số" data-copy-en="Weight updates">Cập nhật trọng số</span></button>
             </div>
           </div>
           <div style="overflow-x: auto;">
             <table class="custom-table">
               <thead>
                 <tr>
-                  <th>Nguồn / Phiên</th>
-                  <th>Modality / Model</th>
+                  <th><span data-copy-vi="Nguồn / Phiên" data-copy-en="Source / run">Nguồn / Phiên</span></th>
+                  <th><span data-copy-vi="Phương thức / mô hình" data-copy-en="Modality / model">Phương thức / mô hình</span></th>
                   <th>Loss / BCE</th>
-                  <th>Validation AUC</th>
+                  <th><span data-copy-vi="AUC tập xác thực" data-copy-en="Validation AUC">AUC tập xác thực</span></th>
                   <th>EER (%)</th>
-                  <th>ECE Thực nghiệm</th>
+                  <th><span data-copy-vi="ECE Thực nghiệm" data-copy-en="Empirical ECE">ECE Thực nghiệm</span></th>
                   <th>T* / &tau;*</th>
-                  <th>Ngày cập nhật</th>
-                  <th>Trạng thái</th>
+                  <th><span data-copy-vi="Ngày cập nhật" data-copy-en="Updated">Ngày cập nhật</span></th>
+                  <th><span data-copy-vi="Trạng thái" data-copy-en="Status">Trạng thái</span></th>
                 </tr>
               </thead>
               <tbody id="calibHistoryTableBody">
@@ -1814,19 +1831,19 @@
               <span>📊 Báo cáo Chi tiết Cập nhật Trọng số &amp; Biến động Tham số (Weight Update Audit Report)</span>
             </div>
             <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="downloadWeightUpdateReport('md')" style="font-size: 0.72rem; padding: 0.25rem 0.6rem;">📥 Tải Markdown (.MD)</button>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="downloadWeightUpdateReport('json')" style="font-size: 0.72rem; padding: 0.25rem 0.6rem;">📦 Tải JSON (.JSON)</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="downloadWeightUpdateReport('md')" style="font-size: 0.72rem; padding: 0.25rem 0.6rem;">📥 <span data-copy-vi="Tải Markdown (.MD)" data-copy-en="Download Markdown">Tải Markdown (.MD)</span></button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="downloadWeightUpdateReport('json')" style="font-size: 0.72rem; padding: 0.25rem 0.6rem;">📦 <span data-copy-vi="Tải JSON (.JSON)" data-copy-en="Download JSON">Tải JSON (.JSON)</span></button>
             </div>
           </div>
 
           <div class="grid-4" style="margin-bottom: 1.2rem;">
             <div class="stat-pill">
-              <span class="label">Tổng số lần Update</span>
+              <span class="label"><span data-copy-vi="Tổng số lần Update" data-copy-en="Total updates">Tổng số lần Update</span></span>
               <span class="val" id="wuStatTotal" style="font-size: 1.35rem; color: var(--accent-cyan);">0</span>
               <span class="sub" id="wuStatLatestAt">Lần cuối: --</span>
             </div>
             <div class="stat-pill">
-              <span class="label">Accepted / Đã áp dụng</span>
+              <span class="label"><span data-copy-vi="Accepted / Đã áp dụng" data-copy-en="Applied">Accepted / Đã áp dụng</span></span>
               <span class="val" id="wuStatAccepted" style="font-size: 1.35rem; color: var(--accent-emerald);">0</span>
               <span class="sub" id="wuStatBaseline">Kept baseline: 0</span>
             </div>
@@ -1850,11 +1867,11 @@
               <table class="custom-table">
                 <thead>
                   <tr>
-                    <th>Modality / Thành phần</th>
-                    <th>Trạng thái</th>
-                    <th>Tham số đang áp dụng / Kích thước</th>
+                    <th><span data-copy-vi="Modality / Thành phần" data-copy-en="Modality / component">Modality / Thành phần</span></th>
+                    <th><span data-copy-vi="Trạng thái" data-copy-en="Status">Trạng thái</span></th>
+                    <th><span data-copy-vi="Tham số đang áp dụng / Kích thước" data-copy-en="Active parameters / size">Tham số đang áp dụng / Kích thước</span></th>
                     <th>SHA-256</th>
-                    <th>Cập nhật lúc</th>
+                    <th><span data-copy-vi="Cập nhật lúc" data-copy-en="Last updated">Cập nhật lúc</span></th>
                   </tr>
                 </thead>
                 <tbody id="activeWeightsMatrixBody">
@@ -1871,16 +1888,16 @@
               </div>
               <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center;">
                 <select id="wuModalityFilter" class="form-input" onchange="filterWeightUpdates()" style="font-size: 0.72rem; padding: 0.22rem 0.5rem; width: auto;">
-                  <option value="all">Tất cả Modality</option>
+                  <option value="all" data-copy-vi="Tất cả Modality" data-copy-en="All modalities">Tất cả Modality</option>
                   <option value="video">Video (SARAAB)</option>
                   <option value="audio">Audio FusionNet</option>
                   <option value="image">Image ViT</option>
                   <option value="lora">LoRA PEFT</option>
                 </select>
                 <select id="wuStatusFilter" class="form-input" onchange="filterWeightUpdates()" style="font-size: 0.72rem; padding: 0.22rem 0.5rem; width: auto;">
-                  <option value="all">Mọi trạng thái</option>
-                  <option value="accepted">Chỉ ACCEPTED</option>
-                  <option value="kept_baseline">Chỉ KEPT_BASELINE</option>
+                  <option value="all" data-copy-vi="Mọi trạng thái" data-copy-en="All statuses">Mọi trạng thái</option>
+                  <option value="accepted" data-copy-vi="Chỉ ACCEPTED" data-copy-en="Accepted only">Chỉ ACCEPTED</option>
+                  <option value="kept_baseline" data-copy-vi="Chỉ KEPT_BASELINE" data-copy-en="Baseline retained only">Chỉ KEPT_BASELINE</option>
                 </select>
               </div>
             </div>
@@ -1897,11 +1914,11 @@
               <table class="custom-table">
                 <thead>
                   <tr>
-                    <th>Ngày</th>
-                    <th>Version Tag</th>
+                    <th><span data-copy-vi="Ngày" data-copy-en="Date">Ngày</span></th>
+                    <th><span data-copy-vi="Nhãn phiên bản" data-copy-en="Version tag">Nhãn phiên bản</span></th>
                     <th>Backbone</th>
-                    <th>File Trọng số</th>
-                    <th>Trạng thái</th>
+                    <th><span data-copy-vi="File Trọng số" data-copy-en="Weights file">File Trọng số</span></th>
+                    <th><span data-copy-vi="Trạng thái" data-copy-en="Status">Trạng thái</span></th>
                   </tr>
                 </thead>
                 <tbody id="modelWeightsRegistryBody">
@@ -1952,10 +1969,10 @@
           </div>
           <div style="display: flex; gap: 0.8rem; margin-top: 0.8rem; flex-wrap: wrap;">
             <button type="button" class="btn btn-secondary btn-sm" onclick="downloadWeightUpdateReport('md')">
-              <span>📥 Tải Báo Cáo Calibration &amp; Trọng số (.MD)</span>
+              <span>📥 <span data-copy-vi="Tải Báo Cáo Calibration &amp; Trọng số (.MD)" data-copy-en="Download calibration and weights report (.md)">Tải Báo Cáo Calibration &amp; Trọng số (.MD)</span></span>
             </button>
             <button type="button" class="btn btn-secondary btn-sm" onclick="askAgentCalibrationSummary()">
-              <span>🤖 Yêu cầu Agent giải trình số liệu live</span>
+              <span>🤖 <span data-copy-vi="Yêu cầu Agent giải trình số liệu live" data-copy-en="Ask the assistant to explain current metrics">Yêu cầu Agent giải trình số liệu live</span></span>
             </button>
           </div>
         </div>
@@ -1965,12 +1982,12 @@
       <section id="tab-lora" aria-labelledby="title-lora" class="tab-view">
         <div class="view-header">
           <div>
-            <h2 class="view-title" id="title-lora" tabindex="-1">Thử nghiệm LoRA</h2>
-            <p class="view-desc">Xem cấu hình, so sánh mô hình có và không có LoRA, hoặc mở bản mô phỏng luồng suy luận.</p>
+            <h2 class="view-title" id="title-lora" tabindex="-1"><span data-copy-vi="Thử nghiệm LoRA" data-copy-en="LoRA evaluation">Thử nghiệm LoRA</span></h2>
+            <p class="view-desc"><span data-copy-vi="Xem cấu hình, so sánh mô hình có và không có LoRA, hoặc mở bản mô phỏng luồng suy luận." data-copy-en="View configuration, compare models with and without LoRA, or read the inference walkthrough.">Xem cấu hình, so sánh mô hình có và không có LoRA, hoặc mở bản mô phỏng luồng suy luận.</span></p>
           </div>
           <button class="btn btn-secondary btn-sm" onclick="exportModuleReport('lora')">
             <span>📋</span>
-            <span>Xuất Báo Cáo LoRA</span>
+            <span><span data-copy-vi="Xuất Báo Cáo LoRA" data-copy-en="Export LoRA report">Xuất Báo Cáo LoRA</span></span>
           </button>
         </div>
 
@@ -1981,12 +1998,12 @@
             <span class="sub">Dropout: 0.05 | Target: q_proj, v_proj, k_proj, out_proj</span>
           </div>
           <div class="stat-pill">
-            <span class="label">Bộ nhớ VRAM tiêu thụ</span>
+            <span class="label"><span data-copy-vi="Bộ nhớ VRAM tiêu thụ" data-copy-en="VRAM usage">Bộ nhớ VRAM tiêu thụ</span></span>
             <span class="val" style="color: var(--accent-emerald);">7.2 GB</span>
             <span class="sub">Tiết kiệm 70% so với Full-FT (24GB)</span>
           </div>
           <div class="stat-pill">
-            <span class="label">Độ trễ suy luận (Latency)</span>
+            <span class="label"><span data-copy-vi="Độ trễ suy luận (Latency)" data-copy-en="Inference latency">Độ trễ suy luận (Latency)</span></span>
             <span class="val" style="color: #fff;">23.5 ms</span>
             <span class="sub">Độ chính xác tăng +8.4%</span>
           </div>
@@ -1994,16 +2011,16 @@
 
         <div class="card" style="margin-bottom: 1.5rem;">
           <div class="card-title">
-            <span>Bảng so sánh hiệu năng cắt bỏ (Ablation Benchmark: Base vs LoRA Adapter)</span>
+            <span><span data-copy-vi="So sánh mô hình cơ sở và LoRA" data-copy-en="Base model vs. LoRA adapter">So sánh mô hình cơ sở và LoRA</span></span>
             <span class="badge-sub">NVIDIA A100 Validation</span>
           </div>
           <table class="custom-table">
             <thead>
               <tr>
-                <th>Chỉ số thử nghiệm (Metric)</th>
-                <th>Mô hình gốc (No LoRA)</th>
-                <th>Với LoRA Adapter (Tối ưu)</th>
-                <th>Độ lệch cải thiện (&Delta;)</th>
+                <th><span data-copy-vi="Chỉ số thử nghiệm (Metric)" data-copy-en="Evaluation metric">Chỉ số thử nghiệm (Metric)</span></th>
+                <th><span data-copy-vi="Mô hình gốc (No LoRA)" data-copy-en="Base model (no LoRA)">Mô hình gốc (No LoRA)</span></th>
+                <th><span data-copy-vi="Với LoRA Adapter (Tối ưu)" data-copy-en="With LoRA adapter">Với LoRA Adapter (Tối ưu)</span></th>
+                <th><span data-copy-vi="Độ lệch cải thiện (Δ)" data-copy-en="Change (Δ)">Độ lệch cải thiện (Δ)</span></th>
               </tr>
             </thead>
             <tbody id="loraAblationTableBody">
@@ -2014,14 +2031,14 @@
 
         <div class="card" style="margin-bottom: 1.5rem;">
           <div class="card-title">
-            <span>Minh họa quy trình suy luận LoRA</span>
+            <span><span data-copy-vi="Minh họa quy trình suy luận LoRA" data-copy-en="LoRA inference walkthrough">Minh họa quy trình suy luận LoRA</span></span>
             <button class="btn btn-secondary btn-sm" onclick="runLoraTestSimulation()">
               <span>⚡</span>
-              <span>Xem các bước mô phỏng</span>
+              <span><span data-copy-vi="Xem các bước mô phỏng" data-copy-en="Show walkthrough">Xem các bước mô phỏng</span></span>
             </button>
           </div>
           <div id="loraSimOutput" style="background: var(--bg-darker); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem; font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent-emerald); line-height: 1.5;">
-            Phần này minh họa quy trình bằng văn bản. Kết quả thực nghiệm được trình bày trong bảng đối sánh.
+            <span data-copy-vi="Phần này minh họa quy trình bằng văn bản. Kết quả thực nghiệm được trình bày trong bảng đối sánh." data-copy-en="This walkthrough describes the inference steps. The comparison table shows evaluation results.">Phần này minh họa quy trình bằng văn bản. Kết quả thực nghiệm được trình bày trong bảng đối sánh.</span>
           </div>
         </div>
 
@@ -2030,12 +2047,12 @@
           <div class="report-exec-head">
             <h4>
               <span>🔬</span>
-              <span>Báo cáo Đánh giá Thích nghi Miền Tiếng Việt (Vietnamese Media Adaptation Report)</span>
+              <span><span data-copy-vi="Đánh giá trên dữ liệu tiếng Việt" data-copy-en="Vietnamese media evaluation">Đánh giá trên dữ liệu tiếng Việt</span></span>
             </h4>
             <span class="badge-sub" style="color: #b388ff; border-color: rgba(124,77,255,0.4);">ADAPTER RANK 16</span>
           </div>
           <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;">
-            Các số liệu tham khảo dưới đây mô tả một cấu hình đánh giá LoRA trên dữ liệu tiếng Việt.
+            <span data-copy-vi="Các số liệu tham khảo dưới đây mô tả một cấu hình đánh giá LoRA trên dữ liệu tiếng Việt." data-copy-en="These reference metrics describe one LoRA evaluation setup on Vietnamese media.">Các số liệu tham khảo dưới đây mô tả một cấu hình đánh giá LoRA trên dữ liệu tiếng Việt.</span>
           </p>
           <div class="report-exec-stats">
             <div class="report-mini-stat">
@@ -2053,10 +2070,10 @@
           </div>
           <div style="display: flex; gap: 0.8rem; margin-top: 0.8rem;">
             <button class="btn btn-secondary btn-sm" onclick="exportModuleReport('lora')">
-              <span>📥 Tải Báo Cáo Đánh Giá LoRA (.MD)</span>
+              <span>📥 <span data-copy-vi="Tải Báo Cáo Đánh Giá LoRA (.MD)" data-copy-en="Download LoRA evaluation report (.md)">Tải Báo Cáo Đánh Giá LoRA (.MD)</span></span>
             </button>
             <button class="btn btn-secondary btn-sm" onclick="sendQuickPrompt('So sánh hiệu năng LoRA Adapter r=16 so với mô hình gốc khi bị tấn công đối kháng PGD')">
-              <span>🤖 Hỏi Agent đánh giá độ bền đối kháng</span>
+              <span>🤖 <span data-copy-vi="Hỏi Agent đánh giá độ bền đối kháng" data-copy-en="Ask about adversarial robustness">Hỏi Agent đánh giá độ bền đối kháng</span></span>
             </button>
           </div>
         </div>
@@ -2066,21 +2083,21 @@
       <section id="tab-reports" aria-labelledby="title-reports" class="tab-view">
         <div class="view-header">
           <div>
-            <h2 class="view-title" id="title-reports" tabindex="-1">Báo cáo kiểm định</h2>
-            <p class="view-desc">Xem và tải báo cáo benchmark, kiểm thử đối kháng và chứng thư theo ngày, tuần hoặc tháng.</p>
+            <h2 class="view-title" id="title-reports" tabindex="-1"><span data-copy-vi="Báo cáo kiểm định" data-copy-en="Audit reports">Báo cáo kiểm định</span></h2>
+            <p class="view-desc"><span data-copy-vi="Xem và tải báo cáo benchmark, kiểm thử đối kháng và chứng thư theo ngày, tuần hoặc tháng." data-copy-en="View and download benchmark, adversarial testing and certificate reports by day, week or month.">Xem và tải báo cáo benchmark, kiểm thử đối kháng và chứng thư theo ngày, tuần hoặc tháng.</span></p>
           </div>
           <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
             <button class="btn btn-secondary btn-sm" onclick="analyzeDriftWithAi()">
               <span>🤖</span>
-              <span>Hỏi AI Phân Tích Drift</span>
+              <span><span data-copy-vi="Hỏi AI Phân Tích Drift" data-copy-en="Ask AI about drift">Hỏi AI Phân Tích Drift</span></span>
             </button>
             <button class="btn btn-primary btn-sm" id="btnToggleMdView" onclick="toggleReportViewMode()">
               <span>📑</span>
-              <span id="txtToggleMd">Xem Toàn Văn Markdown</span>
+              <span id="txtToggleMd"><span data-copy-vi="Xem Toàn Văn Markdown" data-copy-en="View full Markdown">Xem Toàn Văn Markdown</span></span>
             </button>
             <button class="btn btn-emerald btn-sm" onclick="downloadCurrentReportMd()">
               <span>⬇️</span>
-              <span>Tải File Báo Cáo (.MD)</span>
+              <span><span data-copy-vi="Tải File Báo Cáo (.MD)" data-copy-en="Download report (.md)">Tải File Báo Cáo (.MD)</span></span>
             </button>
           </div>
         </div>
@@ -2089,13 +2106,13 @@
         <div class="report-toolbar">
           <div class="report-filter-group">
             <div class="cadence-switcher" style="margin-bottom: 0;">
-              <button class="cadence-btn active" id="btnCadenceDaily" onclick="switchCadence('daily', this)">Hằng ngày (Daily)</button>
-              <button class="cadence-btn" id="btnCadenceWeekly" onclick="switchCadence('weekly', this)">Hằng tuần (Weekly)</button>
-              <button class="cadence-btn" id="btnCadenceMonthly" onclick="switchCadence('monthly', this)">Hằng tháng (Monthly)</button>
+              <button class="cadence-btn active" id="btnCadenceDaily" onclick="switchCadence('daily', this)"><span data-copy-vi="Hằng ngày (Daily)" data-copy-en="Daily">Hằng ngày (Daily)</span></button>
+              <button class="cadence-btn" id="btnCadenceWeekly" onclick="switchCadence('weekly', this)"><span data-copy-vi="Hằng tuần (Weekly)" data-copy-en="Weekly">Hằng tuần (Weekly)</span></button>
+              <button class="cadence-btn" id="btnCadenceMonthly" onclick="switchCadence('monthly', this)"><span data-copy-vi="Hằng tháng (Monthly)" data-copy-en="Monthly">Hằng tháng (Monthly)</span></button>
             </div>
             
             <div style="display: flex; align-items: center; gap: 0.4rem;">
-              <label for="reportTargetSelect" style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">Kỳ báo cáo:</label>
+              <label for="reportTargetSelect" style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;"><span data-copy-vi="Kỳ báo cáo:" data-copy-en="Reporting period">Kỳ báo cáo:</span></label>
               <select id="reportTargetSelect" class="report-select" onchange="onReportTargetChange(this.value)">
                 <!-- Populated via loadReportsCalendar -->
               </select>
@@ -2119,7 +2136,7 @@
             </div>
           </div>
           <button class="btn btn-sm" style="background: rgba(255,23,68,0.2); color: #fff; border: 1px solid rgba(255,23,68,0.4);" onclick="analyzeDriftWithAi()">
-            AI Chẩn Đoán Ngay
+            <span data-copy-vi="AI Chẩn Đoán Ngay" data-copy-en="Ask AI to analyze">AI Chẩn Đoán Ngay</span>
           </button>
         </div>
 
@@ -2128,22 +2145,22 @@
           <!-- EXECUTIVE KPI SUMMARY STRIP -->
           <div class="grid-4" style="margin-bottom: 1.5rem;" id="reportsKpiGrid">
             <div class="stat-pill">
-              <span class="label">Tổng mẫu giám định</span>
+              <span class="label"><span data-copy-vi="Tổng mẫu giám định" data-copy-en="Total samples">Tổng mẫu giám định</span></span>
               <span class="val" style="color: var(--accent-cyan);" id="repKpiAudits">1,420 mẫu</span>
               <span class="sub" id="repKpiReal">Ảnh thật: 94.2%</span>
             </div>
             <div class="stat-pill">
-              <span class="label">Deepfake AI phát hiện</span>
+              <span class="label"><span data-copy-vi="Deepfake AI phát hiện" data-copy-en="Detected deepfakes">Deepfake AI phát hiện</span></span>
               <span class="val" style="color: var(--accent-rose);" id="repKpiFake">82 ca (5.8%)</span>
               <span class="sub" style="color: var(--accent-rose);">Cách ly & Lưu vết PRNU</span>
             </div>
             <div class="stat-pill">
-              <span class="label">An toàn hệ thống Pentest</span>
+              <span class="label"><span data-copy-vi="An toàn hệ thống Pentest" data-copy-en="System test outcomes">An toàn hệ thống Pentest</span></span>
               <span class="val" style="color: var(--accent-emerald);" id="repKpiPentest">PASSED</span>
               <span class="sub" id="repKpiPentestSub">0 Critical / 0 High</span>
             </div>
             <div class="stat-pill">
-              <span class="label">Độ chính xác LoRA / ECE</span>
+              <span class="label"><span data-copy-vi="Độ chính xác LoRA / ECE" data-copy-en="LoRA accuracy / ECE">Độ chính xác LoRA / ECE</span></span>
               <span class="val" style="color: #b388ff;" id="repKpiLora">96.6% Acc</span>
               <span class="sub" style="color: var(--accent-emerald);" id="repKpiEce">ECE 0.0195 (-78.2%)</span>
             </div>
@@ -2159,10 +2176,10 @@
               <table class="truth-table">
                 <thead>
                   <tr>
-                    <th>Chỉ số (Metric)</th>
-                    <th>Báo cáo Headline Công Bố</th>
-                    <th>Suy Ra Từ Mẫu Thô Thực Tế</th>
-                    <th>Trạng Thái Kiểm Định</th>
+                    <th><span data-copy-vi="Chỉ số (Metric)" data-copy-en="Metric">Chỉ số (Metric)</span></th>
+                    <th><span data-copy-vi="Báo cáo Headline Công Bố" data-copy-en="Reported metric">Báo cáo Headline Công Bố</span></th>
+                    <th><span data-copy-vi="Suy Ra Từ Mẫu Thô Thực Tế" data-copy-en="Computed from raw samples">Suy Ra Từ Mẫu Thô Thực Tế</span></th>
+                    <th><span data-copy-vi="Trạng Thái Kiểm Định" data-copy-en="Audit status">Trạng Thái Kiểm Định</span></th>
                   </tr>
                 </thead>
                 <tbody id="truthTableBody">
@@ -2188,7 +2205,7 @@
             <!-- Module 2: Pentest Scans -->
             <div class="card">
               <div class="card-title">
-                <span>🛡️ Báo cáo quét an ninh (Pentest & Audit)</span>
+                <span>🛡️ <span data-copy-vi="Báo cáo kiểm định hệ thống" data-copy-en="System audit reports">Báo cáo kiểm định hệ thống</span></span>
                 <span class="badge-sub">OWASP / Red Team</span>
               </div>
               <div id="pentestListContainer" style="display: flex; flex-direction: column; gap: 0.8rem;">
@@ -2199,7 +2216,7 @@
             <!-- Module 3: Forensic Vault Compliance Logs -->
             <div class="card" style="margin-top: 1.5rem;">
               <div class="card-title">
-                <span>📜 Nhật ký kiểm định Forensic Certificate Vault</span>
+                <span>📜 <span data-copy-vi="Nhật ký chứng thư" data-copy-en="Certificate audit log">Nhật ký chứng thư</span></span>
                 <span class="badge-sub">EU AI Act Art. 50</span>
               </div>
               <div id="vaultAuditContainer" style="display: flex; flex-direction: column; gap: 0.8rem;">
@@ -2210,7 +2227,7 @@
             <!-- Module 4: Model Calibration & LoRA Drift -->
             <div class="card" style="margin-top: 1.5rem;">
               <div class="card-title">
-                <span>⚖️ Hiệu chuẩn mô hình & Độ bền đối kháng LoRA</span>
+                <span>⚖️ <span data-copy-vi="Hiệu chỉnh và độ bền LoRA" data-copy-en="Calibration and LoRA robustness">Hiệu chỉnh và độ bền LoRA</span></span>
                 <span class="badge-sub">Reliability Check</span>
               </div>
               <div id="modelMetricsContainer" style="display: flex; flex-direction: column; gap: 0.8rem;">
@@ -2229,12 +2246,12 @@
               <table class="truth-table">
                 <thead>
                   <tr>
-                    <th>Công Cụ / Mô Hình</th>
-                    <th>Phương Thức (Modalities)</th>
+                    <th><span data-copy-vi="Công Cụ / Mô Hình" data-copy-en="Tool / model">Công Cụ / Mô Hình</span></th>
+                    <th><span data-copy-vi="Phương Thức (Modalities)" data-copy-en="Modalities">Phương Thức (Modalities)</span></th>
                     <th>AUC</th>
                     <th>EER (%)</th>
-                    <th>Thời Gian (Latency)</th>
-                    <th>Khả Năng Giải Thích</th>
+                    <th><span data-copy-vi="Thời Gian (Latency)" data-copy-en="Latency">Thời Gian (Latency)</span></th>
+                    <th><span data-copy-vi="Khả Năng Giải Thích" data-copy-en="Explainability">Khả Năng Giải Thích</span></th>
                   </tr>
                 </thead>
                 <tbody id="commercialTableBody">
@@ -2258,8 +2275,8 @@
       <section id="tab-settings" aria-labelledby="title-settings" class="tab-view">
         <div class="view-header">
           <div>
-            <h2 class="view-title" id="title-settings" tabindex="-1">Cài đặt kết nối</h2>
-            <p class="view-desc">Kiểm tra kết nối và cấu hình xác thực cho Claude, Gemini và Meta Muse.</p>
+            <h2 class="view-title" id="title-settings" tabindex="-1"><span data-copy-vi="Cài đặt kết nối" data-copy-en="Connection settings">Cài đặt kết nối</span></h2>
+            <p class="view-desc"><span data-copy-vi="Kiểm tra kết nối và cấu hình xác thực cho Claude, Gemini và Meta Muse." data-copy-en="Check connectivity and configure authentication for Claude, Gemini and Meta Muse.">Kiểm tra kết nối và cấu hình xác thực cho Claude, Gemini và Meta Muse.</span></p>
           </div>
         </div>
 
@@ -2270,7 +2287,7 @@
               <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                   <span style="font-weight: 700;">Anthropic Claude SDK</span>
-                  <span id="claudeCardAuthTag" class="badge-sub" style="background: rgba(249, 115, 22, 0.2); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.4); font-size: 0.72rem; padding: 2px 8px;">Đang kiểm tra...</span>
+                  <span id="claudeCardAuthTag" class="badge-sub" style="background: rgba(249, 115, 22, 0.2); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.4); font-size: 0.72rem; padding: 2px 8px;"><span data-copy-vi="Đang kiểm tra..." data-copy-en="Checking…">Đang kiểm tra...</span></span>
                 </div>
                 <span class="badge-sub" style="background: rgba(249, 115, 22, 0.15); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.3);">Tier 1 Legal Auditor</span>
               </div>
@@ -2286,7 +2303,7 @@
                     ⚡ Xác thực Claude OAuth PKCE
                   </span>
                   <button id="claudeOAuthTriggerBtn" type="button" class="btn btn-sm" style="background: linear-gradient(135deg, #ea580c, #f97316); color: #fff; font-size: 0.75rem; padding: 0.35rem 0.8rem;" onclick="triggerClaudeOAuth(true)">
-                    <span>🚀 Kích hoạt Đăng nhập</span>
+                    <span>🚀 <span data-copy-vi="Kích hoạt Đăng nhập" data-copy-en="Sign in">Kích hoạt Đăng nhập</span></span>
                   </button>
                 </div>
 
@@ -2308,7 +2325,7 @@
                         <span>🔗 Mở Trang Đăng Nhập Anthropic ↗</span>
                       </a>
                       <button type="button" class="btn btn-sm btn-secondary" onclick="copyClaudeOAuthUrl()" title="Sao chép liên kết vào bộ nhớ tạm" style="font-size: 0.75rem;">
-                        <span id="claudeCopyBtnText">📋 Sao chép Link</span>
+                        <span id="claudeCopyBtnText">📋 <span data-copy-vi="Sao chép Link" data-copy-en="Copy link">Sao chép Link</span></span>
                       </button>
                     </div>
                   </div>
@@ -2319,9 +2336,9 @@
                       Bước 2: Sau khi Anthropic cấp mã xác thực (code#state), dán vào đây để hoàn tất:
                     </div>
                     <div style="display: flex; gap: 0.5rem; align-items: center;">
-                      <input type="text" id="claudeOAuthCodeInput" class="form-input mono" placeholder="Dán mã code (code#state) từ Anthropic..." style="font-size: 0.8rem; padding: 0.5rem 0.75rem; flex: 1;">
+                      <input type="text" id="claudeOAuthCodeInput" class="form-input mono" placeholder="Dán mã code (code#state) từ Anthropic..." style="font-size: 0.8rem; padding: 0.5rem 0.75rem; flex: 1;" data-vi-placeholder="Dán mã code (code#state) từ Anthropic..." data-en-placeholder="Paste the Anthropic code (code#state)">
                       <button id="claudeSubmitCodeBtn" type="button" class="btn btn-sm btn-primary" onclick="submitClaudeOAuthCode()" style="white-space: nowrap; font-size: 0.76rem;">
-                        <span>✅ Gửi Mã</span>
+                        <span>✅ <span data-copy-vi="Gửi Mã" data-copy-en="Submit code">Gửi Mã</span></span>
                       </button>
                     </div>
                   </div>
@@ -2334,31 +2351,31 @@
                 <div style="margin-top: 0.65rem; border-top: 1px dashed rgba(255, 255, 255, 0.08); padding-top: 0.65rem;">
                   <button type="button" onclick="toggleClaudeCliTools()" style="background: none; border: none; color: var(--text-muted); font-size: 0.74rem; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; padding: 0; font-family: inherit;">
                     <span id="claudeCliToolsArrow">▶</span>
-                    <span style="text-decoration: underline;">Công cụ CLI Terminal & Debug Logs</span>
+                    <span style="text-decoration: underline;"><span data-copy-vi="Công cụ CLI Terminal &amp; Debug Logs" data-copy-en="CLI terminal and debug logs">Công cụ CLI Terminal &amp; Debug Logs</span></span>
                   </button>
 
                   <div id="claudeCliToolsBox" style="display: none; margin-top: 0.55rem; background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; padding: 0.6rem;">
                     <div style="display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
                       <button type="button" class="btn btn-sm btn-secondary" style="font-size: 0.7rem; padding: 0.25rem 0.55rem;" onclick="sendInputCmd('enter')" title="Gửi phím Enter tới stdin Claude CLI">
-                        <span>⏎ Gửi Enter</span>
+                        <span>⏎ <span data-copy-vi="Gửi Enter" data-copy-en="Send Enter">Gửi Enter</span></span>
                       </button>
                       <button type="button" class="btn btn-sm btn-secondary" style="font-size: 0.7rem; padding: 0.25rem 0.55rem;" onclick="sendInputCmd('esc')" title="Gửi phím Esc hủy lệnh">
-                        <span>⎋ Gửi Esc</span>
+                        <span>⎋ <span data-copy-vi="Gửi Esc" data-copy-en="Send Esc">Gửi Esc</span></span>
                       </button>
                       <button type="button" class="btn btn-sm btn-secondary" style="font-size: 0.7rem; padding: 0.25rem 0.55rem;" onclick="sendInputCmd('esc')" title="Gửi phím Esc hủy lệnh">
-                        <span>⎋ Gửi Esc</span>
+                        <span>⎋ <span data-copy-vi="Gửi Esc" data-copy-en="Send Esc">Gửi Esc</span></span>
                       </button>
                       <button type="button" class="btn btn-sm btn-secondary" style="font-size: 0.7rem; padding: 0.25rem 0.55rem;" onclick="sendInputCmd('down_enter')" title="Chọn dòng 2 và gửi Enter">
-                        <span>⬇️ Dòng 2 + Enter</span>
+                        <span>⬇️ <span data-copy-vi="Dòng 2 + Enter" data-copy-en="Line 2 + Enter">Dòng 2 + Enter</span></span>
                       </button>
                       <button type="button" class="btn btn-sm btn-secondary" style="font-size: 0.7rem; padding: 0.25rem 0.55rem;" onclick="sendInputCmd('/login')" title="Gửi lệnh /login">
                         <span>🔑 /login</span>
                       </button>
                       <button type="button" class="btn btn-sm btn-secondary" style="font-size: 0.7rem; padding: 0.25rem 0.55rem;" onclick="fetchDebugLogs()" title="Tải lại log console">
-                        <span>🔄 Làm mới Log</span>
+                        <span>🔄 <span data-copy-vi="Làm mới Log" data-copy-en="Refresh logs">Làm mới Log</span></span>
                       </button>
                       <button type="button" class="btn btn-sm btn-secondary" style="font-size: 0.7rem; padding: 0.25rem 0.55rem;" onclick="downloadClaudeDebugLog()" title="Tải file log debug">
-                        <span>📥 Tải File Log</span>
+                        <span>📥 <span data-copy-vi="Tải File Log" data-copy-en="Download log">Tải File Log</span></span>
                       </button>
                     </div>
                     <pre id="claudeConsoleLogBox" style="background: rgba(0, 0, 0, 0.75); color: #34d399; font-size: 0.68rem; padding: 0.5rem; border-radius: 4px; max-height: 120px; overflow-y: auto; font-family: var(--font-mono); line-height: 1.35; margin: 0; white-space: pre-wrap; word-break: break-all;">Chưa có log tương tác CLI...</pre>
@@ -2367,7 +2384,7 @@
               </div>
 
               <div class="form-group" style="margin-top: 0.85rem;">
-                <label class="form-label" style="font-size: 0.72rem;">Mô hình phục vụ (Serving Model)</label>
+                <label class="form-label" style="font-size: 0.72rem;"><span data-copy-vi="Mô hình phục vụ (Serving Model)" data-copy-en="Serving model">Mô hình phục vụ (Serving Model)</span></label>
                 <select id="claudeDefaultModel" class="form-input">
                   <option value="claude-sonnet-5.5" selected>Claude Sonnet 5.5 (Mới nhất 2026 - Tốc độ cao, Extended Reasoning)</option>
                   <option value="claude-3-7-sonnet">Claude 3.7 Sonnet (Hybrid Reasoning & Thinking)</option>
@@ -2378,11 +2395,11 @@
 
               <!-- FALLBACK: ANTHROPIC API KEY -->
               <div class="form-group" style="margin-top: 0.65rem; margin-bottom: 0;">
-                <label class="form-label" style="font-size: 0.72rem;">Hoặc nhập dự phòng Anthropic API Key (sk-ant-...)</label>
+                <label class="form-label" style="font-size: 0.72rem;"><span data-copy-vi="Hoặc nhập dự phòng Anthropic API Key (sk-ant-...)" data-copy-en="Anthropic API key (sk-ant-…)">Hoặc nhập dự phòng Anthropic API Key (sk-ant-...)</span></label>
                 <div style="display: flex; gap: 0.5rem;">
                   <input type="password" id="claudeApiKeyInput" class="form-input mono" placeholder="sk-ant-api03-..." style="font-size: 0.8rem; padding: 0.5rem 0.75rem; flex: 1;">
                   <button type="button" class="btn btn-sm btn-primary" onclick="saveClaudeKey()" style="white-space: nowrap; font-size: 0.76rem;">
-                    <span>Lưu Key</span>
+                    <span><span data-copy-vi="Lưu Key" data-copy-en="Save key">Lưu Key</span></span>
                   </button>
                 </div>
               </div>
@@ -2395,7 +2412,7 @@
               <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                   <span style="font-weight: 700;">Google Gemini SDK</span>
-                  <span id="geminiCardAuthTag" class="badge-sub" style="background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); font-size: 0.72rem; padding: 2px 8px;">Đang kiểm tra...</span>
+                  <span id="geminiCardAuthTag" class="badge-sub" style="background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); font-size: 0.72rem; padding: 2px 8px;"><span data-copy-vi="Đang kiểm tra..." data-copy-en="Checking…">Đang kiểm tra...</span></span>
                 </div>
                 <span class="badge-sub" style="background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3);">Tier 3 Lead Examiner</span>
               </div>
@@ -2404,8 +2421,8 @@
               </p>
 
               <div class="form-group">
-                <label class="form-label">Google Gemini API Key (AQ... hoặc AIzaSy...)</label>
-                <input type="password" id="geminiApiKeyInput" class="form-input mono" placeholder="Nhập Google Gemini API Key (AQ... hoặc AIzaSy...)">
+                <label class="form-label"><span data-copy-vi="Google Gemini API Key (AQ... hoặc AIzaSy...)" data-copy-en="Google Gemini API key (AQ… or AIzaSy…)">Google Gemini API Key (AQ... hoặc AIzaSy...)</span></label>
+                <input type="password" id="geminiApiKeyInput" class="form-input mono" placeholder="Nhập Google Gemini API Key (AQ... hoặc AIzaSy...)" data-vi-placeholder="Nhập Google Gemini API Key (AQ... hoặc AIzaSy...)" data-en-placeholder="Enter a Google Gemini API key (AQ… or AIzaSy…)">
                 <small style="display: block; font-size: 0.72rem; color: var(--text-dim); margin-top: 4px; line-height: 1.4;">
                   ✅ Hỗ trợ toàn diện cả chuẩn Auth Key mới 2026 (<code>AQ...</code>) và API Key truyền thống (<code>AIzaSy...</code>).<br/>
                   👉 Lấy API Key chính thức tại: <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color: var(--accent-cyan); text-decoration: underline; font-weight: 600;">Google AI Studio API Keys ↗</a>
@@ -2413,7 +2430,7 @@
               </div>
 
               <div class="form-group">
-                <label class="form-label">Mô hình phục vụ (Serving Model)</label>
+                <label class="form-label"><span data-copy-vi="Mô hình phục vụ (Serving Model)" data-copy-en="Serving model">Mô hình phục vụ (Serving Model)</span></label>
                 <select id="geminiDefaultModel" class="form-input">
                   <option value="gemini-3.8-flash" selected>gemini-3.8-flash (Mới nhất 2026 - Long-horizon Reasoning, tốc độ cao)</option>
                   <option value="gemini-3.8-flash-cyber">gemini-3.8-flash-cyber (Chuyên sâu an ninh mạng & Pentest)</option>
@@ -2428,7 +2445,7 @@
             </div>
 
             <button class="btn btn-accent" style="margin-top: 1rem;" onclick="saveGeminiKey()">
-              <span>Lưu Gemini Key</span>
+              <span><span data-copy-vi="Lưu Gemini Key" data-copy-en="Save Gemini key">Lưu Gemini Key</span></span>
             </button>
           </div>
 
@@ -2438,7 +2455,7 @@
               <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                   <span style="font-weight: 700;">Meta Muse AI & Video Tool</span>
-                  <span id="museCardAuthTag" class="badge-sub" style="background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.4); font-size: 0.72rem; padding: 2px 8px;">Đang kiểm tra...</span>
+                  <span id="museCardAuthTag" class="badge-sub" style="background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.4); font-size: 0.72rem; padding: 2px 8px;"><span data-copy-vi="Đang kiểm tra..." data-copy-en="Checking…">Đang kiểm tra...</span></span>
                 </div>
                 <span class="badge-sub" style="background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3);">Tier 2 Threat Specialist</span>
               </div>
@@ -2447,7 +2464,7 @@
               </p>
 
               <div class="form-group">
-                <label class="form-label">Chế độ vận hành (Engine Mode)</label>
+                <label class="form-label"><span data-copy-vi="Chế độ vận hành (Engine Mode)" data-copy-en="Engine mode">Chế độ vận hành (Engine Mode)</span></label>
                 <select id="museEngineMode" class="form-input">
                   <option value="EMBEDDED_LOCAL" selected>Local Embedded Active Focus (Zero-Latency, Phản biện nội suy)</option>
                   <option value="META_CLOUD_API">Meta Model Cloud API (api.meta.ai / LLaMA)</option>
@@ -2457,7 +2474,7 @@
               </div>
 
               <div class="form-group">
-                <label class="form-label">Mô hình phục vụ (Serving Model)</label>
+                <label class="form-label"><span data-copy-vi="Mô hình phục vụ (Serving Model)" data-copy-en="Serving model">Mô hình phục vụ (Serving Model)</span></label>
                 <select id="museDefaultModel" class="form-input">
                   <option value="meta-muse-spark" selected>meta-muse-spark (Mới nhất - Fast Multimodal Agent)</option>
                   <option value="meta-muse-wonder">meta-muse-wonder (Frontier Agentic Reasoning & Active Focus)</option>
@@ -2468,23 +2485,23 @@
               </div>
 
               <div class="form-group">
-                <label class="form-label">Endpoint URL / Worker Address</label>
+                <label class="form-label"><span data-copy-vi="Địa chỉ kết nối" data-copy-en="Endpoint URL">Địa chỉ kết nối</span></label>
                 <input type="text" id="museEndpointInput" class="form-input mono" placeholder="embedded://triad-council" value="embedded://triad-council">
               </div>
 
               <div class="form-group">
-                <label class="form-label">Meta AI / Model API Key</label>
-                <input type="password" id="museApiKeyInput" class="form-input mono" placeholder="Nhập Meta API Key (hoặc Bearer Token nếu dùng Cloud/vLLM)">
+                <label class="form-label"><span data-copy-vi="Khóa API mô hình Meta AI" data-copy-en="Meta AI model API key">Khóa API mô hình Meta AI</span></label>
+                <input type="password" id="museApiKeyInput" class="form-input mono" placeholder="Nhập Meta API Key (hoặc Bearer Token nếu dùng Cloud/vLLM)" data-vi-placeholder="Nhập Meta API Key (hoặc Bearer Token nếu dùng Cloud/vLLM)" data-en-placeholder="Enter a Meta API key or bearer token for Cloud/vLLM">
               </div>
 
               <div class="form-group" style="margin-bottom: 0.5rem;">
-                <label class="form-label" style="font-size: 0.72rem;">muse.ai Platform Key (Dành cho công cụ bóc tách video & speech)</label>
-                <input type="password" id="museAiPlatformKeyInput" class="form-input mono" placeholder="Nhập muse.ai / Skiv API Key (tùy chọn)">
+                <label class="form-label" style="font-size: 0.72rem;"><span data-copy-vi="muse.ai Platform Key (Dành cho công cụ bóc tách video &amp; speech)" data-copy-en="muse.ai platform key for video and speech tools">muse.ai Platform Key (Dành cho công cụ bóc tách video &amp; speech)</span></label>
+                <input type="password" id="museAiPlatformKeyInput" class="form-input mono" placeholder="Nhập muse.ai / Skiv API Key (tùy chọn)" data-vi-placeholder="Nhập muse.ai / Skiv API Key (tùy chọn)" data-en-placeholder="Enter a muse.ai / Skiv API key (optional)">
               </div>
             </div>
 
             <button class="btn btn-primary" style="margin-top: 1rem; background: linear-gradient(135deg, #7e22ce, #a855f7); border: none;" onclick="saveMuseConfig()">
-              <span>Lưu Cấu Hình Meta Muse & Video Tool</span>
+              <span><span data-copy-vi="Lưu Cấu Hình Meta Muse &amp; Video Tool" data-copy-en="Save Meta Muse and video tool settings">Lưu Cấu Hình Meta Muse &amp; Video Tool</span></span>
             </button>
           </div>
         </div>
@@ -2493,14 +2510,14 @@
     </main>
 
     <!-- RIGHT AI AGENT DRAWER -->
-    <aside class="agent-drawer collapsed" id="agentDrawer" aria-label="Trợ lý AI giám định">
+    <aside class="agent-drawer collapsed" id="agentDrawer" aria-label="Trợ lý AI giám định" data-vi-aria-label="Trợ lý AI giám định" data-en-aria-label="AI forensics assistant">
       <div class="drawer-header">
         <div class="drawer-title">
           <span>🤖</span>
-          <span>Trợ lý giám định</span>
+          <span><span data-copy-vi="Trợ lý giám định" data-copy-en="Forensics assistant">Trợ lý giám định</span></span>
         </div>
         <div class="model-selector-wrap">
-          <select id="modelSelector" class="model-select" aria-label="Mô hình trợ lý">
+          <select id="modelSelector" class="model-select" aria-label="Mô hình trợ lý" data-vi-aria-label="Mô hình trợ lý" data-en-aria-label="Assistant model">
             <option value="gemini-3.8-flash" selected>Google Gemini 3.8 Flash (Mới nhất)</option>
             <option value="gemini-3-flash-preview">Gemini 3 Flash Preview (Siêu tốc)</option>
             <option value="claude-sonnet-5.5">Claude Sonnet 5.5 (Mới nhất)</option>
@@ -2528,14 +2545,14 @@
 
       <div class="drawer-input-area">
         <div class="chat-input-row">
-          <textarea id="chatInput" class="chat-input" placeholder="Hỏi Forensic SRE Agent (Nhấn Enter để gửi)..." rows="1"></textarea>
+          <textarea id="chatInput" class="chat-input" placeholder="Hỏi Forensic SRE Agent (Nhấn Enter để gửi)..." rows="1" data-vi-placeholder="Hỏi Forensic SRE Agent (Nhấn Enter để gửi)..." data-en-placeholder="Ask the forensics assistant (Enter to send)"></textarea>
           <button class="btn btn-primary" onclick="sendMessage()" id="sendBtn">
-            <span>Gửi</span>
+            <span><span data-copy-vi="Gửi" data-copy-en="Send">Gửi</span></span>
           </button>
         </div>
         <div style="display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--text-dim);">
           <span>Dual-Engine Streaming</span>
-          <span style="cursor: pointer; color: var(--accent-rose);" onclick="clearChat()">Xóa lịch sử</span>
+          <span style="cursor: pointer; color: var(--accent-rose);" onclick="clearChat()"><span data-copy-vi="Xóa lịch sử" data-copy-en="Clear history">Xóa lịch sử</span></span>
         </div>
       </div>
     </aside>
@@ -2544,6 +2561,74 @@
 
   <!-- JAVASCRIPT LOGIC -->
   <script>
+    const allowedLocales = ['vi', 'en'];
+
+    function savedCockpitLocale() {
+      const requested = new URLSearchParams(window.location.search).get('lang');
+      if (allowedLocales.includes(requested)) return requested;
+      try {
+        const saved = localStorage.getItem('app_lang');
+        if (allowedLocales.includes(saved)) return saved;
+      } catch (error) {
+        // The page can still switch language when storage is unavailable.
+      }
+      return 'vi';
+    }
+
+    let cockpitLocale = savedCockpitLocale();
+
+    function copy(vi, en) {
+      return cockpitLocale === 'en' ? en : vi;
+    }
+
+    function applyCockpitLocale(locale, persist = false) {
+      if (!allowedLocales.includes(locale)) return;
+      cockpitLocale = locale;
+      document.documentElement.lang = locale;
+      document.title = copy('DeepTrace | Bảng điều hành giám định', 'DeepTrace | Forensics dashboard');
+      if (persist) {
+        try { localStorage.setItem('app_lang', locale); } catch (error) {}
+        const url = new URL(window.location.href);
+        url.searchParams.set('lang', locale);
+        window.history.replaceState(null, '', url);
+      }
+      document.querySelectorAll('[data-copy-' + locale + ']').forEach(element => {
+        element.textContent = element.getAttribute('data-copy-' + locale);
+      });
+      ['placeholder', 'aria-label', 'title'].forEach(attribute => {
+        document.querySelectorAll('[data-' + locale + '-' + attribute + ']').forEach(element => {
+          element.setAttribute(attribute, element.getAttribute('data-' + locale + '-' + attribute));
+        });
+      });
+      document.querySelectorAll('[data-cockpit-language]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.cockpitLanguage === locale));
+      });
+      document.querySelectorAll('a[data-locale-link]').forEach(link => {
+        const url = new URL(link.getAttribute('href'), window.location.origin);
+        url.searchParams.set('lang', locale);
+        link.href = url.href;
+      });
+      document.querySelectorAll('iframe[data-src][src]').forEach(frame => {
+        const url = new URL(frame.src, window.location.origin);
+        if (url.searchParams.get('lang') !== locale) {
+          url.searchParams.set('lang', locale);
+          frame.src = url.href;
+        }
+      });
+      const currentLink = document.querySelector('#sectionNav [aria-current] .nav-label');
+      if (currentLink) document.getElementById('activeSectionLabel').textContent = currentLink.textContent;
+      const pending = document.getElementById('badgeReviewPending');
+      if (!pending.hidden) setPendingReviewBadge(pending.dataset.count);
+      renderRecentVaultTable();
+    }
+
+    function setPendingReviewBadge(count) {
+      const badge = document.getElementById('badgeReviewPending');
+      badge.dataset.count = count;
+      badge.textContent = copy(`${count} chờ duyệt`, `${count} pending`);
+      badge.hidden = false;
+    }
+
     let currentCadence = 'daily';
     let reportsCache = null;
 
@@ -2583,6 +2668,10 @@
           keyInput.value = cachedKey;
         }
       } catch (e) {}
+      applyCockpitLocale(cockpitLocale);
+      document.querySelectorAll('[data-cockpit-language]').forEach(button => {
+        button.addEventListener('click', () => applyCockpitLocale(button.dataset.cockpitLanguage, true));
+      });
       syncSectionFromLocation(false);
       renderAllMath();
       checkAuthStatus();
@@ -2666,7 +2755,7 @@
       }
 
       const frame = target.querySelector('iframe[data-src]:not([src])');
-      if (frame) frame.src = frame.dataset.src;
+      if (frame) frame.src = frame.dataset.src + '?lang=' + cockpitLocale;
       if (!refresh) return;
 
       if (tabId === 'calibration') setTimeout(renderAllMath, 50);
@@ -2691,9 +2780,15 @@
       if (open) document.getElementById('modelSelector').focus();
     }
 
+    function setLocalizedText(element, vi, en) {
+      element.dataset.copyVi = vi;
+      element.dataset.copyEn = en;
+      element.textContent = copy(vi, en);
+    }
+
     function setConnectionUnavailable(provider) {
       document.getElementById(`${provider}StatusBadge`).className = 'engine-badge warn';
-      document.getElementById(`${provider}StatusText`).textContent = 'Chưa kiểm tra được';
+      setLocalizedText(document.getElementById(`${provider}StatusText`), 'Chưa kiểm tra được', 'Status unavailable');
     }
 
     // ENGINE STATUS CHECK (UPFRONT TOKEN PRE-CHECK)
@@ -2718,7 +2813,7 @@
             museBadge.className = 'engine-badge active';
             const modelLabel = museData.active_model === 'meta-muse-wonder' ? 'Online (Wonder)' : (museData.active_model === 'muse-glimmer-30b-local' ? 'Local (Glimmer 30B)' : 'Ready (Spark)');
             const dispText = museData.mode === 'LOCAL_GLIMMER_30B' ? 'Local (30B)' : (museData.mode === 'META_CLOUD_API' ? 'Cloud (Active)' : (museData.mode === 'MUSE_AI_VIDEO_TOOL' ? 'Video Tool' : modelLabel));
-            museText.innerText = dispText;
+            setLocalizedText(museText, `Sẵn sàng (${dispText})`, dispText);
             museBadge.title = `Meta Muse AI: ${museData.message || 'Sẵn sàng'} (${museData.latency_mode || ''})`;
             const modeSelect = document.getElementById('museEngineMode');
             const endInput = document.getElementById('museEndpointInput');
@@ -2734,7 +2829,7 @@
             }
           } else {
             museBadge.className = 'engine-badge warn';
-            museText.innerText = 'Chưa kết nối';
+            setLocalizedText(museText, 'Chưa kết nối', 'Disconnected');
             museBadge.title = 'Động cơ Meta Muse chưa được kết nối.';
             if (museCardTag) {
               museCardTag.innerText = 'Needs Key';
@@ -2752,7 +2847,8 @@
         const claudeKeyInput = document.getElementById('claudeApiKeyInput');
         if (claudeData.authenticated) {
           claudeBadge.className = 'engine-badge active';
-          claudeText.innerText = claudeData.auth_type === 'API_KEY' ? 'Online (API Key)' : 'Online (PKCE)';
+          const authLabel = claudeData.auth_type === 'API_KEY' ? 'API key' : 'PKCE';
+          setLocalizedText(claudeText, `Đã kết nối (${authLabel})`, `Connected (${authLabel})`);
           claudeBadge.title = 'Claude Sonnet 5.5: Token hợp lệ, sẵn sàng giám định chuyên sâu.';
           if (claudeCardTag) {
             claudeCardTag.innerText = claudeData.auth_type === 'API_KEY' ? 'Online (API Key)' : 'Online (PKCE)';
@@ -2765,7 +2861,7 @@
           }
         } else if (claudeData.status === 'EXPIRED') {
           claudeBadge.className = 'engine-badge warn';
-          claudeText.innerText = 'Phiên hết hạn';
+          setLocalizedText(claudeText, 'Phiên hết hạn', 'Session expired');
           claudeBadge.title = 'Claude OAuth session đã hết hạn. Hệ thống tự động chuyển tiếp truy vấn sang Gemini 2.5!';
           if (claudeCardTag) {
             claudeCardTag.innerText = 'Expired (Hết hạn)';
@@ -2775,7 +2871,7 @@
           }
         } else {
           claudeBadge.className = 'engine-badge warn';
-          claudeText.innerText = 'Cần xác thực';
+          setLocalizedText(claudeText, 'Cần xác thực', 'Authentication required');
           claudeBadge.title = 'Chưa hoàn tất xác thực Claude. Vào Cài đặt để nạp Key hoặc đăng nhập.';
           if (claudeCardTag) {
             claudeCardTag.innerText = 'Needs Auth';
@@ -2805,7 +2901,8 @@
                 console.log('[Auto-Sync] Gemini Key auto-synced and authenticated successfully!');
                 if (geminiBadge && geminiText) {
                   geminiBadge.className = 'engine-badge active';
-                  geminiText.innerText = `Online (${resJson.active_model || '3.8 Flash'})`;
+                  const connectedModel = resJson.active_model || '3.8 Flash';
+                  setLocalizedText(geminiText, `Đã kết nối (${connectedModel})`, `Connected (${connectedModel})`);
                 }
               }
             }).catch(e => console.warn('Auto-sync notice:', e));
@@ -2816,7 +2913,8 @@
 
         if (geminiData.authenticated) {
           geminiBadge.className = 'engine-badge active';
-          geminiText.innerText = `Online (${geminiData.active_model || '3.8 Flash'})`;
+          const connectedModel = geminiData.active_model || '3.8 Flash';
+          setLocalizedText(geminiText, `Đã kết nối (${connectedModel})`, `Connected (${connectedModel})`);
           geminiBadge.title = `Google Gemini SDK: ${geminiData.message || 'Token hợp lệ'} (${geminiData.masked_key || ''})`;
           if (geminiData.masked_key) {
             document.getElementById('geminiApiKeyInput').placeholder = `Đã cấu hình: ${geminiData.masked_key}`;
@@ -2829,7 +2927,7 @@
           }
         } else if (geminiData.gemini_status === 'INVALID_KEY' || geminiData.status === 'INVALID_KEY') {
           geminiBadge.className = 'engine-badge warn';
-          geminiText.innerText = 'Khóa không hợp lệ';
+          setLocalizedText(geminiText, 'Khóa không hợp lệ', 'Invalid key');
           geminiBadge.title = geminiData.message || 'API Key Google Gemini không hợp lệ!';
           if (geminiCardTag) {
             geminiCardTag.innerText = 'Invalid Key';
@@ -2839,7 +2937,7 @@
           }
         } else {
           geminiBadge.className = 'engine-badge warn';
-          geminiText.innerText = 'Cần khóa API';
+          setLocalizedText(geminiText, 'Cần khóa API', 'API key required');
           geminiBadge.title = 'Chưa cấu hình Google Gemini API Key.';
           if (geminiCardTag) {
             geminiCardTag.innerText = 'Needs Key';
@@ -2907,10 +3005,10 @@
       if (!tbody) return;
       tbody.innerHTML = '';
       const badgeCount = document.getElementById('recentVaultCountBadge');
-      if (badgeCount) badgeCount.innerText = `${recentVaultLookups.length} mục gần nhất`;
+      if (badgeCount) badgeCount.innerText = `${recentVaultLookups.length} ${copy('mục gần nhất', 'recent records')}`;
 
       if (recentVaultLookups.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-dim); padding: 1.5rem;">Chưa có dữ liệu tra cứu nào.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-dim); padding: 1.5rem;">' + copy('Chưa có dữ liệu tra cứu.', 'No recent lookups.') + '</td></tr>';
         return;
       }
 
@@ -2992,7 +3090,7 @@
         const res = await fetch(getApiUrl(`api/vault/certificate/${encodeURIComponent(certId)}`));
         const json = await res.json();
         if (json.status !== 'SUCCESS') {
-          alert('Không tìm thấy chứng thư: ' + (json.detail || 'Lỗi server'));
+          alert(copy('Không tìm thấy chứng thư: ', 'Certificate not found: ') + (json.detail || copy('Lỗi máy chủ', 'Server error')));
           return;
         }
 
@@ -3608,7 +3706,7 @@
         const res = await fetch(getApiUrl(`api/feedback/review-queue?${q}`));
         const data = await res.json();
         if (data.status !== 'success') {
-          if (tbody) tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--accent-rose);">Lỗi tải Queue: ${escapeHtml(data.message || 'unknown')}</td></tr>`;
+          if (tbody) tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--accent-rose);">${copy('Không tải được yêu cầu kiểm tra lại.', 'Review requests could not be loaded.')}</td></tr>`;
           return;
         }
 
@@ -3618,17 +3716,13 @@
         setTxt('rqApprovedCount', stats.human_approved);
         setTxt('rqDismissedCount', stats.human_dismissed);
         setTxt('rqAutoPentestCount', stats.auto_pentest_total);
-        const badgeReview = document.getElementById('badgeReviewPending');
-        if (badgeReview && stats.human_pending != null) {
-          badgeReview.textContent = `${stats.human_pending} chờ duyệt`;
-          badgeReview.hidden = false;
-        }
+        if (stats.human_pending != null) setPendingReviewBadge(stats.human_pending);
         if (syncBadge) syncBadge.textContent = `Synced ${new Date().toLocaleTimeString()}`;
 
         const events = Array.isArray(data.events) ? data.events : [];
         if (!tbody) return;
         if (events.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:1.2rem;">Không có ca nào ở trạng thái "${escapeHtml(statusVal)}".</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:1.2rem;">${copy('Không có yêu cầu khớp bộ lọc.', 'No requests match this filter.')}</td></tr>`;
           return;
         }
 
@@ -3685,7 +3779,7 @@
         }).join('');
         loadFeedbackReviewJobStatus();
       } catch (err) {
-        if (tbody) tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--accent-rose);">Lỗi kết nối Review Queue: ${escapeHtml(err.message)}</td></tr>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--accent-rose);">${copy('Không kết nối được hàng đợi.', 'The review queue is unavailable.')}</td></tr>`;
       }
     }
 
@@ -3783,12 +3877,10 @@
     }
 
     function runLoraTestSimulation() {
-      document.getElementById('loraSimOutput').innerText = [
-        'Minh họa quy trình suy luận LoRA',
-        '1. Chuẩn hóa mẫu đầu vào.',
-        '2. Kết hợp adapter LoRA với trọng số mô hình cơ sở.',
-        '3. Tính điểm dự đoán và áp dụng ngưỡng quyết định đã hiệu chỉnh.'
-      ].join('\n');
+      document.getElementById('loraSimOutput').innerText = copy(
+        'Minh họa quy trình suy luận LoRA\n1. Chuẩn hóa mẫu đầu vào.\n2. Kết hợp adapter LoRA với trọng số mô hình cơ sở.\n3. Tính điểm và áp dụng ngưỡng đã hiệu chỉnh.',
+        'LoRA inference walkthrough\n1. Preprocess the input.\n2. Combine the LoRA adapter with the base model.\n3. Score the input and apply the calibrated threshold.'
+      );
     }
 
     // TAB 4: REPORTS DIGEST & HYBRID FORENSIC CENTER
@@ -4110,7 +4202,7 @@
 
     function downloadCurrentReportMd() {
       if (!currentReportDetail || !currentReportDetail.markdown_content) {
-        alert('Chưa có nội dung Markdown cho báo cáo này.');
+        alert(copy('Chưa có nội dung Markdown cho báo cáo này.', 'No Markdown is available for this report.'));
         return;
       }
       const filename = `Deepfake_Forensic_Report_${currentCadence}_${currentReportTarget}.md`;
@@ -4642,7 +4734,8 @@ ${(cad?.model_metrics || []).map(m => `- **${m.model} (${m.metric_name})**: ${m.
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({
             message: text,
-            model: selectedModel
+            model: selectedModel,
+            language: cockpitLocale
           })
         });
 
@@ -4682,7 +4775,7 @@ ${(cad?.model_metrics || []).map(m => `- **${m.model} (${m.metric_name})**: ${m.
         // Automatically synchronize engine status badges after chat turn
         checkAuthStatus();
       } catch (err) {
-        assistantBubble.innerHTML = `<span style="color: var(--accent-rose);">Lỗi streaming: ${err.message}</span>`;
+        assistantBubble.innerHTML = `<span style="color: var(--accent-rose);">${copy('Không tải được phản hồi.', 'The response could not be streamed.')}</span>`;
       }
     }
 
