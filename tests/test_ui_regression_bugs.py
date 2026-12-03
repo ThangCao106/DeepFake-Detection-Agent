@@ -895,7 +895,24 @@ print("FASTAPI_RUNTIME_OK")
             self.assertIn(tok, obs_html, f"Missing '{tok}' in observability/static/index.html")
 
         with tempfile.TemporaryDirectory(prefix="cal_audit_test_") as td:
-            tmp_db = Path(td) / "test_memory.db"
+            # Keep the 24-row history window independent of daily reports added to the repository.
+            repo = Path(td)
+            report_dir = repo / "report_colab"
+            pentest_dir = report_dir / "pentest"
+            benchmark_dir = report_dir / "daily_benchmark"
+            pentest_dir.mkdir(parents=True)
+            benchmark_dir.mkdir()
+            (pentest_dir / "pentest_general_2026-11-26.json").write_text(json.dumps({
+                "timestamp_utc": "2026-11-26T10:00:00Z",
+                "model_type": "general",
+                "pentest_job_tag": "test-run",
+                "evaluation_metrics": {"auc": 0.92, "ece": 0.03},
+            }), encoding="utf-8")
+            (benchmark_dir / "benchmark_2026-11-25.json").write_text(json.dumps({
+                "date": "2026-11-25",
+                "our_model_metrics": {"auc": 0.88},
+            }), encoding="utf-8")
+            tmp_db = report_dir / "test_memory.db"
             conn = sqlite3.connect(str(tmp_db))
             conn.execute("""
                 CREATE TABLE calibration_weight_updates (
@@ -961,28 +978,31 @@ print("FASTAPI_RUNTIME_OK")
             conn.close()
 
             metrics = cal_mod.build_live_calibration_metrics(
-                repo_root=REPO_ROOT,
-                custom_vit_dir=REPO_ROOT / "custom_vit_model",
+                repo_root=repo,
+                custom_vit_dir=repo / "custom_vit_model",
+                human_vit_dir=repo / "human_vit_model",
                 db_path=tmp_db,
             )
             self.assertEqual(metrics["status"], "SUCCESS")
             hist = metrics["training_epochs_history"]
-            self.assertGreaterEqual(len(hist), 3)
-            # Latest history MUST NOT be frozen on 2026-11-19 when 2026-11-25/26 reports exist
-            self.assertGreaterEqual(hist[0]["date"][:10], "2026-11-25", f"Expected fresh >= 2026-11-25 history, got: {hist[0]}")
-            # Empirical pentest rows must expose numeric AUC & ECE (not '--')
-            pentest_rows = [r for r in hist if r["source_type"] == "pentest" and r["calib_ece"] != "--"]
-            self.assertTrue(len(pentest_rows) >= 1, "Expected live pentest rows with real calib_ece")
-            self.assertNotEqual(pentest_rows[0]["val_auc"], "--")
-            # Weight update row must NOT copy error_rate into raw_ece
-            wup_rows = [r for r in hist if r["source_type"] == "weight_update"]
-            self.assertEqual(len(wup_rows), 1)
-            self.assertEqual(wup_rows[0]["raw_ece"], "--")
-            self.assertEqual(wup_rows[0]["loss"], 0.315)
+            self.assertEqual([row["row_id"] for row in hist], [
+                "pentest:general:test-run",
+                "wup:WUP-TEST-001",
+                "bench:2026-11-25",
+            ])
+            pentest, update, benchmark = hist
+            self.assertEqual(pentest["val_auc"], 0.92)
+            self.assertEqual(pentest["calib_ece"], 0.03)
+            self.assertEqual(benchmark["val_auc"], 0.88)
+            self.assertEqual(update["source_type"], "weight_update")
+            self.assertEqual(update["raw_ece"], "--")
+            self.assertEqual(update["error_rate"], 0.0)
+            self.assertEqual(update["loss"], 0.315)
 
             report = cal_mod.build_weight_update_detailed_report(
-                repo_root=REPO_ROOT,
-                custom_vit_dir=REPO_ROOT / "custom_vit_model",
+                repo_root=repo,
+                custom_vit_dir=repo / "custom_vit_model",
+                human_vit_dir=repo / "human_vit_model",
                 db_path=tmp_db,
             )
             self.assertEqual(report["summary"]["total_weight_updates"], 1)
