@@ -1,5 +1,5 @@
-# DeepTrace Feedback Review & Pre-Triage Report (`FRJ-20261205130943`)
-- **Timestamp (UTC)**: `2026-12-05T13:09:43Z` | **Trigger**: `github_actions_review_job`
+# DeepTrace Feedback Review & Pre-Triage Report (`FRJ-20261205224003`)
+- **Timestamp (UTC)**: `2026-12-05T22:40:03Z` | **Trigger**: `github_actions_review_job`
 - **Governance Policy**: Public feedback strictly enters `/dfagent` (`PENDING`); weights NEVER change without Admin approval.
 - **Pending Audited**: `0` (`Approve=0`, `Dismiss=0`, `Manual=0`)
 - **Already Approved for Weights**: `0` | **Weights Applied This Run**: `False`

@@ -1,6 +1,6 @@
 {
-  "job_run_id": "FRJ-20261205130943",
-  "timestamp_utc": "2026-12-05T13:09:43Z",
+  "job_run_id": "FRJ-20261205224003",
+  "timestamp_utc": "2026-12-05T22:40:03Z",
   "trigger_source": "github_actions_review_job",
   "approval_gate_enforced": true,
   "pending_audited": 0,
