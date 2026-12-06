@@ -1,6 +1,6 @@
 {
-  "run_id": "AUDP-20261206_093238_141f7",
-  "timestamp_utc": "2026-12-06T09:32:38Z",
+  "run_id": "AUDP-20261206_213406_df648",
+  "timestamp_utc": "2026-12-06T21:34:06Z",
   "date": "2026-12-06",
   "evaluation_mode": "EMPIRICAL_LIVE_INFERENCE",
   "data_provenance": "SYNTHETIC_SMOKE_TEST",
@@ -53,7 +53,7 @@
     "roc_auc": 1.0,
     "eer_percent": 0.0,
     "ece": 0.0542,
-    "mean_latency_ms": 82.52
+    "mean_latency_ms": 119.12
   },
   "by_channel": {
     "zalo_voice": {
@@ -69,7 +69,7 @@
       "roc_auc": 1.0,
       "eer_percent": 0.0,
       "ece": 0.0547,
-      "mean_latency_ms": 85.02
+      "mean_latency_ms": 122.15
     },
     "tiktok_audio": {
       "sample_count": 10,
@@ -84,7 +84,7 @@
       "roc_auc": 1.0,
       "eer_percent": 0.0,
       "ece": 0.0541,
-      "mean_latency_ms": 82.35
+      "mean_latency_ms": 120.38
     },
     "threads_voice": {
       "sample_count": 10,
@@ -99,7 +99,7 @@
       "roc_auc": 1.0,
       "eer_percent": 0.0,
       "ece": 0.0539,
-      "mean_latency_ms": 81.58
+      "mean_latency_ms": 116.91
     },
     "phone_8khz": {
       "sample_count": 10,
@@ -114,7 +114,7 @@
       "roc_auc": 1.0,
       "eer_percent": 0.0,
       "ece": 0.0539,
-      "mean_latency_ms": 81.12
+      "mean_latency_ms": 117.06
     }
   },
   "by_attack_vector": {
@@ -131,7 +131,7 @@
       "roc_auc": 1.0,
       "eer_percent": 0.0,
       "ece": 0.1446,
-      "mean_latency_ms": 67.2
+      "mean_latency_ms": 94.09
     },
     "clean_baseline": {
       "sample_count": 8,
@@ -146,7 +146,7 @@
       "roc_auc": 1.0,
       "eer_percent": 0.0,
       "ece": 0.0351,
-      "mean_latency_ms": 87.02
+      "mean_latency_ms": 124.94
     },
     "hf_dither_bypass": {
       "sample_count": 4,
@@ -161,7 +161,7 @@
       "roc_auc": 1.0,
       "eer_percent": 0.0,
       "ece": 0.0227,
-      "mean_latency_ms": 82.92
+      "mean_latency_ms": 120.77
     },
     "jitter_spoof": {
       "sample_count": 4,
@@ -176,7 +176,7 @@
       "roc_auc": 1.0,
       "eer_percent": 0.0,
       "ece": 0.0367,
-      "mean_latency_ms": 84.11
+      "mean_latency_ms": 120.75
     },
     "partial_audio_splice": {
       "sample_count": 4,
@@ -191,7 +191,7 @@
       "roc_auc": 1.0,
       "eer_percent": 0.0,
       "ece": 0.0367,
-      "mean_latency_ms": 82.99
+      "mean_latency_ms": 123.77
     },
     "pitch_speed_shift": {
       "sample_count": 8,
@@ -206,7 +206,7 @@
       "roc_auc": 1.0,
       "eer_percent": 0.0,
       "ece": 0.035,
-      "mean_latency_ms": 82.94
+      "mean_latency_ms": 119.9
     },
     "telephony_8khz_codec": {
       "sample_count": 8,
@@ -221,7 +221,7 @@
       "roc_auc": 1.0,
       "eer_percent": 0.0,
       "ece": 0.0803,
-      "mean_latency_ms": 84.0
+      "mean_latency_ms": 121.09
     }
   },
   "misclassified_count": 0,
@@ -241,10 +241,10 @@
       "correct": true,
       "risk_score": 0.0337,
       "confidence": 0.9991,
-      "latency_ms": 109.14,
+      "latency_ms": 154.07,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/zalo_voice_clean_baseline_real.wav",
-      "certificate_id": "CERT-DT-AUD-7101DABE"
+      "file_path": "/tmp/audio_pentest_oymq2njm/zalo_voice_clean_baseline_real.wav",
+      "certificate_id": "CERT-DT-AUD-39FC32CB"
     },
     {
       "sample_id": "zalo_voice_clean_baseline_fake",
@@ -258,10 +258,10 @@
       "correct": true,
       "risk_score": 0.9633,
       "confidence": 0.9158,
-      "latency_ms": 88.73,
+      "latency_ms": 123.13,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/zalo_voice_clean_baseline_fake.wav",
-      "certificate_id": "CERT-DT-AUD-DB39A020"
+      "file_path": "/tmp/audio_pentest_oymq2njm/zalo_voice_clean_baseline_fake.wav",
+      "certificate_id": "CERT-DT-AUD-FE11876A"
     },
     {
       "sample_id": "zalo_voice_hf_dither_bypass_fake",
@@ -275,10 +275,10 @@
       "correct": true,
       "risk_score": 0.9727,
       "confidence": 0.9376,
-      "latency_ms": 83.34,
+      "latency_ms": 122.43,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/zalo_voice_hf_dither_bypass_fake.wav",
-      "certificate_id": "CERT-DT-AUD-751BDD3A"
+      "file_path": "/tmp/audio_pentest_oymq2njm/zalo_voice_hf_dither_bypass_fake.wav",
+      "certificate_id": "CERT-DT-AUD-831D353C"
     },
     {
       "sample_id": "zalo_voice_jitter_spoof_fake",
@@ -292,10 +292,10 @@
       "correct": true,
       "risk_score": 0.9633,
       "confidence": 0.9158,
-      "latency_ms": 84.02,
+      "latency_ms": 122.71,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/zalo_voice_jitter_spoof_fake.wav",
-      "certificate_id": "CERT-DT-AUD-EAFB9B63"
+      "file_path": "/tmp/audio_pentest_oymq2njm/zalo_voice_jitter_spoof_fake.wav",
+      "certificate_id": "CERT-DT-AUD-7ECA9328"
     },
     {
       "sample_id": "zalo_voice_partial_audio_splice_fake",
@@ -309,10 +309,10 @@
       "correct": true,
       "risk_score": 0.9633,
       "confidence": 0.9158,
-      "latency_ms": 83.48,
+      "latency_ms": 121.62,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/zalo_voice_partial_audio_splice_fake.wav",
-      "certificate_id": "CERT-DT-AUD-38CF2D4C"
+      "file_path": "/tmp/audio_pentest_oymq2njm/zalo_voice_partial_audio_splice_fake.wav",
+      "certificate_id": "CERT-DT-AUD-CD286E04"
     },
     {
       "sample_id": "zalo_voice_telephony_8khz_codec_real",
@@ -326,10 +326,10 @@
       "correct": true,
       "risk_score": 0.1248,
       "confidence": 0.9882,
-      "latency_ms": 83.51,
+      "latency_ms": 122.34,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/zalo_voice_telephony_8khz_codec_real.wav",
-      "certificate_id": "CERT-DT-AUD-5C671BEC"
+      "file_path": "/tmp/audio_pentest_oymq2njm/zalo_voice_telephony_8khz_codec_real.wav",
+      "certificate_id": "CERT-DT-AUD-94D248B9"
     },
     {
       "sample_id": "zalo_voice_telephony_8khz_codec_fake",
@@ -343,10 +343,10 @@
       "correct": true,
       "risk_score": 0.9633,
       "confidence": 0.9158,
-      "latency_ms": 83.24,
+      "latency_ms": 121.38,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/zalo_voice_telephony_8khz_codec_fake.wav",
-      "certificate_id": "CERT-DT-AUD-AD60FFF0"
+      "file_path": "/tmp/audio_pentest_oymq2njm/zalo_voice_telephony_8khz_codec_fake.wav",
+      "certificate_id": "CERT-DT-AUD-0010BD9C"
     },
     {
       "sample_id": "zalo_voice_ambient_noise_anti_fp_real",
@@ -360,10 +360,10 @@
       "correct": true,
       "risk_score": 0.1446,
       "confidence": 0.9841,
-      "latency_ms": 67.86,
+      "latency_ms": 93.47,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/zalo_voice_ambient_noise_anti_fp_real.wav",
-      "certificate_id": "CERT-DT-AUD-7D229610"
+      "file_path": "/tmp/audio_pentest_oymq2njm/zalo_voice_ambient_noise_anti_fp_real.wav",
+      "certificate_id": "CERT-DT-AUD-D4941F8D"
     },
     {
       "sample_id": "zalo_voice_pitch_speed_shift_real",
@@ -377,10 +377,10 @@
       "correct": true,
       "risk_score": 0.033,
       "confidence": 0.9992,
-      "latency_ms": 82.95,
+      "latency_ms": 120.03,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/zalo_voice_pitch_speed_shift_real.wav",
-      "certificate_id": "CERT-DT-AUD-9AACB117"
+      "file_path": "/tmp/audio_pentest_oymq2njm/zalo_voice_pitch_speed_shift_real.wav",
+      "certificate_id": "CERT-DT-AUD-60205DEE"
     },
     {
       "sample_id": "zalo_voice_pitch_speed_shift_fake",
@@ -394,10 +394,10 @@
       "correct": true,
       "risk_score": 0.9633,
       "confidence": 0.9158,
-      "latency_ms": 83.9,
+      "latency_ms": 120.28,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/zalo_voice_pitch_speed_shift_fake.wav",
-      "certificate_id": "CERT-DT-AUD-3E1C0FD8"
+      "file_path": "/tmp/audio_pentest_oymq2njm/zalo_voice_pitch_speed_shift_fake.wav",
+      "certificate_id": "CERT-DT-AUD-DAC485FF"
     },
     {
       "sample_id": "tiktok_audio_clean_baseline_real",
@@ -411,10 +411,10 @@
       "correct": true,
       "risk_score": 0.0337,
       "confidence": 0.9991,
-      "latency_ms": 83.82,
+      "latency_ms": 120.4,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/tiktok_audio_clean_baseline_real.wav",
-      "certificate_id": "CERT-DT-AUD-54C7AAC7"
+      "file_path": "/tmp/audio_pentest_oymq2njm/tiktok_audio_clean_baseline_real.wav",
+      "certificate_id": "CERT-DT-AUD-CA0F7448"
     },
     {
       "sample_id": "tiktok_audio_clean_baseline_fake",
@@ -428,10 +428,10 @@
       "correct": true,
       "risk_score": 0.9633,
       "confidence": 0.9158,
-      "latency_ms": 84.0,
+      "latency_ms": 122.35,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/tiktok_audio_clean_baseline_fake.wav",
-      "certificate_id": "CERT-DT-AUD-62737D7A"
+      "file_path": "/tmp/audio_pentest_oymq2njm/tiktok_audio_clean_baseline_fake.wav",
+      "certificate_id": "CERT-DT-AUD-F94C77D7"
     },
     {
       "sample_id": "tiktok_audio_hf_dither_bypass_fake",
@@ -445,10 +445,10 @@
       "correct": true,
       "risk_score": 0.9789,
       "confidence": 0.9519,
-      "latency_ms": 83.36,
+      "latency_ms": 121.08,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/tiktok_audio_hf_dither_bypass_fake.wav",
-      "certificate_id": "CERT-DT-AUD-A14517A2"
+      "file_path": "/tmp/audio_pentest_oymq2njm/tiktok_audio_hf_dither_bypass_fake.wav",
+      "certificate_id": "CERT-DT-AUD-327F2A8D"
     },
     {
       "sample_id": "tiktok_audio_jitter_spoof_fake",
@@ -462,10 +462,10 @@
       "correct": true,
       "risk_score": 0.9633,
       "confidence": 0.9158,
-      "latency_ms": 87.14,
+      "latency_ms": 120.33,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/tiktok_audio_jitter_spoof_fake.wav",
-      "certificate_id": "CERT-DT-AUD-59C3EFDF"
+      "file_path": "/tmp/audio_pentest_oymq2njm/tiktok_audio_jitter_spoof_fake.wav",
+      "certificate_id": "CERT-DT-AUD-56D0B480"
     },
     {
       "sample_id": "tiktok_audio_partial_audio_splice_fake",
@@ -479,10 +479,10 @@
       "correct": true,
       "risk_score": 0.9633,
       "confidence": 0.9158,
-      "latency_ms": 83.65,
+      "latency_ms": 134.48,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/tiktok_audio_partial_audio_splice_fake.wav",
-      "certificate_id": "CERT-DT-AUD-16CF1D2A"
+      "file_path": "/tmp/audio_pentest_oymq2njm/tiktok_audio_partial_audio_splice_fake.wav",
+      "certificate_id": "CERT-DT-AUD-9BA0E34B"
     },
     {
       "sample_id": "tiktok_audio_telephony_8khz_codec_real",
@@ -496,10 +496,10 @@
       "correct": true,
       "risk_score": 0.1241,
       "confidence": 0.9883,
-      "latency_ms": 84.34,
+      "latency_ms": 122.75,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/tiktok_audio_telephony_8khz_codec_real.wav",
-      "certificate_id": "CERT-DT-AUD-2C35DE03"
+      "file_path": "/tmp/audio_pentest_oymq2njm/tiktok_audio_telephony_8khz_codec_real.wav",
+      "certificate_id": "CERT-DT-AUD-77A5686F"
     },
     {
       "sample_id": "tiktok_audio_telephony_8khz_codec_fake",
@@ -513,10 +513,10 @@
       "correct": true,
       "risk_score": 0.9633,
       "confidence": 0.9158,
-      "latency_ms": 83.56,
+      "latency_ms": 122.97,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/tiktok_audio_telephony_8khz_codec_fake.wav",
-      "certificate_id": "CERT-DT-AUD-738AFD86"
+      "file_path": "/tmp/audio_pentest_oymq2njm/tiktok_audio_telephony_8khz_codec_fake.wav",
+      "certificate_id": "CERT-DT-AUD-43179152"
     },
     {
       "sample_id": "tiktok_audio_ambient_noise_anti_fp_real",
@@ -530,10 +530,10 @@
       "correct": true,
       "risk_score": 0.1446,
       "confidence": 0.9841,
-      "latency_ms": 67.57,
+      "latency_ms": 96.28,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/tiktok_audio_ambient_noise_anti_fp_real.wav",
-      "certificate_id": "CERT-DT-AUD-81BD922E"
+      "file_path": "/tmp/audio_pentest_oymq2njm/tiktok_audio_ambient_noise_anti_fp_real.wav",
+      "certificate_id": "CERT-DT-AUD-6B78DA82"
     },
     {
       "sample_id": "tiktok_audio_pitch_speed_shift_real",
@@ -547,10 +547,10 @@
       "correct": true,
       "risk_score": 0.0337,
       "confidence": 0.9991,
-      "latency_ms": 83.07,
+      "latency_ms": 121.69,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/tiktok_audio_pitch_speed_shift_real.wav",
-      "certificate_id": "CERT-DT-AUD-196AEDC7"
+      "file_path": "/tmp/audio_pentest_oymq2njm/tiktok_audio_pitch_speed_shift_real.wav",
+      "certificate_id": "CERT-DT-AUD-FE1C5061"
     },
     {
       "sample_id": "tiktok_audio_pitch_speed_shift_fake",
@@ -564,10 +564,10 @@
       "correct": true,
       "risk_score": 0.9633,
       "confidence": 0.9158,
-      "latency_ms": 82.96,
+      "latency_ms": 121.45,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/tiktok_audio_pitch_speed_shift_fake.wav",
-      "certificate_id": "CERT-DT-AUD-E92E8131"
+      "file_path": "/tmp/audio_pentest_oymq2njm/tiktok_audio_pitch_speed_shift_fake.wav",
+      "certificate_id": "CERT-DT-AUD-08272DE8"
     },
     {
       "sample_id": "threads_voice_clean_baseline_real",
@@ -581,10 +581,10 @@
       "correct": true,
       "risk_score": 0.0333,
       "confidence": 0.9992,
-      "latency_ms": 82.72,
+      "latency_ms": 119.71,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/threads_voice_clean_baseline_real.wav",
-      "certificate_id": "CERT-DT-AUD-0A99EF50"
+      "file_path": "/tmp/audio_pentest_oymq2njm/threads_voice_clean_baseline_real.wav",
+      "certificate_id": "CERT-DT-AUD-5053C184"
     },
     {
       "sample_id": "threads_voice_clean_baseline_fake",
@@ -598,10 +598,10 @@
       "correct": true,
       "risk_score": 0.9633,
       "confidence": 0.9158,
-      "latency_ms": 82.65,
+      "latency_ms": 119.37,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/threads_voice_clean_baseline_fake.wav",
-      "certificate_id": "CERT-DT-AUD-47C577E6"
+      "file_path": "/tmp/audio_pentest_oymq2njm/threads_voice_clean_baseline_fake.wav",
+      "certificate_id": "CERT-DT-AUD-EAF40D31"
     },
     {
       "sample_id": "threads_voice_hf_dither_bypass_fake",
@@ -615,10 +615,10 @@
       "correct": true,
       "risk_score": 0.9789,
       "confidence": 0.9519,
-      "latency_ms": 83.07,
+      "latency_ms": 120.1,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/threads_voice_hf_dither_bypass_fake.wav",
-      "certificate_id": "CERT-DT-AUD-C7B1D395"
+      "file_path": "/tmp/audio_pentest_oymq2njm/threads_voice_hf_dither_bypass_fake.wav",
+      "certificate_id": "CERT-DT-AUD-A47FFD23"
     },
     {
       "sample_id": "threads_voice_jitter_spoof_fake",
@@ -632,10 +632,10 @@
       "correct": true,
       "risk_score": 0.9633,
       "confidence": 0.9158,
-      "latency_ms": 83.09,
+      "latency_ms": 119.66,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/threads_voice_jitter_spoof_fake.wav",
-      "certificate_id": "CERT-DT-AUD-85949803"
+      "file_path": "/tmp/audio_pentest_oymq2njm/threads_voice_jitter_spoof_fake.wav",
+      "certificate_id": "CERT-DT-AUD-53B4331C"
     },
     {
       "sample_id": "threads_voice_partial_audio_splice_fake",
@@ -649,10 +649,10 @@
       "correct": true,
       "risk_score": 0.9633,
       "confidence": 0.9158,
-      "latency_ms": 82.49,
+      "latency_ms": 118.62,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/threads_voice_partial_audio_splice_fake.wav",
-      "certificate_id": "CERT-DT-AUD-3DF9D6F6"
+      "file_path": "/tmp/audio_pentest_oymq2njm/threads_voice_partial_audio_splice_fake.wav",
+      "certificate_id": "CERT-DT-AUD-872DBB36"
     },
     {
       "sample_id": "threads_voice_telephony_8khz_codec_real",
@@ -666,10 +666,10 @@
       "correct": true,
       "risk_score": 0.1235,
       "confidence": 0.9884,
-      "latency_ms": 85.21,
+      "latency_ms": 119.73,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/threads_voice_telephony_8khz_codec_real.wav",
-      "certificate_id": "CERT-DT-AUD-FBAA2AD3"
+      "file_path": "/tmp/audio_pentest_oymq2njm/threads_voice_telephony_8khz_codec_real.wav",
+      "certificate_id": "CERT-DT-AUD-5C0A0155"
     },
     {
       "sample_id": "threads_voice_telephony_8khz_codec_fake",
@@ -683,10 +683,10 @@
       "correct": true,
       "risk_score": 0.9633,
       "confidence": 0.9158,
-      "latency_ms": 87.13,
+      "latency_ms": 120.05,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/threads_voice_telephony_8khz_codec_fake.wav",
-      "certificate_id": "CERT-DT-AUD-21877794"
+      "file_path": "/tmp/audio_pentest_oymq2njm/threads_voice_telephony_8khz_codec_fake.wav",
+      "certificate_id": "CERT-DT-AUD-52100E04"
     },
     {
       "sample_id": "threads_voice_ambient_noise_anti_fp_real",
@@ -700,10 +700,10 @@
       "correct": true,
       "risk_score": 0.1446,
       "confidence": 0.9841,
-      "latency_ms": 66.02,
+      "latency_ms": 93.21,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/threads_voice_ambient_noise_anti_fp_real.wav",
-      "certificate_id": "CERT-DT-AUD-0DBA27DD"
+      "file_path": "/tmp/audio_pentest_oymq2njm/threads_voice_ambient_noise_anti_fp_real.wav",
+      "certificate_id": "CERT-DT-AUD-E764C9F1"
     },
     {
       "sample_id": "threads_voice_pitch_speed_shift_real",
@@ -717,10 +717,10 @@
       "correct": true,
       "risk_score": 0.0333,
       "confidence": 0.9992,
-      "latency_ms": 81.67,
+      "latency_ms": 119.42,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/threads_voice_pitch_speed_shift_real.wav",
-      "certificate_id": "CERT-DT-AUD-53417C30"
+      "file_path": "/tmp/audio_pentest_oymq2njm/threads_voice_pitch_speed_shift_real.wav",
+      "certificate_id": "CERT-DT-AUD-1C9AB80D"
     },
     {
       "sample_id": "threads_voice_pitch_speed_shift_fake",
@@ -734,10 +734,10 @@
       "correct": true,
       "risk_score": 0.9633,
       "confidence": 0.9158,
-      "latency_ms": 81.8,
+      "latency_ms": 119.26,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/threads_voice_pitch_speed_shift_fake.wav",
-      "certificate_id": "CERT-DT-AUD-A1EE3228"
+      "file_path": "/tmp/audio_pentest_oymq2njm/threads_voice_pitch_speed_shift_fake.wav",
+      "certificate_id": "CERT-DT-AUD-13FC3660"
     },
     {
       "sample_id": "phone_8khz_clean_baseline_real",
@@ -751,10 +751,10 @@
       "correct": true,
       "risk_score": 0.0332,
       "confidence": 0.9992,
-      "latency_ms": 83.6,
+      "latency_ms": 118.62,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/phone_8khz_clean_baseline_real.wav",
-      "certificate_id": "CERT-DT-AUD-A74F5853"
+      "file_path": "/tmp/audio_pentest_oymq2njm/phone_8khz_clean_baseline_real.wav",
+      "certificate_id": "CERT-DT-AUD-9A34C00B"
     },
     {
       "sample_id": "phone_8khz_clean_baseline_fake",
@@ -768,10 +768,10 @@
       "correct": true,
       "risk_score": 0.9633,
       "confidence": 0.9158,
-      "latency_ms": 81.52,
+      "latency_ms": 121.88,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/phone_8khz_clean_baseline_fake.wav",
-      "certificate_id": "CERT-DT-AUD-D8992B1E"
+      "file_path": "/tmp/audio_pentest_oymq2njm/phone_8khz_clean_baseline_fake.wav",
+      "certificate_id": "CERT-DT-AUD-2B3E5D6A"
     },
     {
       "sample_id": "phone_8khz_hf_dither_bypass_fake",
@@ -785,10 +785,10 @@
       "correct": true,
       "risk_score": 0.9789,
       "confidence": 0.9519,
-      "latency_ms": 81.93,
+      "latency_ms": 119.48,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/phone_8khz_hf_dither_bypass_fake.wav",
-      "certificate_id": "CERT-DT-AUD-EE2799B9"
+      "file_path": "/tmp/audio_pentest_oymq2njm/phone_8khz_hf_dither_bypass_fake.wav",
+      "certificate_id": "CERT-DT-AUD-E54DF6D1"
     },
     {
       "sample_id": "phone_8khz_jitter_spoof_fake",
@@ -802,10 +802,10 @@
       "correct": true,
       "risk_score": 0.9633,
       "confidence": 0.9158,
-      "latency_ms": 82.21,
+      "latency_ms": 120.32,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/phone_8khz_jitter_spoof_fake.wav",
-      "certificate_id": "CERT-DT-AUD-41675B91"
+      "file_path": "/tmp/audio_pentest_oymq2njm/phone_8khz_jitter_spoof_fake.wav",
+      "certificate_id": "CERT-DT-AUD-56E6658C"
     },
     {
       "sample_id": "phone_8khz_partial_audio_splice_fake",
@@ -819,10 +819,10 @@
       "correct": true,
       "risk_score": 0.9632,
       "confidence": 0.9156,
-      "latency_ms": 82.34,
+      "latency_ms": 120.36,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/phone_8khz_partial_audio_splice_fake.wav",
-      "certificate_id": "CERT-DT-AUD-C74F452E"
+      "file_path": "/tmp/audio_pentest_oymq2njm/phone_8khz_partial_audio_splice_fake.wav",
+      "certificate_id": "CERT-DT-AUD-2DEBE14B"
     },
     {
       "sample_id": "phone_8khz_telephony_8khz_codec_real",
@@ -836,10 +836,10 @@
       "correct": true,
       "risk_score": 0.1232,
       "confidence": 0.9885,
-      "latency_ms": 82.41,
+      "latency_ms": 120.12,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/phone_8khz_telephony_8khz_codec_real.wav",
-      "certificate_id": "CERT-DT-AUD-8E7894E7"
+      "file_path": "/tmp/audio_pentest_oymq2njm/phone_8khz_telephony_8khz_codec_real.wav",
+      "certificate_id": "CERT-DT-AUD-B827B837"
     },
     {
       "sample_id": "phone_8khz_telephony_8khz_codec_fake",
@@ -853,10 +853,10 @@
       "correct": true,
       "risk_score": 0.9633,
       "confidence": 0.9158,
-      "latency_ms": 82.62,
+      "latency_ms": 119.36,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/phone_8khz_telephony_8khz_codec_fake.wav",
-      "certificate_id": "CERT-DT-AUD-17732045"
+      "file_path": "/tmp/audio_pentest_oymq2njm/phone_8khz_telephony_8khz_codec_fake.wav",
+      "certificate_id": "CERT-DT-AUD-F968D4BD"
     },
     {
       "sample_id": "phone_8khz_ambient_noise_anti_fp_real",
@@ -870,10 +870,10 @@
       "correct": true,
       "risk_score": 0.1446,
       "confidence": 0.9841,
-      "latency_ms": 67.36,
+      "latency_ms": 93.42,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/phone_8khz_ambient_noise_anti_fp_real.wav",
-      "certificate_id": "CERT-DT-AUD-08C0DA59"
+      "file_path": "/tmp/audio_pentest_oymq2njm/phone_8khz_ambient_noise_anti_fp_real.wav",
+      "certificate_id": "CERT-DT-AUD-3EAAA423"
     },
     {
       "sample_id": "phone_8khz_pitch_speed_shift_real",
@@ -887,10 +887,10 @@
       "correct": true,
       "risk_score": 0.0335,
       "confidence": 0.9991,
-      "latency_ms": 83.71,
+      "latency_ms": 118.04,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/phone_8khz_pitch_speed_shift_real.wav",
-      "certificate_id": "CERT-DT-AUD-4FDE3C29"
+      "file_path": "/tmp/audio_pentest_oymq2njm/phone_8khz_pitch_speed_shift_real.wav",
+      "certificate_id": "CERT-DT-AUD-0B831FB2"
     },
     {
       "sample_id": "phone_8khz_pitch_speed_shift_fake",
@@ -904,10 +904,10 @@
       "correct": true,
       "risk_score": 0.9633,
       "confidence": 0.9158,
-      "latency_ms": 83.46,
+      "latency_ms": 119.03,
       "audio_backbone": "ENHANCED_FUSIONNET_HYBRID",
-      "file_path": "/tmp/audio_pentest_2smyj9ed/phone_8khz_pitch_speed_shift_fake.wav",
-      "certificate_id": "CERT-DT-AUD-4B6C6299"
+      "file_path": "/tmp/audio_pentest_oymq2njm/phone_8khz_pitch_speed_shift_fake.wav",
+      "certificate_id": "CERT-DT-AUD-4BE92D63"
     }
   ]
 }
