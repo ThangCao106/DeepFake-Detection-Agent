@@ -53,10 +53,10 @@ class ForensicFactManifest:
         fft_score = ev.get("dim2_frequency_fft", ev.get("dim2_spectral_frequency", ev.get("dim2_temporal_motion", {}))).get("score", 0.0)
         prnu_score = ev.get("dim3_sensor_prnu", ev.get("dim4_sensor_prnu", {})).get("score", 0.0)
         spatial_score = ev.get("dim4_spatial_inconsistency", ev.get("dim3_spatial_inconsistency", ev.get("dim3_saraab_windowing", {}))).get("score", 0.0)
-        corneal_meta = ev.get("dim5_corneal_reflection", ev.get("dim5_multimodal_biometrics", {}))
+        corneal_meta = ev.get("dim5_corneal_reflection", {})
         corneal_score = corneal_meta.get("score", 0.0)
         delta_theta = corneal_meta.get("delta_theta_degrees", corneal_meta.get("delta_theta_deg", 0.0))
-        bypassed_corneal = corneal_meta.get("status", "") in ("BYPASS_NO_EYES", "BYPASS_NON_HUMAN_VIDEO", "BYPASS_2D_ILLUSTRATION") or not has_human
+        bypassed_corneal = not corneal_meta or corneal_meta.get("status", "") in ("BYPASS_NO_EYES", "BYPASS_NON_HUMAN_VIDEO", "BYPASS_2D_ILLUSTRATION") or not has_human
         hotspot = ev.get("dim6_patch_heatmap_uncertainty", {}).get("peak_hotspot", {})
         if not hotspot and "score" in ev.get("dim6_patch_heatmap_uncertainty", {}):
             hotspot = {"peak_anomaly_score": ev["dim6_patch_heatmap_uncertainty"]["score"], "anatomical_region": "Peak Frame / Temporal Hotspot"}
@@ -65,7 +65,7 @@ class ForensicFactManifest:
         audio_evidence = ev.get("audio_evidence", {})
         f0_variance = audio_evidence.get("f0_variance", ev.get("dim5_vocal_cord_physiology", {}).get("details", {}).get("f0_jitter", 0.0))
         vocoder_drift = audio_evidence.get("vocoder_drift", ev.get("dim2_spectral_frequency", {}).get("score", 0.0))
-        lipsync_delay_ms = ev.get("video_evidence", {}).get("lipsync_delay_ms", 0.0)
+        lipsync_delay_ms = ev.get("video_evidence", {}).get("lipsync_delay_ms")
 
         # Calibrated decision
         is_synthetic = (composite_risk >= tau_optimal)
@@ -96,7 +96,7 @@ class ForensicFactManifest:
                 "hotspot_peak_score": round(float(hotspot.get("peak_anomaly_score", 0.0)), 4),
                 "vietprism_f0_variance": round(float(f0_variance), 4),
                 "vocoder_spectral_drift": round(float(vocoder_drift), 4),
-                "lipsync_desync_ms": round(float(lipsync_delay_ms), 1)
+                "lipsync_desync_ms": round(float(lipsync_delay_ms), 1) if lipsync_delay_ms is not None else None
             },
             "calibration_and_decision": {
                 "composite_risk_score": round(float(composite_risk), 4),
@@ -198,7 +198,7 @@ class TriadCouncilEngine:
         delta_theta = corneal.get("delta_theta_degrees", 0.0)
         prnu = bio.get("hardware_prnu_disparity", 0.0)
         fft = bio.get("frequency_fft_lattice_score", 0.0)
-        lipsync = bio.get("lipsync_desync_ms", 0.0)
+        lipsync = bio.get("lipsync_desync_ms")
 
         if is_fake:
             if not has_human:
@@ -211,7 +211,7 @@ class TriadCouncilEngine:
                 arg_points = []
                 if not corneal.get("bypassed") and delta_theta > 8.0:
                     arg_points.append(f"nguồn sáng giác mạc hai mắt phân kỳ góc Δθ = {delta_theta}°")
-                if lipsync > 80.0:
+                if lipsync is not None and lipsync > 80.0:
                     arg_points.append(f"độ trễ âm vị - khẩu hình lệch {lipsync:.1f}ms")
                 if fft > 0.35:
                     arg_points.append(f"lưới phổ vi mô 2D-FFT xuất hiện đỉnh tuần hoàn nhân tạo ({fft:.2f})")
@@ -261,12 +261,12 @@ class TriadCouncilEngine:
         """
         fft = bio.get("frequency_fft_lattice_score", 0.0)
         spatial = bio.get("spatial_boundary_gradient", 0.0)
-        lipsync = bio.get("lipsync_desync_ms", 0.0)
+        lipsync = bio.get("lipsync_desync_ms")
 
         if is_fake:
             counter_hypotheses = []
             matched_models = []
-            if lipsync > 60.0:
+            if lipsync is not None and lipsync > 60.0:
                 matched_models.append("Mô hình sinh khẩu hình tiềm ẩn (Latent Audio-Visual Inpainting: lệch biên độ khẩu hình cục bộ)")
                 counter_hypotheses.append("Loại trừ khả năng lệch đồng bộ do trễ bộ giải mã âm thanh mạng truyền dẫn")
             if spatial > 0.35 and fft <= 0.45:

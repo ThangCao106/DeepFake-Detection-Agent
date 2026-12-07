@@ -29,6 +29,9 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 
+from forensics_kernel.causal_video import frame_descriptor
+
+
 class TemporalAttentionMIL(nn.Module):
     """
     Gated Attention Multiple-Instance Learning + Top-K Frame Anomaly Classifier.
@@ -85,7 +88,7 @@ class TemporalAttentionMIL(nn.Module):
         return bag_logits, attn_weights.squeeze(-1), frame_logits
 
 
-def extract_video_temporal_features(video_path: str, max_frames: int = 24) -> np.ndarray:
+def extract_video_temporal_features(video_path: str, max_frames: int = 24, *, strict: bool = False) -> np.ndarray:
     """
     Extract deterministic [T, 64] spatial-frequency-chroma-residual features per sampled video frame.
     Falls back cleanly if cv2 is unavailable.
@@ -104,20 +107,14 @@ def extract_video_temporal_features(video_path: str, max_frames: int = 24) -> np
                     ret, bgr = cap.read()
                     if not ret or bgr is None:
                         continue
-                    rgb = cv2.cvtColor(cv2.resize(bgr, (64, 64)), cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
-                    gray = 0.299 * rgb[:, :, 0] + 0.587 * rgb[:, :, 1] + 0.114 * rgb[:, :, 2]
-                    fft_mag = np.log1p(np.abs(np.fft.fftshift(np.fft.fft2(gray))))
-                    fft_mag = (fft_mag / (float(np.max(fft_mag)) + 1e-6)).astype(np.float32)
-                    # 4x4 grid of RGB means + FFT + Laplacian HF = 4*4*3 + 16 = 64
-                    rgb_grid = cv2.resize(rgb, (4, 4), interpolation=cv2.INTER_AREA).reshape(-1)  # 48
-                    fft_grid = cv2.resize(fft_mag, (4, 4), interpolation=cv2.INTER_AREA).reshape(-1)  # 16
-                    vec = np.concatenate([rgb_grid, fft_grid], axis=0)[:feat_dim]
-                    frames_feat.append(vec.astype(np.float32))
+                    frames_feat.append(frame_descriptor(bgr))
             cap.release()
     except Exception:
         pass
 
     if not frames_feat:
+        if strict:
+            raise ValueError("No decoded observations for the video MIL checkpoint")
         return np.zeros((max_frames, feat_dim), dtype=np.float32)
 
     arr = np.stack(frames_feat, axis=0)
@@ -127,18 +124,7 @@ def extract_video_temporal_features(video_path: str, max_frames: int = 24) -> np
     return arr[:max_frames]
 
 
-def train_temporal_mil_model(
-    epochs: int = 25,
-    output_dir: Optional[str] = None,
-    max_frames: int = 24,
-) -> Dict:
-    """
-    Train TemporalAttentionMIL on available verified short-video clips (+ paired partial-splice
-    counterfactuals generated directly from real clips if fake clips are absent).
-    """
-    out_dir = Path(output_dir) if output_dir else (PROJECT_ROOT / "custom_vit_model")
-    out_dir.mkdir(parents=True, exist_ok=True)
-
+def _legacy_video_data(max_frames):
     seqs: List[np.ndarray] = []
     labels: List[int] = []
 
@@ -189,8 +175,6 @@ def train_temporal_mil_model(
             seqs.append(sp)
             labels.append(1)
 
-    x_t = torch.from_numpy(np.stack(seqs, axis=0)).float()
-    y_t = torch.tensor(labels, dtype=torch.long)
 
     r_idx = [i for i, y in enumerate(labels) if y == 0]
     f_idx = [i for i, y in enumerate(labels) if y == 1]
@@ -204,6 +188,31 @@ def train_temporal_mil_model(
             tr_idx.extend(grp)
     if not va_idx:
         va_idx = list(tr_idx)
+
+    return seqs, labels, tr_idx, va_idx
+
+
+def train_temporal_mil_model(epochs: int = 25, output_dir: Optional[str] = None,
+                             max_frames: int = 24, manifest_path: Optional[str] = None) -> Dict:
+    """Use verified manifest partitions when configured; keep legacy jobs identifiable."""
+    out_dir = Path(output_dir) if output_dir else (PROJECT_ROOT / "custom_vit_model")
+    manifest_path = manifest_path or os.environ.get("DEEPTRACE_VIDEO_TRAIN_MANIFEST")
+    if manifest_path:
+        from colab_training.train_causal_video import file_hash, read_manifest
+        manifest = Path(manifest_path)
+        groups = read_manifest(manifest)
+        rows = groups["train"] + groups["dev"]
+        seqs = [extract_video_temporal_features(r["path"], max_frames, strict=True) for r in rows]
+        labels = [int(r["visual_label"] == "fake") for r in rows]
+        tr_idx = list(range(len(groups["train"])))
+        va_idx = list(range(len(tr_idx), len(rows)))
+        provenance = {"data_kind": rows[0]["data_kind"], "manifest_sha256": file_hash(manifest)}
+    else:
+        seqs, labels, tr_idx, va_idx = _legacy_video_data(max_frames)
+        provenance = {"data_kind": "legacy_heuristic"}
+    out_dir.mkdir(parents=True, exist_ok=True)
+    x_t = torch.from_numpy(np.stack(seqs, axis=0)).float()
+    y_t = torch.tensor(labels, dtype=torch.long)
 
     torch.manual_seed(2026)
     model = TemporalAttentionMIL(feat_dim=64, hidden_dim=128)
@@ -245,6 +254,8 @@ def train_temporal_mil_model(
     torch.save(
         {
             "architecture": "TemporalAttentionMIL",
+            "max_frames": max_frames,
+            **provenance,
             "feat_dim": 64,
             "hidden_dim": 128,
             "state_dict": model.state_dict(),
@@ -256,6 +267,7 @@ def train_temporal_mil_model(
     )
     meta = {
         "model_name": "TemporalAttentionMIL",
+        **provenance,
         "weights_path": str(ckpt_path),
         "trained_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "sample_count": len(seqs),
@@ -269,4 +281,10 @@ def train_temporal_mil_model(
 
 
 if __name__ == "__main__":
-    train_temporal_mil_model()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--manifest")
+    parser.add_argument("--output-dir")
+    parser.add_argument("--epochs", type=int, default=25)
+    args = parser.parse_args()
+    train_temporal_mil_model(epochs=args.epochs, output_dir=args.output_dir, manifest_path=args.manifest)

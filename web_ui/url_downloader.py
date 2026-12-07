@@ -7,13 +7,14 @@ Facebook Watch, Threads, Twitter/X, and direct media URLs (image/video/audio).
 """
 
 import os
-import re
-import time
+import shutil
+import subprocess
+import tempfile
 import uuid
 import logging
 import urllib.parse
 from datetime import datetime
-from typing import Dict, Any, Optional, Tuple
+from typing import Any, Dict
 
 import requests
 
@@ -29,6 +30,8 @@ if not logger.handlers:
 
 MAX_FILESIZE_BYTES = 100 * 1024 * 1024  # 100 MB Limit for in-the-wild media
 SOCKET_TIMEOUT_SECS = 30
+LIVE_CLIP_SECONDS = 10
+LIVE_CAPTURE_TIMEOUT_SECS = 45
 USER_AGENT_DESKTOP = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -179,6 +182,82 @@ def download_direct_media(url: str, dest_dir: str) -> Dict[str, Any]:
         }
 
 
+class LiveCaptureError(RuntimeError):
+    pass
+
+
+def _is_youtube_live(info: Dict[str, Any]) -> bool:
+    return info.get("extractor_key") == "Youtube" and (
+        info.get("is_live") is True or info.get("live_status") == "is_live"
+    )
+
+
+def _defer_youtube_live(info: Dict[str, Any], *, incomplete) -> str | None:
+    # Leave unresolved playlist entries alone. yt-dlp returns the resolved video
+    # metadata when this filter skips its download before format selection.
+    if info.get("formats") and _is_youtube_live(info):
+        return "Capturing a bounded YouTube livestream sample with FFmpeg"
+    return None
+
+
+def _capture_youtube_live(info: Dict[str, Any], output_path: str, ffmpeg: str | None) -> None:
+    if not ffmpeg:
+        raise LiveCaptureError("Máy chủ cần FFmpeg để lấy mẫu livestream YouTube.")
+
+    hls_formats = [
+        fmt for fmt in reversed(info.get("formats") or [])
+        if fmt.get("protocol") in ("m3u8", "m3u8_native")
+        and (fmt.get("url") or "").startswith("https://")
+    ]
+    video_formats = [fmt for fmt in hls_formats if fmt.get("vcodec") not in (None, "none")]
+    if not video_formats:
+        raise LiveCaptureError("YouTube không cung cấp luồng hình HLS khả dụng cho livestream này.")
+    video = next(
+        (fmt for fmt in video_formats if (fmt.get("height") or 0) <= 1080),
+        video_formats[0],
+    )
+    audio = None
+    if video.get("acodec") in (None, "none"):
+        # YouTube's separate HLS audio can omit acodec (e.g. itags 233/234).
+        audio = next(
+            (fmt for fmt in hls_formats if fmt.get("vcodec") == "none" and fmt.get("acodec") != "none"),
+            None,
+        )
+
+    cmd = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-abort_on", "empty_output_stream"]
+    for fmt in [video, audio] if audio else [video]:
+        headers = fmt.get("http_headers") or info.get("http_headers") or {}
+        for header, option in (("User-Agent", "-user_agent"), ("Referer", "-referer")):
+            value = headers.get(header)
+            if value and "\r" not in value and "\n" not in value:
+                cmd.extend([option, value])
+        cmd.extend([
+            "-protocol_whitelist", "http,https,tcp,tls,crypto",
+            "-rw_timeout", "15000000", "-i", fmt["url"],
+        ])
+
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(output_path)) as temp_dir:
+        temp_path = os.path.join(temp_dir, "clip.mp4")
+        cmd.extend([
+            "-map", "0:v:0", "-map", "1:a:0" if audio else "0:a:0?",
+            "-c:v", "copy", "-c:a", "aac", "-t", str(LIVE_CLIP_SECONDS),
+            "-fs", str(MAX_FILESIZE_BYTES), "-movflags", "+faststart", temp_path,
+        ])
+        try:
+            process = subprocess.run(
+                cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                timeout=LIVE_CAPTURE_TIMEOUT_SECS,
+            )
+        except subprocess.TimeoutExpired:
+            raise LiveCaptureError("Quá thời gian lấy mẫu livestream YouTube.") from None
+        filesize = os.path.getsize(temp_path) if os.path.isfile(temp_path) else 0
+        if process.returncode or not filesize:
+            raise LiveCaptureError("Không lấy được mẫu video từ livestream YouTube.")
+        if filesize > MAX_FILESIZE_BYTES:
+            raise LiveCaptureError("Mẫu livestream vượt quá giới hạn dung lượng.")
+        os.replace(temp_path, output_path)
+
+
 def download_with_ytdlp(url: str, dest_dir: str) -> Dict[str, Any]:
     """
     Download video or audio using yt-dlp across TikTok, Reels, Shorts, Threads, etc.
@@ -195,10 +274,9 @@ def download_with_ytdlp(url: str, dest_dir: str) -> Dict[str, Any]:
     rand_id = uuid.uuid4().hex[:6]
     out_tmpl = os.path.join(dest_dir, f"social_{timestamp}_{platform.lower()}_{rand_id}_%(id)s.%(ext)s")
 
-    import shutil
-    has_ffmpeg = shutil.which("ffmpeg") is not None
+    ffmpeg = shutil.which("ffmpeg")
 
-    if has_ffmpeg:
+    if ffmpeg:
         # Prefer <=1080p H.264/AVC video + m4a audio merged to mp4, never downgrade to audio-only mp4 (e.g. YouTube itag 233/234)
         format_spec = (
             "bestvideo[height<=1080][vcodec^=avc]+bestaudio[acodec!=none][ext=m4a]/"
@@ -231,9 +309,11 @@ def download_with_ytdlp(url: str, dest_dir: str) -> Dict[str, Any]:
         "user_agent": USER_AGENT_DESKTOP,
         "live_from_start": False,  # If stream is live, capture current window immediately
     }
-    if has_ffmpeg:
+    if platform == "YouTube":
+        ydl_opts["match_filter"] = _defer_youtube_live
+    if ffmpeg:
         ydl_opts["merge_output_format"] = "mp4"
-        ydl_opts["postprocessor_args"] = ["-t", "10"]  # Cap live stream slice to 10 seconds
+        ydl_opts["postprocessor_args"] = ["-t", "10"]
 
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -249,8 +329,12 @@ def download_with_ytdlp(url: str, dest_dir: str) -> Dict[str, Any]:
             if "entries" in info and info["entries"]:
                 info = info["entries"][0]
 
-            expected_filename = ydl.prepare_filename(info)
-            actual_filepath = expected_filename
+            is_live = platform == "YouTube" and _is_youtube_live(info)
+            if is_live:
+                actual_filepath = ydl.prepare_filename({**info, "ext": "mp4"})
+                _capture_youtube_live(info, actual_filepath, ffmpeg)
+            else:
+                actual_filepath = ydl.prepare_filename(info)
 
             # Wait/locate merged file if extension changed (e.g. .webm/.mkv -> .mp4)
             if not os.path.exists(actual_filepath):
@@ -287,11 +371,14 @@ def download_with_ytdlp(url: str, dest_dir: str) -> Dict[str, Any]:
                 "platform": platform,
                 "title": info.get("title") or f"{platform} Video",
                 "author": info.get("uploader") or info.get("channel") or info.get("creator") or platform,
-                "duration": info.get("duration"),
+                "duration": None if is_live else info.get("duration"),
                 "thumbnail_url": info.get("thumbnail"),
                 "filesize_bytes": filesize
             }
 
+    except LiveCaptureError as e:
+        logger.warning("YouTube livestream capture failed: %s", e)
+        return {"success": False, "error": str(e)}
     except Exception as e:
         logger.warning(f"yt-dlp extraction failed for {url}: {e}")
         # Try fallback to direct streaming download if feasible

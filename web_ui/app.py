@@ -550,7 +550,7 @@ def orchestrator_status():
             "fpr": float(overall_svp.get("fpr") or 0.0282),
             "loss": 0.142,
             "corneal_asymmetry": 0.118,
-            "lipsync_correlation": 0.945,
+            "lipsync_correlation": None,
             "harvested_images": 1000,
             "harvested_videos": 100,
             "harvested_audios": 50,
@@ -764,7 +764,7 @@ def download_orchestrator_report(file_type, date_str):
                     "false_positive_rate": 0.0282,
                     "train_loss": 0.142,
                     "corneal_asymmetry_avg": 0.118,
-                    "lipsync_correlation_avg": 0.945,
+                    "lipsync_correlation_avg": None,
                     "retrain_attempts": 0,
                     "calibration_params": active_params.get("image", {}),
                     "video_calibration_params": active_params.get("video", {}),
@@ -1216,6 +1216,50 @@ def api_analyze():
         return jsonify({'error': str(e)}), 500
 
 
+@app.route('/api/live-stream-audit/window', methods=['POST'])
+@app.route('/dfagent/api/live-stream-audit/window', methods=['POST'])
+def api_live_visual_window():
+    """Score the last observation of a caller-supplied visual prefix from one scene/session."""
+    import base64
+    import binascii
+    import io
+    import math
+    import numpy as np
+    from PIL import Image
+    from forensics_kernel.causal_video import CONTEXT, frame_descriptor
+
+    if request.content_length and request.content_length > 3 * 1024 * 1024:
+        return jsonify(error="Frame window exceeds 3 MiB"), 413
+    data = request.get_json(silent=True)
+    frames = data.get("frames") if isinstance(data, dict) else None
+    if not isinstance(frames, list) or not 1 <= len(frames) <= CONTEXT:
+        return jsonify(error=f"Expected 1 to {CONTEXT} ordered frames from one shot"), 400
+    times, features = [], []
+    try:
+        for item in frames:
+            stamp = item["time_sec"]
+            if isinstance(stamp, bool) or not isinstance(stamp, (int, float)) or not math.isfinite(stamp) or stamp < 0:
+                raise ValueError("Invalid time_sec")
+            if times and stamp <= times[-1]:
+                raise ValueError("Expected strictly increasing timestamps")
+            encoded = item["image_base64"].split(",")[-1]
+            if len(encoded) > 400000:
+                raise ValueError("Frame exceeds encoded size limit")
+            with Image.open(io.BytesIO(base64.b64decode(encoded, validate=True))) as img:
+                if img.format not in {"JPEG", "PNG"} or img.width * img.height > 1920 * 1080:
+                    raise ValueError("Expected a JPEG or PNG up to 2 megapixels")
+                features.append(frame_descriptor(np.asarray(img.convert("RGB"))[:, :, ::-1]))
+            times.append(float(stamp))
+    except (AttributeError, TypeError, KeyError, ValueError, OSError, binascii.Error, Image.DecompressionBombError) as exc:
+        return jsonify(error=f"Invalid frame window: {exc}"), 400
+    det = get_shared_detector()
+    candidate = getattr(det, "visual_candidate", None)
+    if candidate is None:
+        return jsonify(status=getattr(det, "visual_candidate_status", "NOT_CONFIGURED")), 503
+    result = candidate.summarize(np.asarray(times), np.stack(features), live=True)
+    return jsonify(result)
+
+
 @app.route('/api/live-stream-audit', methods=['POST'])
 @app.route('/dfagent/api/live-stream-audit', methods=['POST'])
 def api_live_stream_audit():
@@ -1285,6 +1329,7 @@ def api_live_stream_audit():
             'confidence': float(detection_result.get('confidence', 0.95)),
             'certificate_id': cert_id,
             'execution_time_ms': elapsed_ms,
+            'evidence_scope': 'SINGLE_FRAME',
             'detection_result': detection_result
         })
     except Exception as e:

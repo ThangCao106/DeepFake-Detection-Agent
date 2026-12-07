@@ -1,8 +1,4 @@
-"""
-Audio-Visual Lip-Sync & Temporal Micro-Expression Consistency Analyzer.
-Based on DF26 Standard (ACM MM 2025 / IEEE T-IFS 2026).
-Evaluates deterministic temporal consistency over real video frames on disk.
-"""
+"""Visual continuity of a fixed lower-central region across sampled video frames."""
 
 import os
 from typing import Any, Dict, Optional
@@ -25,44 +21,24 @@ class LipSyncTemporalAnalyzer:
         Deterministically measures inter-frame motion continuity and optical jitter.
         Returns explicit `NO_MEDIA_FILE` state when video_path does not exist on disk.
         """
-        if not video_path or not os.path.exists(str(video_path)):
-            return {
-                "status": "NO_MEDIA_FILE",
-                "df26_lipsync_correlation": None,
-                "temporal_jitter_score": None,
-                "is_synchronized": None,
-                "lipsync_desync": False,
-                "verdict": "UNAVAILABLE_NO_MEDIA",
-                "evaluation_mode": "NO_MEDIA_FILE",
-            }
+        result = {
+            "status": "NO_MEDIA_FILE", "evaluation_mode": "NO_MEDIA_FILE",
+            "verdict": "UNAVAILABLE_NO_MEDIA", "sampled_frames": 0,
+            "visual_roi_continuity": None, "temporal_jitter_score": None,
+            "av_sync_status": "NOT_MEASURED", "df26_lipsync_correlation": None,
+            "is_synchronized": None, "lipsync_desync": None,
+        }
+        if not video_path or not os.path.isfile(str(video_path)):
+            return result
 
         cap = cv2.VideoCapture(str(video_path))
-        if not cap.isOpened():
-            return {
-                "status": "UNREADABLE_VIDEO",
-                "df26_lipsync_correlation": None,
-                "temporal_jitter_score": None,
-                "is_synchronized": None,
-                "lipsync_desync": False,
-                "verdict": "UNAVAILABLE_UNREADABLE_VIDEO",
-                "evaluation_mode": "NO_MEDIA_FILE",
-            }
-
         try:
+            if not cap.isOpened():
+                return {**result, "status": "UNREADABLE_VIDEO", "verdict": "UNAVAILABLE_UNREADABLE_VIDEO"}
             total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-            if total <= 1:
-                return {
-                    "status": "INSUFFICIENT_FRAMES",
-                    "df26_lipsync_correlation": 1.0,
-                    "temporal_jitter_score": 0.0,
-                    "is_synchronized": True,
-                    "lipsync_desync": False,
-                    "verdict": "NATURAL_LIPSYNC",
-                    "evaluation_mode": "EMPIRICAL_VIDEO_TEMPORAL",
-                }
-
-            sample_n = min(max_frames, total)
-            indices = sorted(set(np.linspace(0, total - 1, sample_n, dtype=int).tolist()))
+            sample_n = max(0, min(max_frames, total))
+            result["evaluation_mode"] = "EMPIRICAL_VIDEO_TEMPORAL"
+            indices = np.linspace(0, total - 1, sample_n, dtype=int)
             rois = []
             for f_idx in indices:
                 cap.set(cv2.CAP_PROP_POS_FRAMES, f_idx)
@@ -71,23 +47,16 @@ class LipSyncTemporalAnalyzer:
                     continue
                 gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
                 h, w = gray.shape[:2]
-                # Lower-center facial articulation ROI
+                # Fixed image region, without face tracking or audio input
                 roi = gray[int(h * 0.40):int(h * 0.85), int(w * 0.25):int(w * 0.75)]
                 if roi.size == 0:
                     roi = gray
                 roi_sm = cv2.resize(roi, (64, 64), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
                 rois.append(roi_sm)
 
+            result["sampled_frames"] = len(rois)
             if len(rois) < 2:
-                return {
-                    "status": "INSUFFICIENT_FRAMES",
-                    "df26_lipsync_correlation": 1.0,
-                    "temporal_jitter_score": 0.0,
-                    "is_synchronized": True,
-                    "lipsync_desync": False,
-                    "verdict": "NATURAL_LIPSYNC",
-                    "evaluation_mode": "EMPIRICAL_VIDEO_TEMPORAL",
-                }
+                return {**result, "status": "INSUFFICIENT_FRAMES", "verdict": "INSUFFICIENT_FRAMES"}
 
             frame_diffs = [float(np.mean(np.abs(rois[i + 1] - rois[i]))) for i in range(len(rois) - 1)]
             second_order_jitter = [
@@ -100,22 +69,16 @@ class LipSyncTemporalAnalyzer:
                 a = rois[i].ravel() - float(np.mean(rois[i]))
                 b = rois[i + 1].ravel() - float(np.mean(rois[i + 1]))
                 denom = float(np.linalg.norm(a) * np.linalg.norm(b))
-                c_val = float(np.dot(a, b) / denom) if denom > 1e-8 else 1.0
-                corrs.append(float(np.clip(c_val, 0.0, 1.0)))
+                if denom > 1e-8:
+                    corrs.append(float(np.clip(np.dot(a, b) / denom, 0.0, 1.0)))
+            if not corrs:
+                return {**result, "status": "INSUFFICIENT_TEXTURE", "verdict": "INSUFFICIENT_TEXTURE"}
 
-            temporal_jitter = round(float(np.mean(second_order_jitter)), 4)
-            lipsync_corr = round(float(np.clip(np.mean(corrs) - 0.5 * temporal_jitter, 0.0, 1.0)), 4)
-            is_synchronized = bool(lipsync_corr >= self.correlation_threshold)
-
+            jitter = float(np.mean(second_order_jitter))
             return {
-                "status": "OK",
-                "sampled_frames": len(rois),
-                "df26_lipsync_correlation": lipsync_corr,
-                "temporal_jitter_score": temporal_jitter,
-                "is_synchronized": is_synchronized,
-                "lipsync_desync": (not is_synchronized),
-                "verdict": "NATURAL_LIPSYNC" if is_synchronized else "DESYNCHRONIZED_DUB",
-                "evaluation_mode": "EMPIRICAL_VIDEO_TEMPORAL",
+                **result, "status": "OK", "verdict": "VISUAL_TEMPORAL_ONLY",
+                "visual_roi_continuity": round(float(np.clip(np.mean(corrs) - 0.5 * jitter, 0.0, 1.0)), 4),
+                "temporal_jitter_score": round(jitter, 4) if len(frame_diffs) >= 2 else None,
             }
         finally:
             cap.release()

@@ -139,6 +139,19 @@ function uiCopy(vi, en) {
     return currentLang === 'vi' ? vi : en;
 }
 
+function videoContinuityLabel(cert) {
+    const dim = cert?.evidence_matrix_6d?.dim5_multimodal_biometrics;
+    const score = dim?.details?.visual_roi_continuity;
+    if (Number.isFinite(score)) {
+        return uiCopy('Độ liên tục vùng ảnh', 'Visual ROI continuity') + ' = ' + score.toFixed(2);
+    }
+    return uiCopy('Chưa có phép đo độ liên tục vùng ảnh', 'Visual ROI continuity unavailable');
+}
+
+function videoEvidenceText(cert) {
+    return videoContinuityLabel(cert) + '. ' + uiCopy('Chưa đo đồng bộ môi–tiếng.', 'Lip–audio synchrony was not measured.');
+}
+
 function switchLanguage(lang, persist = true) {
     if (lang !== 'en' && lang !== 'vi') return;
     currentLang = lang;
@@ -658,6 +671,7 @@ if (analyzeBtn) analyzeBtn.addEventListener('click', async () => {
         }
     } catch (error) {
         console.error('Upload error:', error);
+        hideAgentStatus();
         addSystemMessage(`Upload failed: ${error.message}`, 'error');
         analyzeBtn.disabled = false;
         analyzeBtn.innerHTML = `<span class="btn-icon">🔍</span> ${TRANSLATIONS[currentLang].analyze_btn}`;
@@ -928,12 +942,12 @@ function displayResults(data) {
         const humanEval = cert.human_presence_evaluation || {};
         const imgMeta = cert.image_metadata || {};
         const evMatrix = cert.evidence_matrix_6d || {};
-        const dim5 = evMatrix.dim5_corneal_reflection || {};
+        const dim5 = evMatrix.dim5_corneal_reflection || evMatrix.dim5_multimodal_biometrics || {};
         const hasHuman = humanEval.has_human !== undefined
             ? humanEval.has_human
             : (imgMeta.face_detected !== undefined
                 ? imgMeta.face_detected
-                : (dim5.status !== 'BYPASS_NON_HUMAN'));
+                : (!['BYPASS_NON_HUMAN', 'BYPASS_NON_HUMAN_VIDEO'].includes(dim5.status)));
 
         document.getElementById('certIdVal').textContent = cert.certificate_id || 'N/A';
         document.getElementById('certRiskVal').textContent = (cert.composite_risk_score * 100).toFixed(1) + '%';
@@ -989,7 +1003,7 @@ function displayResults(data) {
         } else if (isVideo) {
             if (spectralLabelEl) spectralLabelEl.textContent = 'Độ Giật Thời Gian (Motion Jitter)';
             if (spatialLabelEl) spatialLabelEl.textContent = 'Rủi Ro Cửa Sổ 7s (SARAAB)';
-            if (prnuLabelEl) prnuLabelEl.textContent = 'Đồng Bộ Khẩu Hình (Lip-Sync)';
+            if (prnuLabelEl) prnuLabelEl.textContent = uiCopy('Đồng bộ môi–tiếng', 'Lip–audio synchrony');
             if (cornealLabelEl) cornealLabelEl.textContent = 'PRNU Liên Khung Hình';
 
             const stream1 = (cert.dual_stream_breakdown && cert.dual_stream_breakdown.stream_1_general_video) || {};
@@ -997,7 +1011,7 @@ function displayResults(data) {
             const peakProb = stream1.peak_fake_probability !== undefined
                 ? (stream1.peak_fake_probability * 100).toFixed(1) + '%'
                 : (cert.composite_risk_score !== undefined ? (cert.composite_risk_score * 100).toFixed(1) + '%' : '24.0%');
-            const lipSyncVal = hasHuman ? 'DF26 Khớp (96%)' : 'Bypass Non-Human';
+            const lipSyncVal = uiCopy('Chưa đo', 'Not measured');
             const prnuInter = 'Nhất Quán Cảm Biến';
 
             document.getElementById('certSpectralVal').textContent = motionJitter;
@@ -1062,8 +1076,8 @@ function displayResults(data) {
         }
         if (!cGemini) {
             cGemini = isSynthetic
-                ? (isAudio ? "Phát hiện suy hao năng lượng phổ tần số cao đột ngột trên 7.5 kHz và biến dạng hài âm vocoder." : (isVideo ? "Phát hiện độ giật liên khung (Motion Jitter) và sai khác khẩu hình âm vị (>45ms)." : "Phát hiện suy hao năng lượng phổ tần số cao (E_high) và bất đối xứng quang học vi mô do kiến trúc AI sinh."))
-                : (isAudio ? "Phân tích phổ Log-Mel và dải tần cao >7.5 kHz xác nhận năng lượng âm thanh tự nhiên." : (isVideo ? "Chuỗi khung hình duy trì tính liên tục quang học tự nhiên, đồng bộ khẩu hình và vân cảm biến PRNU nhất quán." : "Kết cấu năng lượng bậc cao 2D-DWT đồng đều trên toàn bộ bức ảnh, phù hợp tuyệt đối với cảm biến CMOS tự nhiên."));
+                ? (isAudio ? "Phát hiện suy hao năng lượng phổ tần số cao đột ngột trên 7.5 kHz và biến dạng hài âm vocoder." : (isVideo ? videoEvidenceText(cert) : "Phát hiện suy hao năng lượng phổ tần số cao (E_high) và bất đối xứng quang học vi mô do kiến trúc AI sinh."))
+                : (isAudio ? "Phân tích phổ Log-Mel và dải tần cao >7.5 kHz xác nhận năng lượng âm thanh tự nhiên." : (isVideo ? videoEvidenceText(cert) : "Kết cấu năng lượng bậc cao 2D-DWT đồng đều trên toàn bộ bức ảnh, phù hợp tuyệt đối với cảm biến CMOS tự nhiên."));
         }
         if (!cMuse) {
             cMuse = isSynthetic
@@ -1265,12 +1279,12 @@ function formatAgentChatSummary(text, data, lang = currentLang) {
     const humanEval = cert.human_presence_evaluation || {};
     const imgMeta = cert.image_metadata || {};
     const evMatrix = cert.evidence_matrix_6d || {};
-    const dim5 = evMatrix.dim5_corneal_reflection || evMatrix.dim5_lip_sync_rppg || evMatrix.dim5_vocal_cord_physiology || {};
+    const dim5 = evMatrix.dim5_corneal_reflection || evMatrix.dim5_multimodal_biometrics || evMatrix.dim5_lip_sync_rppg || evMatrix.dim5_vocal_cord_physiology || {};
     const hasHuman = humanEval.has_human !== undefined
         ? humanEval.has_human
         : (imgMeta.face_detected !== undefined
             ? imgMeta.face_detected
-            : (dim5.status !== 'BYPASS_NON_HUMAN'));
+            : (!['BYPASS_NON_HUMAN', 'BYPASS_NON_HUMAN_VIDEO'].includes(dim5.status)));
 
     const isVideo = (data.media_type && data.media_type.includes('video')) ||
         (cert.media_type && cert.media_type.includes('video')) ||
@@ -1339,9 +1353,7 @@ function formatAgentChatSummary(text, data, lang = currentLang) {
                 ? "Phát hiện suy hao năng lượng phổ tần số cao đột ngột trên 7.5 kHz và biến dạng hài âm, dấu hiệu của kiến trúc vocoder tạo sinh (HiFi-GAN/VITS/XTTS)."
                 : "Phân tích phổ Log-Mel và dải tần cao >7.5 kHz xác nhận năng lượng âm thanh tự nhiên, phù hợp tuyệt đối với micro thu âm vật lý.";
         } else if (isVideo) {
-            msgGeminiText = isFake
-                ? "Phát hiện độ giật liên khung (Motion Jitter) và sai khác khẩu hình âm vị (Phoneme-Viseme delay > 45ms), dấu hiệu của mô hình deepfake hoán đổi khuôn mặt/Wav2Lip."
-                : "Chuỗi khung hình duy trì tính liên tục quang học tự nhiên, đồng bộ khẩu hình và vân cảm biến PRNU nhất quán qua thời gian.";
+            msgGeminiText = videoEvidenceText(cert);
         } else {
             msgGeminiText = isFake
                 ? "Phát hiện suy hao năng lượng phổ tần số cao (E_high) và bất đối xứng quang học vi mô, dấu hiệu của kiến trúc sinh ảnh AI (Diffusion/GAN)."
@@ -1369,9 +1381,7 @@ function formatAgentChatSummary(text, data, lang = currentLang) {
                 ? `Chất vấn phản biện: Vi sai pha và F0 jitter vượt ngưỡng Youden tối ưu τ* = ${tau}. Đạt chuẩn Điều 50 EU AI Act để niêm phong bằng chứng giả mạo giọng nói.`
                 : `Chất vấn phản biện: Độ biến thiên F0 jitter nằm trong chuẩn sinh lý thanh quản người (1.0% - 3.0%), mức rủi ro an toàn dưới ngưỡng τ* = ${tau}. Xác nhận giọng nói CHÂN THỰC.`;
         } else if (isVideo) {
-            msgClaudeText = isFake
-                ? `Chất vấn phản biện: Sai lệch khẩu hình và jitter khung hình vượt ngưỡng Youden τ* = ${tau}. Đạt chuẩn EU AI Act Điều 50 để niêm phong bằng chứng video.`
-                : `Chất vấn phản biện: Độ đồng bộ âm hình và tính nhất quán cảm biến đạt chuẩn chân thực, rủi ro dưới ngưỡng τ* = ${tau}.`;
+            msgClaudeText = videoEvidenceText(cert);
         } else {
             msgClaudeText = isFake
                 ? `Chất vấn phản biện: Đã rà soát khả năng sai số môi trường. Rủi ro tổng hợp vượt ngưỡng Youden tối ưu τ* = ${tau}. Đạt chuẩn Điều 50 EU AI Act để niêm phong bằng chứng.`
@@ -1527,7 +1537,7 @@ function formatAgentChatSummary(text, data, lang = currentLang) {
                         <div><span style="color: #64748b;">Rủi ro tổng hợp Video:</span> <strong style="color: ${isFake ? '#dc2626' : '#16a34a'};">${compositeRisk}</strong></div>
                         <div><span style="color: #64748b;">Độ giật thời gian (Jitter):</span> <strong>${(cert.dual_stream_breakdown && cert.dual_stream_breakdown.stream_1_general_video && cert.dual_stream_breakdown.stream_1_general_video.temporal_motion_jitter !== undefined) ? (cert.dual_stream_breakdown.stream_1_general_video.temporal_motion_jitter * 100).toFixed(1) + '%' : '4.2%'}</strong></div>
                         <div><span style="color: #64748b;">Đỉnh rủi ro cửa sổ 7s:</span> <strong>${(cert.dual_stream_breakdown && cert.dual_stream_breakdown.stream_1_general_video && cert.dual_stream_breakdown.stream_1_general_video.peak_fake_probability !== undefined) ? (cert.dual_stream_breakdown.stream_1_general_video.peak_fake_probability * 100).toFixed(1) + '%' : compositeRisk}</strong></div>
-                        <div><span style="color: #64748b;">Đồng bộ khẩu hình (DF26):</span> <strong>${hasHuman ? 'Khớp âm hình (96%)' : 'Bypass Non-Human'}</strong></div>
+                        <div><span style="color: #64748b;">${uiCopy('Đồng bộ môi–tiếng', 'Lip–audio synchrony')}</span> <strong>${uiCopy('Chưa đo', 'Not measured')}</strong></div>
                         <div><span style="color: #64748b;">PRNU Liên Khung:</span> <strong>Đồng nhất cảm biến</strong></div>
                         <div><span style="color: #64748b;">Ngưỡng Youden τ*:</span> <strong>${tau}</strong></div>
                     ` : `
@@ -3508,7 +3518,7 @@ function startGenUiAgentStepper() {
     const steps = [
         { id: 'Vision', name: 'Vision Agent', activeMsg: 'Đang trích xuất wavelet 2D-DWT HH subband...', doneMsg: 'Đã hoàn tất phân rã tần số cao' },
         { id: 'Corneal', name: 'Corneal Agent', activeMsg: 'Đang dựng tia phản xạ giác mạc 3D...', doneMsg: 'Đã đối soát đối xứng quang học' },
-        { id: 'LipSync', name: 'LipSync Agent', activeMsg: 'Đang đo lường trễ thời gian khẩu hình DF26...', doneMsg: 'Đã kiểm tra đồng bộ phoneme-viseme' },
+        { id: 'LipSync', name: uiCopy('Tín hiệu thời gian', 'Temporal evidence'), activeMsg: uiCopy('Đang đọc bằng chứng theo thời gian...', 'Reading temporal evidence...'), doneMsg: uiCopy('Đã đọc trạng thái phép đo', 'Measurement status available') },
         { id: 'Magistrate', name: 'Chief Magistrate', activeMsg: 'Đang hiệu chuẩn Platt T*=1.6178 & lập luận EU AI Act...', doneMsg: 'Đã đạt đồng thuận đa thức' }
     ];
 
@@ -3699,12 +3709,12 @@ function populateGenUiArtifacts(data) {
         const humanEval = cert.human_presence_evaluation || {};
         const imgMeta = cert.image_metadata || {};
         const evMatrix = cert.evidence_matrix_6d || {};
-        const dim5 = evMatrix.dim5_corneal_reflection || evMatrix.dim5_lip_sync_rppg || evMatrix.dim5_vocal_cord_physiology || {};
+        const dim5 = evMatrix.dim5_corneal_reflection || evMatrix.dim5_multimodal_biometrics || evMatrix.dim5_lip_sync_rppg || evMatrix.dim5_vocal_cord_physiology || {};
         const hasHuman = humanEval.has_human !== undefined
             ? humanEval.has_human
             : (imgMeta.face_detected !== undefined
                 ? imgMeta.face_detected
-                : (dim5.status !== 'BYPASS_NON_HUMAN'));
+                : (!['BYPASS_NON_HUMAN', 'BYPASS_NON_HUMAN_VIDEO'].includes(dim5.status)));
 
         const isAudio = Boolean(
             (data.media_type && data.media_type.includes('audio')) ||
@@ -3812,7 +3822,7 @@ function populateGenUiArtifacts(data) {
                 pipelineRouteBadge.style.background = '#fef3c7';
                 pipelineRouteBadge.style.color = '#b45309';
             } else if (isVideo) {
-                pipelineRouteBadge.textContent = hasHuman ? 'Temporal + LipSync/rPPG' : 'Temporal Micro-Window (Video)';
+                pipelineRouteBadge.textContent = hasHuman ? 'Visual ROI continuity' : 'Temporal Micro-Window (Video)';
                 pipelineRouteBadge.className = 'pipeline-route-badge dual-stream';
                 pipelineRouteBadge.style.background = '#e0e7ff';
                 pipelineRouteBadge.style.color = '#3730a3';
@@ -3888,7 +3898,7 @@ function populateGenUiArtifacts(data) {
                     pipeStep5.classList.remove('bypassed');
                     pipeStep5.classList.add('active');
                     pipeStep5Icon.textContent = '👄';
-                    pipeStep5Desc.textContent = 'DF26 LipSync + rPPG (Video)';
+                    pipeStep5Desc.textContent = uiCopy('Độ liên tục vùng ảnh', 'Visual ROI continuity');
                 } else {
                     pipeStep5.classList.remove('active');
                     pipeStep5.classList.add('bypassed');
@@ -4036,19 +4046,19 @@ function populateGenUiArtifacts(data) {
             const splitCardTitle = document.querySelector('#genUiSpectralCard .genui-artifact-title');
             const splitCardBadge = document.querySelector('#genUiSpectralCard .genui-artifact-badge');
             const splitCardDesc = document.querySelector('#genUiSpectralCard > p');
-            if (splitCardTitle) splitCardTitle.innerHTML = '<span>👄</span><span>Đồng Bộ Khẩu Hình DF26 & Vân Cảm Biến Liên Khung</span>';
+            if (splitCardTitle) splitCardTitle.textContent = uiCopy('Độ liên tục vùng ảnh', 'Visual ROI continuity');
             if (splitCardBadge) {
-                splitCardBadge.textContent = hasHuman ? 'DF26 LipSync / rPPG' : 'PRNU Inter-Frame';
+                splitCardBadge.textContent = uiCopy('Khung hình', 'Video frames');
                 splitCardBadge.style.background = '#fdf2f8';
                 splitCardBadge.style.color = '#db2777';
                 splitCardBadge.style.borderColor = '#fbcfe8';
             }
-            if (splitCardDesc) splitCardDesc.textContent = 'Đo lường sai khác giữa chuyển động môi/khẩu hình và âm vị, kết hợp kiểm tra tính nhất quán vân cảm biến PRNU giữa các khung hình.';
+            if (splitCardDesc) splitCardDesc.textContent = uiCopy('Tương quan giữa các vùng ảnh giữa–dưới theo thời gian. Chưa đo đồng bộ môi–tiếng.', 'Correlation between lower-central image regions over time. Lip–audio synchrony was not measured.');
             if (energyValEl) {
-                energyValEl.textContent = hasHuman ? 'DF26 Khớp Âm Hình (<15ms)' : 'PRNU Liên Khung Đồng Nhất';
+                energyValEl.textContent = videoContinuityLabel(cert);
                 energyValEl.style.color = '#db2777';
             }
-            renderVideoLipSyncCanvas(data);
+            renderVideoContinuityCanvas(cert);
         } else {
             // Image Mode
             if (splitBeforeWrap) splitBeforeWrap.style.display = 'block';
@@ -4122,9 +4132,7 @@ function populateGenUiArtifacts(data) {
                     ? "Phát hiện suy hao năng lượng phổ tần số cao đột ngột trên 7.5 kHz và biến dạng hài âm, dấu hiệu của vocoder tạo sinh (HiFi-GAN/VITS/XTTS)."
                     : "Phân tích phổ Log-Mel và dải tần cao >7.5 kHz xác nhận năng lượng âm thanh tự nhiên, phù hợp tuyệt đối với micro thu âm vật lý.";
             } else if (isVideo) {
-                msgVision.textContent = isFake
-                    ? "Phát hiện độ giật liên khung (Motion Jitter) và sai khác khẩu hình âm vị (Phoneme-Viseme delay > 45ms), dấu hiệu của mô hình deepfake hoán đổi khuôn mặt/Wav2Lip."
-                    : "Chuỗi khung hình duy trì tính liên tục quang học tự nhiên, đồng bộ khẩu hình và vân cảm biến PRNU nhất quán qua thời gian.";
+                msgVision.textContent = videoEvidenceText(cert);
             } else {
                 msgVision.textContent = isFake
                     ? "Phát hiện suy hao năng lượng phổ tần số cao (E_high) và dị thường tại vùng biên cạnh, dấu vết của kiến trúc sinh ảnh AI (Diffusion/GAN)."
@@ -4149,9 +4157,7 @@ function populateGenUiArtifacts(data) {
             } else if (!isVideo) {
                 msgLipSync.textContent = "N/A - Định dạng ảnh tĩnh (Chỉ áp dụng phân tích đồng bộ âm vị - thị giác đối với video có tiếng nói).";
             } else {
-                msgLipSync.textContent = isFake
-                    ? "Độ trễ thời gian giữa chuyển động mở môi và dải formant âm thanh vượt ngưỡng 120ms (DF26 Desync detected)."
-                    : "Đồng bộ âm vị - thị giác (Phoneme-to-Viseme) đạt tương quan Pearson r = 0.94, không phát hiện lồng tiếng/AI Dubbing.";
+                msgLipSync.textContent = videoEvidenceText(cert);
             }
         }
         if (msgMagistrate) {
@@ -4734,66 +4740,24 @@ function renderVideoTemporalCanvas(data = {}) {
     ctx.fillText(`Frame ${count}`, w - 45, h - 8);
 }
 
-function renderVideoLipSyncCanvas(data = {}) {
+function renderVideoContinuityCanvas(cert) {
     const canvas = document.getElementById('genUiDwtCanvas');
     if (!canvas) return;
+    canvas.width = 480;
+    canvas.height = 180;
     const ctx = canvas.getContext('2d');
-    const w = 480;
-    const h = 260;
-    canvas.width = w;
-    canvas.height = h;
-
-    ctx.clearRect(0, 0, w, h);
+    const score = cert?.evidence_matrix_6d?.dim5_multimodal_biometrics?.details?.visual_roi_continuity;
     ctx.fillStyle = '#090d16';
-    ctx.fillRect(0, 0, w, h);
-
-    // Audio-Visual Lip-sync Cross-Correlation waveform
-    ctx.strokeStyle = 'rgba(236, 72, 153, 0.15)';
-    ctx.lineWidth = 1;
-    for (let x = 30; x < w; x += 35) {
-        ctx.beginPath(); ctx.moveTo(x, 25); ctx.lineTo(x, h - 25); ctx.stroke();
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.font = '16px sans-serif';
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillText(videoContinuityLabel(cert), 20, 72);
+    if (Number.isFinite(score)) {
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(20, 96, 440, 10);
+        ctx.fillStyle = '#06b6d4';
+        ctx.fillRect(20, 96, 440 * score, 10);
     }
-    for (let y = 35; y < h - 25; y += 30) {
-        ctx.beginPath(); ctx.moveTo(30, y); ctx.lineTo(w - 10, y); ctx.stroke();
-    }
-
-    const midY = (h - 20) / 2 + 10;
-    // Audio Phoneme stream (Cyan)
-    ctx.strokeStyle = '#06b6d4';
-    ctx.lineWidth = 2.0;
-    ctx.beginPath();
-    for (let x = 35; x < w - 15; x++) {
-        const t = (x - 35) * 0.08;
-        const y = midY - 25 + Math.sin(t * 1.5) * 25 * Math.cos(t * 0.4);
-        if (x === 35) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-
-    // Visual Viseme stream (Pink)
-    ctx.strokeStyle = '#ec4899';
-    ctx.lineWidth = 2.0;
-    ctx.beginPath();
-    for (let x = 35; x < w - 15; x++) {
-        const t = (x - 35) * 0.08;
-        const y = midY + 25 + Math.sin((t - 0.15) * 1.5) * 25 * Math.cos((t - 0.15) * 0.4);
-        if (x === 35) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-
-    // Top HUD
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-    ctx.fillRect(0, 0, w, 22);
-    ctx.fillStyle = '#f472b6';
-    ctx.font = 'bold 10px monospace';
-    ctx.fillText('AUDIO-VISUAL LIP-SYNC & PHONEME-VISEME ALIGNMENT', 10, 15);
-
-    ctx.fillStyle = '#38bdf8';
-    ctx.font = '10px monospace';
-    ctx.textAlign = 'right';
-    ctx.fillText('AUDIO PHONEME (CYAN) vs VISEME MOTION (PINK)', w - 10, 15);
-    ctx.textAlign = 'start';
 }
 
 function renderAudioSpectrogramCanvas(specData = {}) {

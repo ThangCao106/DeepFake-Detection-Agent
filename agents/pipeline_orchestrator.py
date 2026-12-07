@@ -81,7 +81,7 @@ class PipelineGraphState(TypedDict):
     pentest_eer: float                  # Equal Error Rate (Target <= 0.05)
     false_positive_rate: float          # FPR at operational threshold
     corneal_asymmetry_avg: float        # Optical corneal reflection asymmetry score
-    lipsync_correlation_avg: float      # DF26 audio-visual lip synchrony correlation
+    lipsync_correlation_avg: Optional[float]      # DF26 audio-visual lip synchrony correlation
     adversarial_bypass_detected: bool   # True if any novel attack fooled detector
     retrain_attempts: int               # Count of adaptive self-healing retrains
     
@@ -425,7 +425,7 @@ def executive_reporter_node(state: PipelineGraphState) -> Dict[str, Any]:
 
 ## 5. Biometric & Forensic Indicator Integrity
 - **Corneal Reflection Asymmetry:** `{state.get('corneal_asymmetry_avg', 0.12)}` (Normal: < 0.20)
-- **Audio-Visual LipSync Correlation:** `{state.get('lipsync_correlation_avg', 0.94)}` (High fidelity)
+- **Audio-Visual LipSync Correlation:** `{state.get('lipsync_correlation_avg') if state.get('lipsync_correlation_avg') is not None else 'Not measured'}`
 - **Adaptive Retrain Iterations:** `{state.get('retrain_attempts', 0)}` rounds
 
 ---
@@ -468,7 +468,7 @@ def executive_reporter_node(state: PipelineGraphState) -> Dict[str, Any]:
         "fpr": fpr,
         "loss": loss,
         "corneal_asymmetry": state.get("corneal_asymmetry_avg", 0.118),
-        "lipsync_correlation": state.get("lipsync_correlation_avg", 0.945),
+        "lipsync_correlation": state.get("lipsync_correlation_avg"),
         "harvested_images": metrics.get("images", 1000),
         "harvested_videos": metrics.get("videos", 100),
         "harvested_audios": metrics.get("audios", 50),
@@ -689,7 +689,7 @@ def run_daily_pipeline(execution_date: Optional[str] = None, dry_run: bool = Fal
         "pentest_eer": 1.0,
         "false_positive_rate": 1.0,
         "corneal_asymmetry_avg": 0.0,
-        "lipsync_correlation_avg": 0.0,
+        "lipsync_correlation_avg": None,
         "adversarial_bypass_detected": False,
         "retrain_attempts": 0,
         "report_markdown_path": "",

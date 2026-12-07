@@ -779,7 +779,7 @@
             // Radar Chart for Multi-modal Defense
             const latest = historyData[historyData.length - 1] || {};
             const cornealVal = ((1.0 - (latest.corneal_asymmetry || 0.118)) * 100).toFixed(1);
-            const lipsyncVal = ((latest.lipsync_correlation || 0.945) * 100).toFixed(1);
+            const lipsyncVal = Number.isFinite(latest.lipsync_correlation) ? latest.lipsync_correlation * 100 : null;
 
             if (radarChartInstance) radarChartInstance.destroy();
             radarChartInstance = new Chart(ctxRadar, {
@@ -901,7 +901,7 @@
                             <td class="mono" style="color: var(--accent-green); font-weight: 700;">${item.auc}</td>
                             <td class="mono" style="color: var(--accent-rose); font-weight: 700;">${(item.eer * 100).toFixed(2)}%</td>
                             <td class="mono">${item.corneal_asymmetry}</td>
-                            <td class="mono">${item.lipsync_correlation}</td>
+                            <td class="mono">${item.lipsync_correlation ?? '—'}</td>
                             <td>
                                 <a href="${BASE_PATH}/api/orchestrator/download/docx/${item.date}" class="action-link" style="color: var(--accent-blue);">
                                     <i class="fa-solid fa-file-word"></i> Tải .DOCX

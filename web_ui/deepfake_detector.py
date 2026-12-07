@@ -278,9 +278,12 @@ class HumanPresenceDetector:
                     small_bgr = cv2.resize(img_bgr, (int(w_img * scale), int(h_img * scale)))
                 else:
                     small_bgr = img_bgr
-                hog_boxes, hog_weights = HOG_PEOPLE_DETECTOR.detectMultiScale(
-                    small_bgr, winStride=(4, 4), padding=(8, 8), scale=1.05
-                )
+                win_w, win_h = HOG_PEOPLE_DETECTOR.winSize
+                hog_boxes, hog_weights = (), ()
+                if small_bgr.shape[1] >= win_w and small_bgr.shape[0] >= win_h:
+                    hog_boxes, hog_weights = HOG_PEOPLE_DETECTOR.detectMultiScale(
+                        small_bgr, winStride=(4, 4), padding=(8, 8), scale=1.05
+                    )
                 if len(hog_boxes) > 0:
                     max_wt = float(max(hog_weights)) if len(hog_weights) > 0 else 0.0
                     min_hog_threshold = 0.70  # High threshold prevents false alarms on lampposts and vehicles
@@ -1757,8 +1760,8 @@ class AudioForensicAnalyzer:
         }
 
     @staticmethod
-    def analyze_audio(audio_path, audio_params=None):
-        y, sr = AudioForensicAnalyzer.load_audio_signal(audio_path)
+    def analyze_audio(audio_path, audio_params=None, decoded_audio=None):
+        y, sr = decoded_audio if decoded_audio is not None else AudioForensicAnalyzer.load_audio_signal(audio_path)
         if len(y) < 512:
             y = np.pad(y, (0, 512 - len(y)))
 
@@ -2320,7 +2323,7 @@ class DeepfakeDetector:
         if HumanMultiModalDetector is not None:
             try:
                 self.human_detector = HumanMultiModalDetector()
-                print("[info] Model 2 (HumanMultiModalDetector - WAVIE/SSL/LipSync) loaded for Dual-Stream pipeline.")
+                print("[info] Model 2 (HumanMultiModalDetector - WAVIE/SSL/visual temporal continuity) loaded for Dual-Stream pipeline.")
             except Exception as e:
                 print(f"[warning] Could not initialize HumanMultiModalDetector: {e}")
                 self.human_detector = None
@@ -2328,6 +2331,17 @@ class DeepfakeDetector:
             self.human_detector = None
 
         self._load_video_temporal_mil()
+        self.visual_candidate = None
+        self.visual_candidate_status = "NOT_CONFIGURED"
+        candidate_path = os.environ.get("DEEPTRACE_CAUSAL_VIDEO_CHECKPOINT")
+        if candidate_path:
+            from forensics_kernel.causal_video import VisualCandidate
+            try:
+                self.visual_candidate = VisualCandidate(candidate_path)
+                self.visual_candidate_status = "READY"
+            except Exception as error:
+                self.visual_candidate_status = "CHECKPOINT_UNAVAILABLE"
+                print(f"[warning] Cannot load optional visual TCN: {error}")
         print("[info] DeepfakeDetector initialized successfully.")
 
     def _load_video_temporal_mil(self) -> bool:
@@ -2347,9 +2361,13 @@ class DeepfakeDetector:
             state = ckpt.get("state_dict") if isinstance(ckpt, dict) and "state_dict" in ckpt else ckpt
             if isinstance(state, dict):
                 mil_model = TemporalAttentionMIL(feat_dim=feat_dim, hidden_dim=hidden_dim)
-                mil_model.load_state_dict(state, strict=False)
+                mil_model.load_state_dict(state, strict=True)
                 mil_model.to(self.device)
                 mil_model.eval()
+                self.video_mil_frames = int(ckpt.get("max_frames", 24))
+                if self.video_mil_frames < 1:
+                    raise ValueError("Invalid MIL sample count")
+                self.video_mil_data_kind = ckpt.get("data_kind", "unknown")
                 self._video_mil_model = mil_model
                 self.using_video_mil_weights = True
                 with open(mil_path, "rb") as f:
@@ -3302,6 +3320,7 @@ class DeepfakeDetector:
 
             # Step 2: Dual-Stream Video Fusion if Human Present
             human_vid_risk = None
+            human_vid_eval = {}
             if has_human_video and self.human_detector is not None:
                 human_vid_eval = self.human_detector.predict_media(video_path, modality="video", base_fake_prob=general_video_score)
                 human_vid_risk = float(human_vid_eval.get("calibrated_probability", general_video_score))
@@ -3321,7 +3340,7 @@ class DeepfakeDetector:
                         "partial_manipulation_detected": len(flagged_partial_segments) > 0
                     },
                     "stream_2_human_biometrics": {
-                        "model_name": "Human Multi-Modal Detector (LipSync + DF26 + ECE)",
+                        "model_name": "Human Multi-Modal Detector (visual temporal continuity)",
                         "weight": w_hum_vid,
                         "stream_risk_score": round(human_vid_risk, 4),
                         "forensic_indicators": human_vid_eval.get("forensic_indicators", {})
@@ -3496,14 +3515,38 @@ class DeepfakeDetector:
             if is_synthetic_vid and (ai_art_frame_count > 0 or median_kurtosis >= 7.5):
                 scene_context_vid["is_ai_art"] = True
 
+            mil_evidence = {"status": "NOT_CONFIGURED"}
+            if getattr(self, "_video_mil_model", None) is not None:
+                from colab_training.temporal_mil_video import extract_video_temporal_features
+                try:
+                    seq = extract_video_temporal_features(video_path, self.video_mil_frames, strict=True)
+                    with torch.inference_mode():
+                        logits, _, _ = self._video_mil_model(torch.from_numpy(seq)[None].to(self.device))
+                        mil_prob = float(logits.softmax(-1)[0, 1].item())
+                    if not math.isfinite(mil_prob):
+                        raise ValueError("Non-finite MIL score")
+                    mil_evidence = {"status": "SCORED", "fake_score": mil_prob,
+                                    "data_kind": self.video_mil_data_kind,
+                                    "checkpoint_sha256_prefix": self.video_mil_sha256}
+                except (ValueError, RuntimeError, OSError, cv2.error) as error:
+                    mil_evidence = {"status": "UNAVAILABLE", "reason": str(error)}
+            candidate_evidence = {"status": getattr(self, "visual_candidate_status", "NOT_CONFIGURED")}
+            if getattr(self, "visual_candidate", None) is not None:
+                from forensics_kernel.causal_video import read_video
+                try:
+                    times, descriptors = read_video(video_path)
+                    candidate_evidence = self.visual_candidate.summarize(times, descriptors)
+                except (ValueError, OSError, cv2.error) as error:
+                    candidate_evidence = {"status": "UNAVAILABLE", "reason": str(error)}
+
             # Construct Modality-Native 6D Evidence Matrix for Video (Tri-Stream Standard)
             motion_jitter_norm = float(np.clip(motion_jitter * 2.5, 0.0, 1.0))
             saraab_score = 0.85 if len(flagged_partial_segments) > 0 else float(np.clip(max_fake_prob, 0.0, 1.0))
             prnu_video_score = round(float(np.clip(avg_fake_prob * 0.4 + motion_jitter_norm * 0.6, 0.0, 1.0)), 4)
 
             human_indicators = human_vid_eval.get("forensic_indicators", {}) if has_human_video and isinstance(human_vid_eval, dict) else {}
-            lipsync_desync_detected = human_indicators.get("lipsync_desync", False)
-            lipsync_score = 0.88 if lipsync_desync_detected else round(float(human_vid_risk if has_human_video else 0.0), 4)
+            visual_continuity = human_indicators.get("visual_roi_continuity")
+            visual_status = "VISUAL_TEMPORAL_ONLY" if visual_continuity is not None else "INSUFFICIENT_VISUAL_EVIDENCE"
 
             evidence_matrix_6d_video = {
                 "dim1_passive_video": {
@@ -3532,9 +3575,10 @@ class DeepfakeDetector:
                     "status": "SENSOR_NOISE_DISCONTINUITY" if prnu_video_score > 0.40 else "CONSISTENT_SENSOR_TRACE"
                 },
                 "dim5_multimodal_biometrics": {
-                    "dimension_name": "5. Audio-Visual LipSync Desync & Vascular rPPG",
-                    "score": lipsync_score if has_human_video else 0.0,
-                    "status": "BYPASS_NON_HUMAN_VIDEO" if not has_human_video else ("LIPSYNC_DESYNCHRONIZATION" if lipsync_desync_detected or lipsync_score > 0.50 else "SYNCHRONOUS_BIOMETRICS"),
+                    "dimension_name": "5. Visual ROI temporal discontinuity",
+                    "score": round(1.0 - visual_continuity, 4) if visual_continuity is not None else None,
+                    "status": visual_status if has_human_video else "BYPASS_NON_HUMAN_VIDEO",
+                    "av_sync_status": "NOT_MEASURED",
                     "details": human_indicators
                 },
                 "dim6_patch_heatmap_uncertainty": {
@@ -3585,10 +3629,11 @@ class DeepfakeDetector:
                 )
 
             if has_human_video:
-                if lipsync_desync_detected or lipsync_score > 0.50:
-                    reasons_vid.append("Bất đồng bộ âm thanh - khẩu hình môi DF26 hoặc dấu hiệu sinh trắc học khuôn mặt bất thường.")
+                if visual_continuity is None:
+                    reasons_vid.append("Chưa đủ khung hình có chi tiết để đo tính liên tục của vùng ảnh.")
                 else:
-                    reasons_vid.append("Khẩu hình môi và dải âm vị âm thanh đồng bộ cơ bản.")
+                    reasons_vid.append(f"Độ liên tục thị giác của vùng ảnh giữa–dưới đạt {visual_continuity:.2f}.")
+                reasons_vid.append("Chưa đo đồng bộ giữa tiếng nói và khẩu hình.")
             else:
                 reasons_vid.append("Chỉ số sinh trắc học cử động môi: Bỏ qua (video phi nhân vật / phong cảnh / đồ vật).")
 
@@ -3650,6 +3695,8 @@ class DeepfakeDetector:
                 "scene_context": scene_context_vid,
                 "dual_stream_breakdown": dual_stream_breakdown,
                 "evidence_matrix_6d": evidence_matrix_6d_video,
+                "temporal_visual_candidate": candidate_evidence,
+                "temporal_mil_baseline": mil_evidence,
                 "xai_explainability_statement": xai_explanation_vid,
                 "video_metadata": {
                     "sha256": video_sha256,
@@ -3658,7 +3705,7 @@ class DeepfakeDetector:
                     "duration_seconds": round(duration_sec, 2),
                     "analyzed_frames_count": len(frame_results),
                     "has_human_detected": has_human_video,
-                    "using_video_mil_weights": bool(getattr(self, "using_video_mil_weights", False)),
+                    "using_video_mil_weights": mil_evidence["status"] == "SCORED",
                     "video_mil_sha256": str(getattr(self, "video_mil_sha256", "")),
                 },
                 "multi_dimensional_evidence": {
@@ -3708,6 +3755,8 @@ class DeepfakeDetector:
                 "forensic_certificate": forensic_certificate,
                 "frame_results": frame_results,
                 "saraab_feature_telemetry": saraab_feature_telemetry,
+                "temporal_visual_candidate": candidate_evidence,
+                "temporal_mil_baseline": mil_evidence,
                 "video_metadata": {
                     "duration_sec": round(duration_sec, 3),
                     "sampled_frames": len(frame_results),
@@ -3754,7 +3803,7 @@ class DeepfakeDetector:
             print(f"[warning] EnhancedAudioFusionNet inference skipped: {err}")
             return None
 
-    def _predict_neural_audio(self, y: np.ndarray, sr: int) -> Optional[float]:
+    def _predict_neural_audio(self, y: np.ndarray, sr: int, window_info=None) -> Optional[float]:
         """
         Optional lazy-loaded Wav2Vec2 neural audio backbone (MelodyMachine/Deepfake-audio-detection-V2).
         Enabled when local `custom_vit_model/audio_wav2vec2/config.json` exists or ENABLE_NEURAL_AUDIO_MODEL=1.
@@ -3773,23 +3822,50 @@ class DeepfakeDetector:
                 self._audio_feature_extractor = self._hf_load_pretrained_resilient(AutoFeatureExtractor, repo)
                 self._audio_neural_model = self._hf_load_pretrained_resilient(AutoModelForAudioClassification, repo).to(self.device)
                 self._audio_neural_model.eval()
-            sig_16k = y.astype(np.float32)
-            if sr != 16000 and sr > 0:
+            if sr <= 0 or not len(y):
+                return None
+            sig_16k = y.astype(np.float32, copy=False)
+            if sr != 16000:
                 gcd = math.gcd(16000, int(sr))
                 sig_16k = sp_sig.resample_poly(sig_16k, 16000 // gcd, int(sr) // gcd).astype(np.float32)
-            sig_16k = sig_16k[:16000 * 10]
-            inputs = self._audio_feature_extractor(sig_16k, sampling_rate=16000, return_tensors="pt", padding=True)
-            inputs = {k: v.to(self.device) for k, v in inputs.items()}
-            with torch.no_grad():
-                logits = self._audio_neural_model(**inputs).logits
-                probs = torch.softmax(logits, dim=-1)[0].cpu().numpy()
-            id2label = getattr(self._audio_neural_model.config, "id2label", {0: "fake", 1: "real"})
-            fake_idx = 0
-            for idx_k, lbl_v in id2label.items():
-                if any(tok in str(lbl_v).lower() for tok in ("fake", "spoof", "synth")):
-                    fake_idx = int(idx_k)
-                    break
-            return float(np.clip(probs[fake_idx], 0.0, 1.0))
+
+            labels = self._audio_neural_model.config.id2label
+            fake_labels = {"fake", "deepfake", "spoof", "spoofed", "synthetic", "synthesized"}
+            fake_indices = [int(i) for i, label in labels.items() if str(label).strip().lower() in fake_labels]
+            if len(labels) != 2 or len(fake_indices) != 1 or fake_indices[0] not in (0, 1):
+                raise ValueError(f"Expected an explicit binary fake class in id2label, got {labels!r}")
+
+            # Give a short tail full context while weighting it only by newly covered samples.
+            width = 16000 * 10
+            weighted_sum = 0.0
+            peak_score = -1.0
+            with torch.inference_mode():
+                for offset in range(0, len(sig_16k), width):
+                    end = min(offset + width, len(sig_16k))
+                    start = max(0, end - width)
+                    inputs = self._audio_feature_extractor(
+                        sig_16k[start:end], sampling_rate=16000, return_tensors="pt", padding=True
+                    )
+                    inputs = {key: value.to(self.device) for key, value in inputs.items()}
+                    logits = self._audio_neural_model(**inputs).logits
+                    if logits.shape != (1, 2):
+                        raise ValueError("Expected two logits for one audio window")
+                    score = torch.softmax(logits, dim=-1)[0, fake_indices[0]].item()
+                    if not math.isfinite(score):
+                        raise ValueError("Non-finite window probability")
+                    weighted_sum += score * (end - offset)
+                    if score > peak_score:
+                        peak_score, peak_start, peak_end = score, start, end
+            if window_info is not None:
+                window_info.update({
+                    "count": (len(sig_16k) + width - 1) // width,
+                    "covered_seconds": len(sig_16k) / 16000,
+                    "peak_fake_prob": round(peak_score, 4),
+                    "peak_start_sec": peak_start / 16000,
+                    "peak_end_sec": peak_end / 16000,
+                    "aggregation": "new_duration_weighted_mean",
+                })
+            return weighted_sum / len(sig_16k)
         except Exception as err:
             print(f"[warning] Optional neural audio inference skipped: {err}")
             return None
@@ -3808,12 +3884,15 @@ class DeepfakeDetector:
             if not audio_path.exists():
                 return {"error": f"Audio file not found: {audio_path}"}
 
-            with open(audio_path, "rb") as f:
-                audio_bytes = f.read()
-            media_sha256 = hashlib.sha256(audio_bytes).hexdigest()
+            digest = hashlib.sha256()
+            with audio_path.open("rb") as stream:
+                for block in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(block)
+            media_sha256 = digest.hexdigest()
 
             ap = getattr(self, "audio_calibration_params", None) or {}
-            audio_metrics = AudioForensicAnalyzer.analyze_audio(str(audio_path), audio_params=ap)
+            decoded_audio = AudioForensicAnalyzer.load_audio_signal(str(audio_path))
+            audio_metrics = AudioForensicAnalyzer.analyze_audio(str(audio_path), audio_params=ap, decoded_audio=decoded_audio)
             raw_risk = audio_metrics["acoustic_risk"]
 
             # Post-hoc 2-Param Platt calibration alignment & Conformal band for Audio
@@ -3835,24 +3914,25 @@ class DeepfakeDetector:
                 calibrated_prob = round(float(raw_risk), 4)
 
             # Optional Neural Audio Backbone Fusion (Wav2Vec2 / EnhancedAudioFusionNet)
+            dsp_fake_score = calibrated_prob
+            window_info = {}
             neural_fake_prob = None
             audio_backbone = "DSP_6D_SLIDING_WINDOW"
             fusion_ckpt = Path(getattr(self, "custom_dir", "")) / "audio_fusionnet.pt"
             if os.environ.get("ENABLE_NEURAL_AUDIO_MODEL", "0") == "1" or (
                 Path(getattr(self, "custom_dir", "")) / "audio_wav2vec2" / "config.json"
             ).exists():
-                y_sig, sr_sig = AudioForensicAnalyzer.load_audio_signal(str(audio_path))
-                neural_fake_prob = self._predict_neural_audio(y_sig, sr_sig)
+                neural_fake_prob = self._predict_neural_audio(*decoded_audio, window_info=window_info)
                 if neural_fake_prob is not None:
                     calibrated_prob = round(float(0.60 * neural_fake_prob + 0.40 * calibrated_prob), 4)
                     audio_backbone = "WAV2VEC2_HYBRID_FUSION"
-            elif fusion_ckpt.exists():
-                y_sig, sr_sig = AudioForensicAnalyzer.load_audio_signal(str(audio_path))
-                neural_fake_prob = self._predict_fusionnet_audio(y_sig, sr_sig, audio_metrics)
+            if neural_fake_prob is None and fusion_ckpt.exists():
+                neural_fake_prob = self._predict_fusionnet_audio(*decoded_audio, audio_metrics)
                 if neural_fake_prob is not None:
                     calibrated_prob = round(float(0.35 * neural_fake_prob + 0.65 * calibrated_prob), 4)
                     audio_backbone = "ENHANCED_FUSIONNET_HYBRID"
 
+            pre_guard_score = calibrated_prob
             # Re-enforce deterministic physical/forensic safety bounds after neural fusion
             if audio_metrics.get("is_non_speech", False):
                 calibrated_prob = min(0.28, round(float(calibrated_prob), 4))
@@ -3972,6 +4052,10 @@ class DeepfakeDetector:
                 "is_telephony_bandlimited": bool(audio_metrics.get("is_telephony_bandlimited", False)),
                 "is_non_speech": bool(audio_metrics.get("is_non_speech", False)),
                 "mic_channel_score": mic_score,
+                "dsp_fake_score": dsp_fake_score,
+                "pre_guard_score": pre_guard_score,
+                "final_fake_score": calibrated_prob,
+                "wav2vec2_windows": window_info or None,
                 "neural_fake_prob": round(float(neural_fake_prob), 4) if neural_fake_prob is not None else None,
                 "audio_backbone": audio_backbone,
             }

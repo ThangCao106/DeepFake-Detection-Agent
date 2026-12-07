@@ -148,7 +148,7 @@ class HumanVideoTemporalBranch:
         if not video_path or not os.path.exists(str(video_path)) or LipSyncTemporalAnalyzer is None:
             return None, None, None
         res = LipSyncTemporalAnalyzer().analyze(str(video_path), max_frames=self.num_frames)
-        corr = res.get("df26_lipsync_correlation")
+        corr = res.get("visual_roi_continuity")
         jitter = res.get("temporal_jitter_score")
         if corr is None:
             return None, None, res
@@ -267,12 +267,14 @@ class HumanMultiModalDetector:
                 "file_verified_on_disk": file_exists,
             }
         else:  # video
-            _, lipsync_corr, ls_meta = self.video_branch.extract_temporal_lipsync(str(media_path) if file_exists else None)
+            _, visual_continuity, ls_meta = self.video_branch.extract_temporal_lipsync(str(media_path) if file_exists else None)
             jitter_val = ls_meta.get("temporal_jitter_score") if isinstance(ls_meta, dict) else None
             indicators = {
-                "df26_lipsync_correlation": lipsync_corr,
+                "df26_lipsync_correlation": None,
+                "visual_roi_continuity": visual_continuity,
+                "av_sync_status": "NOT_MEASURED",
                 "microexpression_temporal_jitter": jitter_val,
-                "lipsync_desync": bool(ls_meta.get("lipsync_desync", False)) if isinstance(ls_meta, dict) else False,
+                "lipsync_desync": None,
                 "file_verified_on_disk": file_exists,
             }
 

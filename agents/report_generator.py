@@ -69,7 +69,7 @@ def generate_academic_daily_docx(state: Dict[str, Any], output_path: str) -> str
     fpr = state.get("false_positive_rate", 0.029)
     loss = state.get("train_loss", 0.08)
     corneal = state.get("corneal_asymmetry_avg", 0.118)
-    lipsync = state.get("lipsync_correlation_avg", 0.945)
+    lipsync = state.get("lipsync_correlation_avg")
     retrains = state.get("retrain_attempts", 0)
 
     doc = docx.Document()
@@ -219,7 +219,7 @@ def generate_academic_daily_docx(state: Dict[str, Any], output_path: str) -> str
     bp2 = doc.add_paragraph(style='List Bullet')
     r = bp2.add_run("Độ tương quan đồng bộ khẩu hình - âm thanh (LipSync DF26 Correlation): ")
     r.bold = True
-    bp2.add_run(f"Đạt {lipsync} (Độ khớp khẩu hình chính xác cao, vạch trần các video lồng tiếng deepfake).")
+    bp2.add_run("Chưa đo." if lipsync is None else str(lipsync))
 
     bp3 = doc.add_paragraph(style='List Bullet')
     r = bp3.add_run("Số chu kỳ tinh chỉnh thích ứng tự phục hồi (Adaptive Retrain Loops): ")
