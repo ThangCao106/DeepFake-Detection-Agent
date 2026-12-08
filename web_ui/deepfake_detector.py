@@ -32,6 +32,7 @@ except Exception:
     ForensicFactManifest = None
 
 import cv2
+from forensics_kernel import live_faces
 
 # Platform AI Disclosure / Watermark OCR Engine
 try:
@@ -3071,6 +3072,27 @@ class DeepfakeDetector:
     # Alias for API compatibility
     predict_image = predict
 
+    def _score_live_face_crops(self, crops):
+        fake_classes = [int(idx) for idx, label in self.model.config.id2label.items()
+                        if str(label).strip().lower() in {"fake", "deepfake", "synthetic"}]
+        if len(fake_classes) != 1:
+            raise ValueError("Face classifier has no unique fake class")
+        scores = []
+        with torch.inference_mode():
+            for start in range(0, len(crops), 8):
+                inputs = self.processor(images=crops[start:start+8], return_tensors="pt")
+                inputs = {key: value.to(self.device) for key, value in inputs.items()}
+                probabilities = self.model(**inputs).logits.softmax(dim=-1)
+                scores.extend(probabilities[:, fake_classes[0]].cpu().tolist())
+        return scores
+
+    def predict_live_faces(self, samples):
+        detector = live_faces.make_face_detector()
+        if detector is None:
+            raise RuntimeError("YuNet face detector is unavailable")
+        return live_faces.assess_faces(samples, lambda frame: live_faces.face_boxes(detector, frame),
+                                       self._score_live_face_crops)
+
     def predict_video(self, video_path, window_duration_sec=7.0, max_frames=12, routing_mode="auto"):
         """
         SARAAB-Inspired Short-Clip Temporal Window Video Deepfake Detector.
@@ -3084,6 +3106,12 @@ class DeepfakeDetector:
             return {"error": "Video file not found"}
 
         try:
+            if live_faces.is_live_video(video_path, routing_mode):
+                samples = live_faces.video_samples(video_path, max_frames)
+                try:
+                    return self.predict_live_faces(samples)
+                finally:
+                    samples.close()
             import cv2
             cap = cv2.VideoCapture(video_path)
             if not cap.isOpened():

@@ -358,6 +358,15 @@ def download_with_ytdlp(url: str, dest_dir: str) -> Dict[str, Any]:
                         "error": "Tệp đã được tải nhưng không tìm thấy trên đĩa lưu trữ."
                     }
 
+            if (is_live or info.get("is_live") or info.get("was_live") or
+                    info.get("live_status") in {"is_live", "was_live", "post_live"}):
+                # Carry the extractor's live/replay metadata through filepath-only API clients.
+                name = os.path.basename(actual_filepath)
+                marked = os.path.join(os.path.dirname(actual_filepath), "social_live_" + name.removeprefix("social_"))
+                if marked != actual_filepath:
+                    os.replace(actual_filepath, marked)
+                    actual_filepath = marked
+
             filename = os.path.basename(actual_filepath)
             media_type = get_media_type_from_filename(filename)
             filesize = os.path.getsize(actual_filepath) if os.path.exists(actual_filepath) else 0

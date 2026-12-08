@@ -319,6 +319,11 @@
 
         const data = res.result;
         const det = data.detection_result || {};
+        if (det.live_face_assessment) {
+            if (activeOverlayCard) activeOverlayCard.remove();
+            showToast(det.summary, "info");
+            return;
+        }
         const label = det.label || "Realism";
         const isFake = label === "Deepfake" || label === "Fake";
         const conf = det.confidence ? (det.confidence * 100).toFixed(1) : "95.0";

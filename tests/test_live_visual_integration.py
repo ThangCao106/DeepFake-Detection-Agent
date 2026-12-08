@@ -53,6 +53,17 @@ def exercise():
             response = client.post(url, json={"frames": frames})
             assert response.status_code == 200, response.data
             assert abs(response.json["score"] - expected["score"]) < 1e-6
+        face_window = client.post(url, json={"frames": frames[:1], "routing_mode": "call"})
+        assert face_window.status_code == 200, face_window.data
+        assert face_window.json["label"] == "INSUFFICIENT_EVIDENCE"
+        assert "forensic_certificate" not in face_window.json
+        recording = client.post("/api/analyze", json={"filepath": str(media), "routing_mode": "live",
+                                                       "source_url": "fixture", "language": "vi"})
+        assert recording.status_code == 200, recording.data
+        result = recording.json["detection_result"]
+        assert result["analysis_mode"] == "LIVE_FACE_REGIONS" and result["source_url"] == "fixture"
+        assert recording.json["explanation"] == result["summary"]
+        assert "forensic_certificate" not in result and "confidence" not in result
         assert client.post(url, json={"frames": frames[::-1]}).status_code == 400
         assert client.post(url, json={"frames": frames[:1]}).json["status"] == "INSUFFICIENT_EVIDENCE"
         with patch.object(detector, "visual_candidate", None), patch.object(detector, "visual_candidate_status", "NOT_CONFIGURED"):

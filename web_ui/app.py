@@ -38,6 +38,7 @@ if project_root not in sys.path:
 
 from agent_system import DeepfakeDetectionOrchestrator
 from config import Config
+from forensics_kernel import live_faces
 
 try:
     from url_downloader import download_media_from_url
@@ -909,6 +910,13 @@ def get_shared_detector():
 
 
 
+def get_live_face_detector():
+    # The orchestrator already owns a loaded ViT on web workers where it is enabled.
+    if orchestrator is not None:
+        return orchestrator.detection_tool.detector
+    return get_shared_detector()
+
+
 # Global store for latest detection result to support forensic dispute & follow-up questions
 latest_global_detection_result = None
 
@@ -920,6 +928,8 @@ def generate_forensic_answer(question: str, detection_result: dict = None, langu
     """
     global latest_global_detection_result
     det = detection_result or latest_global_detection_result or {}
+    if det.get('live_face_assessment'):
+        return live_faces.describe(det, language)
     cert = det.get('forensic_certificate') or det.get('certificate') or {}
     ev = cert.get('multi_dimensional_evidence') or det.get('multi_dimensional_evidence') or {}
     
@@ -1065,7 +1075,18 @@ def execute_analysis_pipeline(filepath: str, user_query: str = "", language: str
     Core detection & analysis engine supporting both WebSocket background tasks and REST API fallback.
     Returns: (detection_result_dict, explanation_str)
     """
-    global orchestrator
+    global orchestrator, latest_global_detection_result
+    if live_faces.is_live_video(filepath, routing_mode):
+        result = get_live_face_detector().predict_video(filepath, routing_mode=routing_mode)
+        if "error" in result:
+            return result, str(result["error"])
+        if source_url:
+            result["source_url"] = source_url
+        summary = live_faces.describe(result, language)
+        result["summary"] = summary
+        latest_global_detection_result = result
+        return result, summary
+
     if orchestrator is None:
         init_orchestrator()
 
@@ -1183,7 +1204,6 @@ def execute_analysis_pipeline(filepath: str, user_query: str = "", language: str
                 else:
                     explanation += "Detected high-frequency energy decay and pixel gradient artifacts characteristic of synthetic diffusion or face manipulation."
 
-    global latest_global_detection_result
     latest_global_detection_result = detection_result
     return detection_result, explanation
 
@@ -1206,6 +1226,8 @@ def api_analyze():
 
     try:
         detection_result, explanation = execute_analysis_pipeline(filepath, user_query=user_query, language=language, routing_mode=routing_mode, source_url=source_url)
+        if 'error' in detection_result:
+            return jsonify(success=False, error=detection_result['error']), 422
         return jsonify({
             'success': True,
             'detection_result': detection_result,
@@ -1234,6 +1256,7 @@ def api_live_visual_window():
     frames = data.get("frames") if isinstance(data, dict) else None
     if not isinstance(frames, list) or not 1 <= len(frames) <= CONTEXT:
         return jsonify(error=f"Expected 1 to {CONTEXT} ordered frames from one shot"), 400
+    face_mode = str(data.get("routing_mode") or "").lower() in live_faces.LIVE_MODES
     times, features = [], []
     try:
         for item in frames:
@@ -1248,10 +1271,18 @@ def api_live_visual_window():
             with Image.open(io.BytesIO(base64.b64decode(encoded, validate=True))) as img:
                 if img.format not in {"JPEG", "PNG"} or img.width * img.height > 1920 * 1080:
                     raise ValueError("Expected a JPEG or PNG up to 2 megapixels")
-                features.append(frame_descriptor(np.asarray(img.convert("RGB"))[:, :, ::-1]))
+                bgr = np.ascontiguousarray(np.asarray(img.convert("RGB"))[:, :, ::-1])
+                features.append(bgr if face_mode else frame_descriptor(bgr))
             times.append(float(stamp))
     except (AttributeError, TypeError, KeyError, ValueError, OSError, binascii.Error, Image.DecompressionBombError) as exc:
         return jsonify(error=f"Invalid frame window: {exc}"), 400
+    if face_mode:
+        try:
+            result = get_live_face_detector().predict_live_faces(zip(times, features))
+            result["summary"] = live_faces.describe(result, data.get("language", "en"))
+            return jsonify(result)
+        except (RuntimeError, ValueError) as exc:
+            return jsonify(error=str(exc)), 503
     det = get_shared_detector()
     candidate = getattr(det, "visual_candidate", None)
     if candidate is None:
@@ -1893,6 +1924,9 @@ def handle_analyze_image(data):
         def background_analysis_task(sid, fpath, q, lang, rmode, surl):
             try:
                 detection_result, explanation = execute_analysis_pipeline(fpath, user_query=q, language=lang, routing_mode=rmode, source_url=surl)
+                if detection_result and 'error' in detection_result:
+                    socketio.emit('error', {'message': detection_result['error']}, to=sid)
+                    return
                 if detection_result:
                     socketio.emit('detection_result', detection_result, to=sid)
                 socketio.emit('agent_status', {
@@ -1933,7 +1967,7 @@ def handle_ask_question(data):
         
         answer = None
         global orchestrator
-        if orchestrator is not None:
+        if orchestrator is not None and not (detection_data or {}).get('live_face_assessment'):
             try:
                 if detection_data and not any(m.role == 'system' and m.metadata for m in orchestrator.memory.messages):
                     orchestrator.memory.add_message('system', 'Detection Result Context', metadata=detection_data)
@@ -1984,7 +2018,7 @@ def api_ask_question():
 
         answer = None
         global orchestrator
-        if orchestrator is not None:
+        if orchestrator is not None and not (detection_data or {}).get('live_face_assessment'):
             try:
                 if detection_data and not any(m.role == 'system' and m.metadata for m in orchestrator.memory.messages):
                     orchestrator.memory.add_message('system', 'Detection Result Context', metadata=detection_data)

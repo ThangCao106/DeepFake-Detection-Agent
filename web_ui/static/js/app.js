@@ -414,6 +414,8 @@ function handleFile(file) {
 function clearUpload() {
     uploadedFile = null;
     uploadedFilePath = null;
+    if (document.getElementById('liveFaceResult')) document.getElementById('liveFaceResult').hidden = true;
+    if (document.getElementById('liveFaceMode')) document.getElementById('liveFaceMode').checked = false;
     fileInput.value = '';
     if (urlInput) urlInput.value = '';
 
@@ -557,6 +559,11 @@ if (analyzeBtn) analyzeBtn.addEventListener('click', async () => {
 
         if (response.ok && data.success) {
             uploadedFilePath = data.filepath;
+            const faceRequested = document.getElementById('liveFaceMode')?.checked;
+            const isVideoUpload = data.media_type === 'video' || /\.(mp4|avi|mov|mkv|webm|flv)$/i.test(data.filename);
+            const routingMode = faceRequested && isVideoUpload ? 'live' : 'auto';
+            const faceResult = document.getElementById('liveFaceResult');
+            if (faceResult) faceResult.hidden = true;
             analyzeBtn.innerHTML = '<span class="btn-icon">🔍</span> Analyzing...';
             resultsCard.style.display = 'none';
 
@@ -587,7 +594,7 @@ if (analyzeBtn) analyzeBtn.addEventListener('click', async () => {
             }
 
             // Kích hoạt Generative UI Multi-Agent Stepper trực quan thời gian thực
-            if (typeof startGenUiAgentStepper === 'function') {
+            if (routingMode === 'auto' && !data.filename?.startsWith('social_live_') && typeof startGenUiAgentStepper === 'function') {
                 startGenUiAgentStepper();
             }
 
@@ -612,6 +619,7 @@ if (analyzeBtn) analyzeBtn.addEventListener('click', async () => {
                 filepath: uploadedFilePath,
                 query: '',
                 language: currentLang,
+                routing_mode: routingMode,
                 source_url: rawUrl || ''
             });
 
@@ -628,6 +636,7 @@ if (analyzeBtn) analyzeBtn.addEventListener('click', async () => {
                                 filepath: uploadedFilePath,
                                 query: '',
                                 language: currentLang,
+                                routing_mode: routingMode,
                                 source_url: rawUrl || ''
                             })
                         });
@@ -1129,6 +1138,22 @@ let latestDetectionResult = null;
 const originalDisplayResults = displayResults;
 displayResults = function (data) {
     latestDetectionResult = data;
+    const faceResult = document.getElementById('liveFaceResult');
+    if (data.live_face_assessment) {
+        resultsCard.style.display = 'none';
+        document.getElementById('forensicCertCard').style.display = 'none';
+        resetGenUiStepper();
+        const stepper = document.getElementById('genUiAgentStepper');
+        if (stepper) stepper.style.display = 'none';
+        if (faceResult) {
+            faceResult.textContent = data.summary;
+            faceResult.hidden = false;
+        }
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = TRANSLATIONS[currentLang].analyze_btn;
+        return;
+    }
+    if (faceResult) faceResult.hidden = true;
     originalDisplayResults(data);
     if (typeof populateGenUiArtifacts === 'function') {
         populateGenUiArtifacts(data);
@@ -1566,6 +1591,10 @@ function formatAgentChatSummary(text, data, lang = currentLang) {
 let lastRenderedCertId = null;
 
 function displayExplanation(text) {
+    if (latestDetectionResult?.live_face_assessment) {
+        addAgentMessage(text);
+        return;
+    }
     const certId = (latestDetectionResult && latestDetectionResult.forensic_certificate && latestDetectionResult.forensic_certificate.certificate_id) || null;
     if (certId && certId === lastRenderedCertId) {
         console.log('[Deduplication] Certificate', certId, 'already rendered in chat. Skipping duplicate card.');

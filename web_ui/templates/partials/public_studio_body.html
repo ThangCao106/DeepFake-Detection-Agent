@@ -86,11 +86,18 @@
                             Direct Media</span>
                     </div>
 
+                    <label for="liveFaceMode">
+                        <input type="checkbox" id="liveFaceMode">
+                        <span data-copy-vi="Phân tích vùng mặt trong bản ghi livestream hoặc cuộc gọi" data-copy-en="Analyze faces in a livestream or call recording">Analyze faces in a livestream or call recording</span>
+                    </label>
+
                     <!-- Analyze Button -->
                     <button class="btn btn-primary" id="analyzeBtn" disabled>
                         <span class="btn-icon">🔍</span>
                         <span id="analyzeBtnText" data-i18n="analyze_btn">Analyze Media</span>
                     </button>
+
+                    <p id="liveFaceResult" role="status" hidden style="white-space: pre-line;"></p>
 
                     <!-- Auditable Forensic Certificate Section (Immediately Below Analyze Media) -->
                     <div class="forensic-cert-card genui-artifact-card gold-border" id="forensicCertCard"

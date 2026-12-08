@@ -644,6 +644,14 @@ class _CallAndLiveGuardianScreenState extends State<CallAndLiveGuardianScreen> w
   }
 
   Widget _buildResultCard(Map<String, dynamic> det) {
+    if (det['live_face_assessment'] != null) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(det['summary'] as String),
+        ),
+      );
+    }
     final label = det['label'] ?? 'Chân thật';
     final isFake = label.toString().toLowerCase().contains('fake') ||
         label.toString().toLowerCase().contains('deepfake');

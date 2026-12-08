@@ -125,6 +125,16 @@ class DeepTraceShareViewController: UIViewController {
                     return
                 }
 
+                defer {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+                        self?.extensionContext?.completeRequest(returningItems: [], completionHandler: nil)
+                    }
+                }
+                if det["live_face_assessment"] != nil, let summary = det["summary"] as? String {
+                    self?.updateStatus(summary, color: .label)
+                    return
+                }
+
                 let risk = det["composite_risk_score"] as? Double ?? 0.0
                 let certId = det["certificate_id"] as? String ?? "CERT-DT-LIVE"
                 let isFake = risk >= 0.7318
@@ -135,17 +145,14 @@ class DeepTraceShareViewController: UIViewController {
 
                 self?.updateStatus(msg, isError: isFake)
 
-                DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
-                    self?.extensionContext?.completeRequest(returningItems: [], completionHandler: nil)
-                }
             }
         }.resume()
     }
 
-    private func updateStatus(_ text: String, isError: Bool = false) {
+    private func updateStatus(_ text: String, isError: Bool = false, color: UIColor? = nil) {
         if let label = self.view.viewWithTag(101) as? UILabel {
             label.text = text
-            label.textColor = isError ? .systemRed : .systemGreen
+            label.textColor = color ?? (isError ? .systemRed : .systemGreen)
         }
     }
 }

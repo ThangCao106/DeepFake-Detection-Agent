@@ -787,6 +787,15 @@ public class DeepTraceOverlayService extends Service {
                                     String aResp = as.hasNext() ? as.next() : "";
                                     JSONObject aJson = new JSONObject(aResp);
                                     JSONObject det = aJson.optJSONObject("detection_result");
+                                    if (det != null && det.has("live_face_assessment")) {
+                                        String summary = det.optString("summary");
+                                        new Handler(Looper.getMainLooper()).post(() -> {
+                                            verdictText.setText(summary);
+                                            setVerdictBgColor(Color.parseColor("#475569"));
+                                        });
+                                        success = true;
+                                        break;
+                                    }
                                     if (det != null) {
                                         double risk = det.optDouble("composite_risk_score", 0.0);
                                         boolean isFake = risk >= 0.5 || det.optString("label", "").toLowerCase().contains("fake");
