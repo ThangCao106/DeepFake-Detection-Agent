@@ -18,7 +18,10 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if __name__ == "__main__":
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from crawler.drive_target import DEFAULT_TARGET_FOLDER_ID, configured_folder_id, drive_mount_path
+from crawler.drive_target import (
+    DEFAULT_TARGET_FOLDER_ID, DriveFolderAccessError, configured_folder_id,
+    drive_mount_path, require_writable_drive_folder,
+)
 
 # Local storage fallback directory if GDrive credentials are not configured
 DEFAULT_LOCAL_STORAGE = str(PROJECT_ROOT / "report_colab" / "gdrive_storage")
@@ -101,8 +104,36 @@ class DiskGuardAgent:
         return purged_bytes, purged_files
 
 
+def build_service_account_drive(raw_input, *, scope="https://www.googleapis.com/auth/drive"):
+    """Build a Drive client from a service account JSON object, file or base64 secret."""
+    import base64
+    from google.oauth2 import service_account
+    from googleapiclient.discovery import build
+
+    info = raw_input
+    if isinstance(raw_input, str):
+        value = raw_input.strip()
+        if value[:1] in ("'", '"') and value[-1:] == value[:1]:
+            value = value[1:-1].strip()
+        if value.startswith("{"):
+            info = json.loads(value)
+        elif os.path.isfile(value):
+            with open(value, encoding="utf-8") as stream:
+                info = json.load(stream)
+        else:
+            try:
+                info = json.loads(base64.b64decode(value))
+            except (ValueError, UnicodeError) as exc:
+                raise ValueError("GDRIVE_CREDENTIALS_JSON must contain service account JSON, "
+                                 "a JSON path or base64 JSON, not a folder ID.") from exc
+    if not isinstance(info, dict) or not info.get("client_email"):
+        raise ValueError("GDRIVE_CREDENTIALS_JSON is missing the service account client_email")
+    creds = service_account.Credentials.from_service_account_info(info, scopes=[scope])
+    return build("drive", "v3", credentials=creds), info["client_email"]
+
+
 class GDriveSyncAgent:
-    def __init__(self, credentials_json=None, base_folder_name="Thread_Data"):
+    def __init__(self, credentials_json=None, base_folder_name="Thread_Data", *, require_writable=False):
         self.base_folder_name = base_folder_name
         self.credentials_json = credentials_json or os.environ.get("GDRIVE_CREDENTIALS_JSON")
         self.target_folder_id = configured_folder_id()
@@ -114,12 +145,14 @@ class GDriveSyncAgent:
         self._upload_lock = threading.Lock()
         self._cached_daily_folders = {}
         
-        self._initialize_service()
+        self._initialize_service(require_writable)
 
-    def _initialize_service(self):
+    def _initialize_service(self, require_writable=False):
         """Initializes Google Drive connection via Colab Direct Mount or API v3, else uses local structured storage."""
         mount = drive_mount_path(self.target_folder_id)
         if mount.is_dir():
+            if require_writable and not os.access(mount, os.W_OK | os.X_OK):
+                raise DriveFolderAccessError(f"Mounted Drive folder {self.target_folder_id} is read-only.")
             self.colab_mount_path = str(mount)
             self.use_mock_storage = False
             self.sync_mode = "COLAB_DIRECT_MOUNT"
@@ -130,78 +163,63 @@ class GDriveSyncAgent:
             os.environ.get("GDRIVE_REFRESH_TOKEN") 
             or os.environ.get("GOOGLE_REFRESH_TOKEN")
         )
+        oauth_failure = None
         if oauth_token and oauth_token.strip():
             try:
                 from crawler.oauth_gdrive_sync import get_oauth_drive_service
-                self.service = get_oauth_drive_service(oauth_token)
-                self.use_mock_storage = False
-                self.sync_mode = "API_USER_OAUTH"
-                print("[GDrive Sync] [AUTH SUCCESS] Connected to Google Drive API via User OAuth (Utilizing User's 5 TB Quota)!")
-                print(f"[GDrive Sync] [FOLDER] Target Drive Folder ID: {self.target_folder_id}")
-                print(f"[GDrive Sync] [URL] https://drive.google.com/drive/folders/{self.target_folder_id}")
-                return
-            except Exception as e:
-                err_msg = f"User OAuth initialization failed: {e}"
-                print(f"[GDrive Sync] [OAUTH NOTICE] {err_msg}. Falling back to Service Account check...")
+                oauth_service = get_oauth_drive_service(oauth_token)
+            except Exception as exc:
+                oauth_failure = exc
+                print("[GDrive Sync] User OAuth initialization failed. Checking the configured service account.")
+            else:
+                try:
+                    if require_writable:
+                        require_writable_drive_folder(oauth_service, self.target_folder_id, "GDRIVE_REFRESH_TOKEN")
+                except DriveFolderAccessError as exc:
+                    if not self.credentials_json:
+                        raise
+                    oauth_failure = exc
+                    print(f"[GDrive Sync] {exc} Checking the configured service account for this folder.")
+                else:
+                    self.service = oauth_service
+                    self.use_mock_storage = False
+                    self.sync_mode = "API_USER_OAUTH"
+                    print(f"[GDrive Sync] User OAuth selected: https://drive.google.com/drive/folders/{self.target_folder_id}")
+                    return
 
         # 3. Check if Google Drive Service Account Credentials JSON is provided (Priority 2: Shared Drive or Bot Auth)
         if self.credentials_json:
             try:
-                import base64
-                from google.oauth2 import service_account
-                from googleapiclient.discovery import build
-
-                creds_dict = None
-                raw_input = self.credentials_json
-
-                if isinstance(raw_input, dict):
-                    creds_dict = raw_input
-                elif isinstance(raw_input, str):
-                    clean_str = raw_input.strip()
-                    # Strip wrapping single/double quotes if added accidentally
-                    if (clean_str.startswith('"') and clean_str.endswith('"')) or (clean_str.startswith("'") and clean_str.endswith("'")):
-                        clean_str = clean_str[1:-1].strip()
-
-                    if os.path.isfile(clean_str):
-                        with open(clean_str, "r", encoding="utf-8") as cf:
-                            creds_dict = json.load(cf)
-                    elif clean_str.startswith("{"):
-                        creds_dict = json.loads(clean_str)
-                    else:
-                        # Attempt Base64 decode
-                        try:
-                            decoded = base64.b64decode(clean_str).decode("utf-8").strip()
-                            if decoded.startswith("{"):
-                                creds_dict = json.loads(decoded)
-                        except Exception:
-                            pass
-
-                if creds_dict and isinstance(creds_dict, dict) and "client_email" in creds_dict:
-                    creds = service_account.Credentials.from_service_account_info(
-                        creds_dict, scopes=['https://www.googleapis.com/auth/drive']
-                    )
-                    self.service = build('drive', 'v3', credentials=creds)
-                    self.use_mock_storage = False
-                    self.sync_mode = "API_SERVICE_ACCOUNT"
-                    bot_email = creds_dict.get("client_email", "service_account_bot")
-                    print(f"[GDrive Sync] [AUTH SUCCESS] Connected to Google Drive API via Service Account: {bot_email}")
-                    print(f"[GDrive Sync] [SA QUOTA NOTE] Service Accounts have 0 MB quota in personal 'Drive của tôi'. For personal folders, supply GDRIVE_REFRESH_TOKEN to use your 5 TB quota.")
-                    if self.target_folder_id:
-                        print(f"[GDrive Sync] [FOLDER] Target Folder ID: {self.target_folder_id}")
-                        print(f"[GDrive Sync] [URL] https://drive.google.com/drive/folders/{self.target_folder_id}")
-                    else:
-                        print("[GDrive Sync] [NOTICE] GDRIVE_TARGET_FOLDER_ID not set. Data will be written to Service Account root drive.")
-                    return
+                service, bot_email = build_service_account_drive(self.credentials_json)
+                if require_writable:
+                    folder = require_writable_drive_folder(service, self.target_folder_id, "GDRIVE_CREDENTIALS_JSON")
+                    if not folder.get("driveId"):
+                        raise DriveFolderAccessError("This folder is in My Drive. Use user OAuth with "
+                                                    "write access; service accounts cannot own uploaded files.")
+                self.service = service
+                self.use_mock_storage = False
+                self.sync_mode = "API_SERVICE_ACCOUNT"
+                print(f"[GDrive Sync] [AUTH SUCCESS] Connected to Google Drive API via Service Account: {bot_email}")
+                print(f"[GDrive Sync] [SA QUOTA NOTE] Service Accounts have 0 MB quota in personal 'Drive của tôi'. For personal folders, supply GDRIVE_REFRESH_TOKEN to use your 5 TB quota.")
+                if self.target_folder_id:
+                    print(f"[GDrive Sync] [FOLDER] Target Folder ID: {self.target_folder_id}")
+                    print(f"[GDrive Sync] [URL] https://drive.google.com/drive/folders/{self.target_folder_id}")
                 else:
-                    raw_len = len(str(self.credentials_json))
-                    hint = ""
-                    if raw_len in [23, 33, 44] and not str(self.credentials_json).strip().startswith("{"):
-                        hint = f" (CẢNH BÁO: Giá trị {raw_len} ký tự này có vẻ là Google Drive Folder ID chứ không phải Service Account JSON key. Cần dán toàn bộ nội dung file JSON vào secret GDRIVE_CREDENTIALS_JSON)"
-                    err_msg = f"GDRIVE_CREDENTIALS_JSON is provided ({raw_len} chars) but failed to parse as valid Service Account JSON.{hint}"
-                    print(f"[GDrive Sync] [SA NOTICE] {err_msg}")
+                    print("[GDrive Sync] [NOTICE] GDRIVE_TARGET_FOLDER_ID not set. Data will be written to Service Account root drive.")
+                return
             except Exception as e:
+                if require_writable:
+                    if oauth_failure is not None:
+                        raise RuntimeError(f"No configured identity could write to {self.target_folder_id}. "
+                                           f"User OAuth: {oauth_failure}. Service account: {e}") from e
+                    raise
                 err_msg = f"Google Drive Service Account init failed: {e}"
                 print(f"[GDrive Sync] [SA ERROR] {err_msg}")
+
+        if require_writable:
+            if oauth_failure is not None:
+                raise RuntimeError("Could not authenticate with GDRIVE_REFRESH_TOKEN") from oauth_failure
+            raise RuntimeError(f"No Drive credentials or writable mount configured for {self.target_folder_id}")
 
         print("[GDrive Sync] [NOTICE] Neither valid OAuth nor Service Account could connect. Falling back to local storage structure.")
         if os.environ.get("GITHUB_ACTIONS") == "true":

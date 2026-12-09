@@ -26,7 +26,7 @@ try:
 except Exception:
     pass
 
-from crawler.drive_target import configured_folder_id
+from crawler.drive_target import DriveFolderAccessError, configured_folder_id, require_writable_drive_folder
 
 
 def run_test():
@@ -54,23 +54,70 @@ def run_test():
         print(f"❌ Failed to initialize Google Drive service: {e}")
         sys.exit(1)
 
+    oauth_email = report_oauth_identity(service)
     try:
         file_id = verify_upload(service, target_folder_id)
+    except DriveFolderAccessError as exc:
+        credentials = os.environ.get("GDRIVE_CREDENTIALS_JSON")
+        if credentials:
+            check_folder_as_bot(credentials, target_folder_id, oauth_email)
+        sys.exit(f"User OAuth upload failed: {exc}")
     except Exception as exc:
         sys.exit(f"Drive verification failed: {exc}")
     print(f"Verified upload and readback: https://drive.google.com/open?id={file_id}")
 
 
+def report_oauth_identity(service):
+    """Show enough of the OAuth email to recognize the account in an Actions log."""
+    try:
+        about = service.about().get(fields="user(emailAddress)").execute(num_retries=2)
+        email = about.get("user", {}).get("emailAddress", "")
+        local, sep, domain = email.rpartition("@")
+        if sep and local and domain:
+            print(f"Google account used by GDRIVE_REFRESH_TOKEN: {local[:2]}***@{domain}")
+            return email
+    except Exception:
+        pass
+    print("Drive did not return the OAuth account email. Continuing the folder test.")
+    return None
+
+
+def check_folder_as_bot(credentials, folder_id, oauth_email):
+    """Cross-check only the target metadata. A bot lookup cannot pass the OAuth upload test."""
+    from googleapiclient.errors import HttpError
+    from crawler.gdrive_sync import build_service_account_drive
+
+    try:
+        bot, _ = build_service_account_drive(credentials, scope="https://www.googleapis.com/auth/drive.metadata.readonly")
+        folder = bot.files().get(
+            fileId=folder_id, supportsAllDrives=True, fields="id,mimeType,trashed,driveId,owners(emailAddress)",
+        ).execute(num_retries=2)
+    except HttpError as exc:
+        print(f"Service account lookup of the configured ID returned HTTP {exc.resp.status}. "
+              "Compare the folder ID in the owner's Copy link with the workflow target.")
+        return
+    except Exception:
+        print("Could not complete the comparison using GDRIVE_CREDENTIALS_JSON.")
+        return
+    if folder.get("id") != folder_id or folder.get("mimeType") != "application/vnd.google-apps.folder" or folder.get("trashed"):
+        print("The configured ID does not identify an active dataset folder for the service account.")
+        return
+    location = "shared drive" if folder.get("driveId") else "My Drive"
+    print(f"Service account confirmed the target folder ID in {location}.")
+    owners = {owner["emailAddress"].casefold() for owner in folder.get("owners", []) if owner.get("emailAddress")}
+    if owners and oauth_email:
+        if oauth_email.casefold() in owners:
+            print("The OAuth user owns this folder. Check that the app's Drive grant covers this folder.")
+        else:
+            print("The OAuth user differs from the folder owner. Check the masked user's Editor access "
+                  "and the app's Drive grant, or authorize the OAuth client as the owner.")
+
+
 def verify_upload(service, target_folder_id):
     from googleapiclient.http import MediaIoBaseUpload
 
+    require_writable_drive_folder(service, target_folder_id, "GDRIVE_REFRESH_TOKEN")
     files = service.files()
-    info = files.get(fileId=target_folder_id, fields="id,mimeType,trashed,capabilities(canAddChildren)",
-                     supportsAllDrives=True).execute()
-    if (info["id"] != target_folder_id or info["mimeType"] != "application/vnd.google-apps.folder"
-            or info.get("trashed") or not info.get("capabilities", {}).get("canAddChildren")):
-        raise PermissionError(f"Drive folder {target_folder_id} is unavailable for uploads")
-
     payload = f"Drive sync check {datetime.now(timezone.utc).isoformat()}".encode("utf-8")
     with io.BytesIO(payload) as stream:
         uploaded = files.create(

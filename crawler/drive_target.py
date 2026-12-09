@@ -27,3 +27,36 @@ def configured_folder_id(folder_id=None):
 def drive_mount_path(folder_id=None):
     """DriveFS exposes shortcut targets by ID, independent of their display name."""
     return COLAB_DRIVE / ".shortcut-targets-by-id" / configured_folder_id(folder_id)
+
+
+class DriveFolderAccessError(PermissionError):
+    """The configured identity cannot access the dataset root for uploads."""
+
+
+def require_writable_drive_folder(service, folder_id, identity):
+    from googleapiclient.errors import HttpError
+
+    hint = (f"Check https://drive.google.com/drive/folders/{folder_id} and grant Editor "
+            f"access to the Google account used by {identity}, or authorize that account for this folder.")
+    try:
+        folder = service.files().get(
+            fileId=folder_id, supportsAllDrives=True,
+            fields="id,mimeType,trashed,driveId,capabilities(canAddChildren)",
+        ).execute(num_retries=3)
+    except HttpError as exc:
+        if exc.resp.status == 404:
+            raise DriveFolderAccessError(f"Google Drive 404: folder missing or invisible to {identity}. {hint}") from exc
+        details = exc.error_details
+        if exc.resp.status == 403 and isinstance(details, list) and any(
+            isinstance(item, dict) and item.get("reason") in {"insufficientFilePermissions", "insufficientPermissions"}
+            for item in details
+        ):
+            raise DriveFolderAccessError(f"Google Drive 403: {identity} lacks folder or OAuth permissions. {hint}") from exc
+        raise
+    if folder.get("id") != folder_id or folder.get("mimeType") != "application/vnd.google-apps.folder":
+        raise ValueError(f"Drive target {folder_id} must identify the dataset folder itself.")
+    if folder.get("trashed"):
+        raise ValueError(f"Drive folder {folder_id} is in the trash.")
+    if not folder.get("capabilities", {}).get("canAddChildren"):
+        raise DriveFolderAccessError(f"Drive folder {folder_id} is visible but disallows uploads. {hint}")
+    return folder

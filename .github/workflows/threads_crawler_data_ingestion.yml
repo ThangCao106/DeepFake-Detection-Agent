@@ -86,17 +86,12 @@ jobs:
           echo "   Chỉ tiêu: Images=$CRAWL_NUM_IMAGES | Videos=$CRAWL_NUM_VIDEOS | Audios=$CRAWL_NUM_AUDIOS | Fakes=$CRAWL_NUM_FAKES"
           echo "   Vault-Only Mode: $THREADS_VAULT_ONLY"
           echo "=========================================================================="
-          # Option C & B: Pre-prime Vietnamese Real Face Vault with authentic human portraits
-          if [ "$THREADS_VAULT_ONLY" != "true" ] && [ "$CRAWL_NUM_IMAGES" -gt 0 ]; then
-            python scripts/populate_vietnamese_real_vault.py --target 150 --workers 2 || true
-          fi
-          
           python crawler/daily_pentest_pipeline.py \
             --images "$CRAWL_NUM_IMAGES" \
             --videos "$CRAWL_NUM_VIDEOS" \
             --audios "$CRAWL_NUM_AUDIOS" \
             --fakes "$CRAWL_NUM_FAKES" \
-            --mode crawl_only
+            --mode crawl_only --prime-vault
 
       - name: 5. Commit and Push Updated Manifests & Reports
         env:

@@ -72,6 +72,16 @@ def exchange_refresh_token_for_access_token(refresh_token: str) -> str:
                 body = resp.json()
                 acc_token = body.get("access_token")
                 if acc_token:
+                    scopes = set((body.get("scope") or "").split())
+                    if "https://www.googleapis.com/auth/drive" in scopes:
+                        print("[OAuth] Drive grant: read/write on files accessible to the signed-in account.")
+                    elif "https://www.googleapis.com/auth/drive.file" in scopes:
+                        print("[OAuth] Drive grant: drive.file. Existing folders must also be authorized "
+                              "for this app, for example through Google Picker.")
+                    elif scopes:
+                        print("[OAuth] No Drive scope for uploading to a dataset folder in this grant.")
+                    else:
+                        print("[OAuth] The refresh response did not report granted scopes.")
                     print(f"[OAuth Engine] [TOKEN SUCCESS] Successfully refreshed Google Drive Access Token via {cfg['name']} ({cfg['client_id']})!")
                     return acc_token
             else:
