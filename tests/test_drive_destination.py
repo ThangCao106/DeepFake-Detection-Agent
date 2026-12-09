@@ -162,6 +162,37 @@ class DriveDestinationTests(unittest.TestCase):
                 self.assertIn(message, output.getvalue())
                 self.assertNotIn("sensitive-", output.getvalue())
 
+    def test_ci_rejects_access_only_token_before_building_drive(self):
+        from crawler.oauth_gdrive_sync import get_oauth_drive_service
+
+        with patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}, clear=True), patch("requests.post") as post:
+            for token in ("ya29.temporary", json.dumps({"access_token": "temporary"})):
+                with self.subTest(token=token), self.assertRaisesRegex(ValueError, "short-lived access token"):
+                    get_oauth_drive_service(token)
+            post.assert_not_called()
+
+    def test_drive_credentials_can_renew_after_initial_exchange(self):
+        from urllib.parse import parse_qs
+        from crawler.oauth_gdrive_sync import get_oauth_drive_service
+
+        env = {"GITHUB_ACTIONS": "true", "GDRIVE_CLIENT_ID": "own-client", "GDRIVE_CLIENT_SECRET": "own-secret"}
+        with patch.dict(os.environ, env, clear=True), patch("requests.post") as post, patch("googleapiclient.discovery.build") as build:
+            post.return_value.status_code = 200
+            post.return_value.json.return_value = {"access_token": "first", "expires_in": 3600}
+            get_oauth_drive_service(json.dumps({"refresh_token": "offline-grant", "access_token": "ya29.old"}))
+        creds = build.call_args.kwargs["credentials"]
+        self.assertIsNotNone(creds.expiry)
+        request = MagicMock()
+        request.return_value.status = 200
+        request.return_value.data = b'{"access_token":"renewed","expires_in":3600}'
+        creds.refresh(request)
+        self.assertEqual(creds.token, "renewed")
+        params = parse_qs(request.call_args.kwargs["body"].decode())
+        self.assertEqual(params["refresh_token"], ["offline-grant"])
+        self.assertEqual(params["client_id"], ["own-client"])
+        self.assertEqual(params["client_secret"], ["own-secret"])
+        self.assertEqual(request.call_args.kwargs["url"], "https://oauth2.googleapis.com/token")
+
     def test_preflight_preserves_transient_errors(self):
         from httplib2 import Response
         from googleapiclient.errors import HttpError

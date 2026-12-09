@@ -5,7 +5,7 @@ Enables uploading directly under the user's personal Google Drive quota (bypassi
 """
 
 import os
-import sys
+from datetime import datetime, timedelta, timezone
 import json
 try:
     from dotenv import load_dotenv
@@ -14,43 +14,36 @@ try:
 except Exception:
     pass
 
-import time
-from pathlib import Path
 import requests
 
-def exchange_refresh_token_for_access_token(refresh_token: str) -> str:
-    """
-    Exchanges OAuth2 refresh_token for an active access_token.
-    Supports Google OAuth Playground client, custom desktop client, and standard OAuth token endpoint.
-    """
+def _oauth_credentials(refresh_token: str):
+    """Exchange a grant and retain the client that can renew it during a job."""
+    from google.oauth2.credentials import Credentials
+
     token_url = "https://oauth2.googleapis.com/token"
-    clean_token = refresh_token.strip()
-    
-    # Remove surrounding quotes if user pasted with quotes
-    if (clean_token.startswith('"') and clean_token.endswith('"')) or (clean_token.startswith("'") and clean_token.endswith("'")):
-        clean_token = clean_token[1:-1].strip()
+    token = refresh_token.strip().strip("\"'").strip()
+    bundle = {}
+    if token.startswith("{"):
+        bundle = json.loads(token)
+        token = bundle.get("refresh_token") or bundle.get("access_token") or ""
+    if not token:
+        raise ValueError("Missing Google Drive OAuth token.")
 
-    # If the user pasted a raw JSON blob instead of just the token string:
-    if clean_token.startswith("{"):
-        try:
-            tjson = json.loads(clean_token)
-            clean_token = tjson.get("refresh_token") or tjson.get("access_token") or clean_token
-        except Exception:
-            pass
+    access_only = token.startswith("ya29.") or (bundle.get("access_token") and not bundle.get("refresh_token"))
+    if access_only:
+        if os.getenv("GITHUB_ACTIONS") == "true":
+            raise ValueError("GDRIVE_REFRESH_TOKEN contains a short-lived access token. "
+                             "Authorize offline access with the target Google account, then save the "
+                             "refresh_token and its matching GDRIVE_CLIENT_ID and GDRIVE_CLIENT_SECRET.")
+        print("[OAuth Engine] Using a short-lived access token for this session.")
+        return Credentials(token=token)
 
-    # Check if already a direct access token
-    if clean_token.startswith("ya29."):
-        print("[OAuth Engine] Input token detected as direct Google Access Token.")
-        return clean_token
-
-    # Candidate OAuth client IDs (Verified Google Cloud Project credentials)
     DEFAULT_CLIENT_ID = "691972060412-4ohemhnfujg29c9gp78mrs4m49r7ejkn.apps.googleusercontent.com"
     DEFAULT_CLIENT_SECRET = os.environ.get("GDRIVE_CLIENT_SECRET", "")
-
-    custom_client_id = os.environ.get("GDRIVE_CLIENT_ID") or DEFAULT_CLIENT_ID
-    custom_client_secret = os.environ.get("GDRIVE_CLIENT_SECRET") or DEFAULT_CLIENT_SECRET
-
     candidates = []
+    if bundle.get("client_id") and bundle.get("client_secret"):
+        candidates.append({"name": "OAuth credential bundle", "client_id": bundle["client_id"],
+                           "client_secret": bundle["client_secret"]})
     if os.environ.get("GDRIVE_CLIENT_ID"):
         candidates.append({"name": "Custom Repo Client", "client_id": os.environ.get("GDRIVE_CLIENT_ID"), "client_secret": os.environ.get("GDRIVE_CLIENT_SECRET")})
     candidates.append({"name": "Default Project Client", "client_id": DEFAULT_CLIENT_ID, "client_secret": DEFAULT_CLIENT_SECRET})
@@ -60,7 +53,7 @@ def exchange_refresh_token_for_access_token(refresh_token: str) -> str:
     for cfg in candidates:
         data = {
             "grant_type": "refresh_token",
-            "refresh_token": clean_token,
+            "refresh_token": token,
             "client_id": cfg["client_id"]
         }
         if cfg.get("client_secret"):
@@ -83,14 +76,24 @@ def exchange_refresh_token_for_access_token(refresh_token: str) -> str:
                     else:
                         print("[OAuth] The refresh response did not report granted scopes.")
                     print(f"[OAuth Engine] [TOKEN SUCCESS] Successfully refreshed Google Drive Access Token via {cfg['name']} ({cfg['client_id']})!")
-                    return acc_token
+                    expiry = None
+                    if body.get("expires_in") is not None:
+                        expiry = datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(seconds=int(body["expires_in"]))
+                    return Credentials(token=acc_token, expiry=expiry,
+                                       refresh_token=body.get("refresh_token") or token,
+                                       token_uri=token_url, client_id=cfg["client_id"],
+                                       client_secret=cfg.get("client_secret") or "")
             else:
-                err_text = resp.text.strip()
+                try:
+                    reason = resp.json().get("error", "")
+                except ValueError:
+                    reason = ""
+                err_text = reason if reason in {"invalid_grant", "invalid_client", "unauthorized_client", "invalid_scope",
+                                                "invalid_request", "access_denied"} else "token exchange failed"
                 error_logs.append(f"{cfg['name']}: HTTP {resp.status_code} - {err_text}")
                 print(f"[OAuth Engine] Candidate {cfg['name']} failed ({resp.status_code}): {err_text}")
-        except Exception as e:
-            error_logs.append(f"{cfg['name']}: {e}")
-            print(f"[OAuth Engine] Candidate {cfg['name']} request exception: {e}")
+        except requests.RequestException as exc:
+            error_logs.append(f"{cfg['name']}: {type(exc).__name__}")
 
     summary_err = " | ".join(error_logs)
     if "unauthorized_client" in summary_err:
@@ -102,12 +105,12 @@ def exchange_refresh_token_for_access_token(refresh_token: str) -> str:
     raise RuntimeError(f"Failed to refresh Google Drive token from refresh_token. Last response: {summary_err}")
 
 
+def exchange_refresh_token_for_access_token(refresh_token: str) -> str:
+    """Return the current access token for callers that only need its value."""
+    return _oauth_credentials(refresh_token).token
+
+
 def get_oauth_drive_service(refresh_token: str):
-    """Initializes Google Drive API v3 client using user's OAuth access token."""
-    from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
 
-    access_token = exchange_refresh_token_for_access_token(refresh_token)
-    creds = Credentials(token=access_token)
-    service = build('drive', 'v3', credentials=creds)
-    return service
+    return build("drive", "v3", credentials=_oauth_credentials(refresh_token))
