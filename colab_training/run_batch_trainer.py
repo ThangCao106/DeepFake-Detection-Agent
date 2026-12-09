@@ -23,6 +23,8 @@ for _p in (str(COLAB_DIR), str(PROJECT_ROOT)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+from crawler.drive_target import drive_mount_path
+
 from colab_training.colab_auto_runner import (
     _build_callback_payload,
     maybe_auto_disconnect_colab,
@@ -41,9 +43,7 @@ def resolve_drive_root(custom_path: str = None) -> Path:
     if custom_path:
         candidates.append(Path(custom_path))
     candidates.extend([
-        Path("/content/drive/MyDrive/Thread_Data"),
-        Path("/content/drive/MyDrive/DeepFake-Detection-Benchmark"),
-        Path("/content/drive/Shareddrives/Thread_Data"),
+        drive_mount_path(),
         PROJECT_ROOT / "report_colab" / "gdrive_storage",
         PROJECT_ROOT / "report_colab" / "pentest",
     ])

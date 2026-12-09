@@ -28,6 +28,10 @@ if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
         pass
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from crawler.drive_target import drive_mount_path
 
 # Vietnamese Taxonomy labels for human readability
 TAXONOMY_NAMES = {
@@ -45,10 +49,12 @@ def find_active_drive_reports_root(custom_drive: str = None) -> Path:
     if custom_drive:
         candidates.append(Path(custom_drive) / "reports")
         candidates.append(Path(custom_drive))
+    mount = drive_mount_path()
+    if mount.is_dir() and not custom_drive:
+        reports = mount / "reports"
+        reports.mkdir(exist_ok=True)
+        return reports
     candidates.extend([
-        Path("/content/drive/MyDrive/Thread_Data/reports"),
-        Path("/content/drive/MyDrive/1s6G-cscNpEMBbUlvJfb4i24s9_7UVjet/reports"),
-        Path("/content/drive/MyDrive/DeepFake_Pentest_Data/reports"),
         PROJECT_ROOT / "report_colab" / "gdrive_storage" / "reports",
         PROJECT_ROOT / "report_colab" / "reports"
     ])

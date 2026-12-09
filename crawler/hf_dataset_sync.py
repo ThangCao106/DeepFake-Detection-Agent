@@ -25,6 +25,9 @@ if hasattr(sys.stdout, "reconfigure"):
         pass
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
+from crawler.drive_target import drive_mount_path
+from crawler.wild_batch import BUCKETS, MEDIA_TYPES
 
 # Ensure .env is loaded
 try:
@@ -190,7 +193,7 @@ def sync_threads_dataset_to_hf(
 
     if source_dir is None:
         # Check standard locations: GDrive mount on Colab vs daily pentest dir vs base pentest dir
-        colab_gdrive = Path(f"/content/drive/MyDrive/Thread_Data/{date_str}")
+        colab_gdrive = drive_mount_path() / date_str
         daily_pentest = PROJECT_ROOT / "report_colab" / "pentest" / date_str
         local_pentest = PROJECT_ROOT / "report_colab" / "pentest"
         if colab_gdrive.exists():
@@ -248,51 +251,41 @@ def sync_threads_dataset_to_hf(
     with open(readme_path, "w", encoding="utf-8") as f:
         f.write(DATASET_CARD_TEMPLATE.format(repo_id=repo_id))
 
-    # 2.2 Copy Media Assets under daily folder
+    # Use the same rows and relative names as Drive. Old releases retain their existing paths.
     daily_staging = staging_dir / "data" / date_str
-    subfolders = ["01_raw_originals", "02_manipulated_faceswap", "03_manipulated_openweight"]
-    copied_media = 0
-
-    for sub in subfolders:
-        src_sub = source_dir / sub
-        dest_sub = daily_staging / sub
-        dest_sub.mkdir(parents=True, exist_ok=True)
-        if src_sub.exists():
-            for f in src_sub.iterdir():
-                if f.is_file() and f.suffix.lower() in [".jpg", ".jpeg", ".png", ".mp4", ".wav", ".webm"]:
-                    shutil.copy2(str(f), str(dest_sub / f.name))
-                    copied_media += 1
-
-    print(f"📦 [Staging Package] Staged {copied_media} images across 3 counterfactual categories.")
-
-    # 2.3 Convert and Stage Manifests
+    daily_staging.mkdir(parents=True, exist_ok=True)
     manifest_src = source_dir / "dataset_manifest.jsonl"
-    if not manifest_src.exists():
-        manifest_src = PROJECT_ROOT / "report_colab" / "pentest" / "dataset_manifest.jsonl"
-
-    if manifest_src.exists():
-        # Inject location column if not already present
-        loc_manifest = staging_dir / "dataset_manifest_loc.jsonl"
-        vietnamese_locations = ["TP. Hồ Chí Minh", "Hà Nội", "Đà Nẵng", "Cần Thơ", "Hải Phòng"]
-        with open(manifest_src, "r", encoding="utf-8") as in_f, open(loc_manifest, "w", encoding="utf-8") as out_f:
-            for i, line in enumerate(in_f):
-                if not line.strip():
-                    continue
-                rec = json.loads(line)
-                if "location" not in rec or not rec["location"]:
-                    rec["location"] = vietnamese_locations[i % len(vietnamese_locations)]
-                out_f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-                
-        shutil.copy2(str(loc_manifest), str(daily_staging / "dataset_manifest.jsonl"))
-        shutil.copy2(str(loc_manifest), str(staging_dir / "metadata.jsonl"))
-        convert_manifest_to_parquet(loc_manifest, daily_staging / "dataset_manifest.parquet")
-        convert_manifest_to_parquet(loc_manifest, staging_dir / "train.parquet")
-
-    summary_src = source_dir / "dataset_summary.md"
-    if not summary_src.exists():
-        summary_src = PROJECT_ROOT / "report_colab" / "pentest" / "dataset_summary.md"
-    if summary_src.exists():
-        shutil.copy2(str(summary_src), str(daily_staging / "dataset_summary.md"))
+    if not manifest_src.is_file():
+        print(f"[HF] No daily manifest in {source_dir}")
+        return False
+    rows = [json.loads(line) for line in manifest_src.read_text(encoding="utf-8").splitlines() if line.strip()]
+    if not rows:
+        return False
+    if all(r.get("sha256") and r.get("local_path") and r.get("subfolder") in BUCKETS for r in rows):
+        for record in rows:
+            source = (source_dir / record["local_path"]).resolve()
+            dest = (daily_staging / record["path"]).resolve()
+            if not source.is_relative_to(source_dir.resolve()) or not dest.is_relative_to(daily_staging.resolve()):
+                raise ValueError("Invalid media path in daily manifest")
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, dest)
+        copied_media = len(rows)
+    else:
+        copied_media = 0
+        for bucket in BUCKETS:
+            for media in (source_dir / bucket).glob("*"):
+                if media.is_file() and media.suffix.lower() in MEDIA_TYPES:
+                    dest = daily_staging / bucket / media.name
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(media, dest)
+                    copied_media += 1
+    shutil.copyfile(manifest_src, daily_staging / "dataset_manifest.jsonl")
+    shutil.copyfile(manifest_src, staging_dir / "metadata.jsonl")
+    convert_manifest_to_parquet(manifest_src, daily_staging / "dataset_manifest.parquet")
+    convert_manifest_to_parquet(manifest_src, staging_dir / "train.parquet")
+    for name in ("crawl_summary.json", "dataset_summary.md"):
+        if (source_dir / name).is_file():
+            shutil.copyfile(source_dir / name, daily_staging / name)
 
     # 3. Stream Upload Folder to Hugging Face
     print(f"🚀 [Cloud-to-Cloud Upload] Streaming staged dataset directly to Hugging Face...")

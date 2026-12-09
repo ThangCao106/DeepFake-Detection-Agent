@@ -16,6 +16,7 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import sqlite3
 import sys
 import tarfile
@@ -374,6 +375,8 @@ def harvest_training_corpus(
     sync_gdrive: bool = False,
     package_media: bool = False,
     hf_dataset_repo: str = "ThangCao106/deeptrace-training-corpus",
+    target_videos: int = 0,
+    target_wild_audios: int = 0,
 ) -> Dict[str, Any]:
     """
     Execute unified multi-source training corpus crawl & deduplicated manifest generation.
@@ -499,9 +502,26 @@ def harvest_training_corpus(
         rec_copy["local_path"] = rel_p
         deduped_images.append(rec_copy)
 
-    # Deterministic dataset_version from sorted content hashes
+    wild_rows = []
+    drive = None
+    if not offline_local_only and (target_videos or target_wild_audios or sync_gdrive):
+        from crawler.gdrive_sync import GDriveSyncAgent
+        from crawler.wild_batch import collect_drive_av
+        drive = GDriveSyncAgent()
+        if target_videos or target_wild_audios:
+            wild_rows = collect_drive_av(drive, media_dir / "wild", target_wild_audios, target_videos,
+                                         datetime.now(timezone.utc).date())
+            for row in wild_rows:
+                row["local_path"] = normalize_manifest_path(row["local_path"], project_root=PROJECT_ROOT)
+    wild_counts = {k: sum(r["type"] == k for r in wild_rows) for k in ("audio", "video")}
+    wild_quota_met = wild_counts["audio"] >= target_wild_audios and wild_counts["video"] >= target_videos
+    # Fingerprint the contents of the supervised and wild manifests.
+    audio_records = _collect_audio_corpus(media_dir, target_audios=target_audios, offline_only=offline_local_only)
+    for rec in audio_records:
+        rec["sha256"] = _sha256_file(resolve_manifest_path(rec["local_path"], project_root=PROJECT_ROOT))
+
     ver_hash = hashlib.sha256(
-        "\n".join(sorted(f"{r.get('sha256','')}:{r.get('label')}:{r.get('split')}" for r in deduped_images)).encode("utf-8")
+        "\n".join(sorted(f"{r.get('sha256','')}:{r.get('label')}:{r.get('split')}" for r in [*deduped_images, *audio_records, *wild_rows])).encode("utf-8")
     ).hexdigest()[:10]
     today_tag = datetime.now(timezone.utc).strftime("%Y%m%d")
     dataset_version = f"v{today_tag}-{ver_hash}"
@@ -517,7 +537,6 @@ def harvest_training_corpus(
     leakage_audit["status"] = "ZERO_LEAKAGE_VERIFIED"
 
     # Normalize audio paths too
-    audio_records = _collect_audio_corpus(media_dir, target_audios=target_audios, offline_only=offline_local_only)
     for arec in audio_records:
         alp = resolve_manifest_path(arec.get("local_path"), project_root=PROJECT_ROOT)
         if alp.exists():
@@ -526,6 +545,17 @@ def harvest_training_corpus(
             arec["rel_path"] = rel_a
             arec["local_path"] = rel_a
         arec["dataset_version"] = dataset_version
+
+    all_media = [*deduped_images, *audio_records, *wild_rows]
+    if package_media or push_hf or sync_gdrive:
+        for row in all_media:
+            path = resolve_manifest_path(row["local_path"], project_root=PROJECT_ROOT).resolve()
+            if not path.is_relative_to(media_dir.resolve()):
+                dest = media_dir / "sources" / (row["sha256"] + path.suffix.lower())
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                if not dest.exists() or _sha256_file(dest) != row["sha256"]:
+                    shutil.copyfile(path, dest)
+                row["local_path"] = row["rel_path"] = normalize_manifest_path(dest, project_root=PROJECT_ROOT)
 
     img_manifest_path = out_dir / "training_corpus_manifest.jsonl"
     with open(img_manifest_path, "w", encoding="utf-8") as mf:
@@ -537,31 +567,39 @@ def harvest_training_corpus(
         for rec in audio_records:
             af.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
+    wild_manifest = out_dir / "wild_av_manifest.jsonl"
+    with wild_manifest.open("w", encoding="utf-8") as mf:
+        for row in wild_rows:
+            mf.write(json.dumps({**row, "dataset_version": dataset_version}, ensure_ascii=False) + "\n")
+
     # Verify snapshot readiness (0 missing files, both classes populated, 0 leakage)
     missing_files = sum(1 for r in deduped_images if not resolve_manifest_path(r.get("local_path"), project_root=PROJECT_ROOT).exists())
     snapshot_readiness = {
-        "snapshot_ready": (missing_files == 0 and len(reals) >= 20 and len(fakes) >= 20 and len(test_rows) >= 10),
+        "snapshot_ready": (missing_files == 0 and len(reals) >= 20 and len(fakes) >= 20 and len(test_rows) >= 10 and wild_quota_met),
         "missing_files": missing_files,
         "min_class_met": (len(reals) >= 20 and len(fakes) >= 20),
         "zero_leakage": (leakage_audit.get("train_test_overlap", 1) == 0 and leakage_audit.get("train_cal_overlap", 1) == 0),
         "image_ready": (missing_files == 0 and len(reals) >= 20 and len(fakes) >= 20),
-        "audio_ready": (len(audio_records) >= 10),
+        "audio_ready": (len(audio_records) >= 10 and wild_counts["audio"] >= target_wild_audios),
+        "video_ready": wild_counts["video"] >= target_videos if target_videos else None,
+        "wild_av_quota_met": wild_quota_met,
         "relative_paths_enforced": all(not str(r.get("local_path", "")).startswith("/home/runner/") for r in deduped_images),
     }
 
     # Optional portable tar.gz media archive for GitHub Actions -> HF Dataset -> GPU runner hydration
     media_bundle_name = ""
     media_bundle_sha256 = ""
-    if package_media or push_hf:
+    if package_media or push_hf or sync_gdrive:
         tar_path = out_dir / f"corpus_media_snapshot_{dataset_version}.tar.gz"
         try:
             with tarfile.open(tar_path, "w:gz") as tf:
-                if media_dir.exists():
-                    tf.add(str(media_dir), arcname="media_shards")
+                for rp in sorted({r["local_path"] for r in all_media}):
+                    file = resolve_manifest_path(rp, project_root=PROJECT_ROOT).resolve()
+                    tf.add(file, arcname=file.relative_to(out_dir.resolve()).as_posix())
             media_bundle_name = tar_path.name
             media_bundle_sha256 = _sha256_file(tar_path)
         except Exception as exc_tar:
-            print(f"[Corpus Harvester] Media archive notice: {exc_tar}")
+            raise RuntimeError("Could not package corpus media") from exc_tar
 
     source_counts: Dict[str, int] = {}
     cohort_counts: Dict[str, int] = {}
@@ -585,6 +623,9 @@ def harvest_training_corpus(
         "fake_images": len(fakes),
         "sbi_counterfactuals": len([r for r in deduped_images if r.get("source") == "sbi_vietnamese_counterfactual"]),
         "total_audios": len(audio_records),
+        "wild_av_counts": wild_counts,
+        "wild_av_targets": {"audio": target_wild_audios, "video": target_videos},
+        "wild_manifest_path": normalize_manifest_path(wild_manifest, project_root=PROJECT_ROOT),
         "source_breakdown": source_counts,
         "cohort_breakdown": cohort_counts,
         "image_manifest_path": normalize_manifest_path(img_manifest_path, project_root=PROJECT_ROOT),
@@ -602,6 +643,9 @@ def harvest_training_corpus(
         f"- **Images**: `{summary['total_images']}` (`Real={len(reals)}`, `Fake={len(fakes)}`, `SBI={len(sbi_records)}`)",
         f"- **Audio Clips**: `{summary['total_audios']}`",
         "",
+        f"- **Wild audio**: {wild_counts['audio']}/{target_wild_audios} independent sources",
+        f"- **Wild video**: {wild_counts['video']}/{target_videos} independent sources",
+        "",
         "## Source Breakdown",
         "| Source | Count |",
         "|:---|---:|",
@@ -614,6 +658,15 @@ def harvest_training_corpus(
     report_path = out_dir / "corpus_report.md"
     report_path.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
 
+    snapshot_files = ["training_corpus_manifest.jsonl", "audio_corpus_manifest.jsonl", wild_manifest.name,
+                      "corpus_report.md"]
+    if media_bundle_name:
+        snapshot_files.append(media_bundle_name)
+    snapshot_files.append("corpus_summary.json")
+    if sync_gdrive and not offline_local_only:
+        from crawler.drive_snapshot import publish_snapshot
+        publish_snapshot(drive, f"training_corpus/{dataset_version}", [(name, out_dir / name) for name in snapshot_files])
+
     if push_hf and not offline_local_only:
         tok = (os.environ.get("HF_TOKEN") or "").strip()
         if tok:
@@ -621,10 +674,7 @@ def harvest_training_corpus(
                 from huggingface_hub import HfApi
                 api = HfApi(token=tok)
                 api.create_repo(repo_id=hf_dataset_repo, repo_type="dataset", exist_ok=True)
-                files_to_push = ["training_corpus_manifest.jsonl", "audio_corpus_manifest.jsonl", "corpus_summary.json", "corpus_report.md"]
-                if media_bundle_name:
-                    files_to_push.append(media_bundle_name)
-                for fn in files_to_push:
+                for fn in snapshot_files:
                     fpath = out_dir / fn
                     if fpath.exists():
                         api.upload_file(
@@ -636,13 +686,6 @@ def harvest_training_corpus(
                 print(f"[Corpus Harvester] ✅ Uploaded corpus manifests & media bundle to Hugging Face ({hf_dataset_repo})")
             except Exception as exc:
                 print(f"[Corpus Harvester] ⚠️ HF dataset upload notice: {exc}")
-
-    if sync_gdrive and not offline_local_only:
-        try:
-            from crawler.gdrive_sync import upload_directory_to_gdrive
-            upload_directory_to_gdrive(str(out_dir))
-        except Exception:
-            pass
 
     print(
         f"[Corpus Harvester] Done ({dataset_version}, ready={snapshot_readiness['snapshot_ready']}): "
@@ -658,6 +701,8 @@ def main():
     parser.add_argument("--target-images", type=int, default=2000)
     parser.add_argument("--target-sbi-pairs", type=int, default=500)
     parser.add_argument("--target-audios", type=int, default=400)
+    parser.add_argument("--target-videos", type=int, default=0)
+    parser.add_argument("--target-wild-audios", type=int, default=0)
     parser.add_argument("--offline-local-only", action="store_true")
     parser.add_argument("--push-hf", action="store_true")
     parser.add_argument("--sync-gdrive", action="store_true")
@@ -669,6 +714,8 @@ def main():
         target_images=args.target_images,
         target_sbi_pairs=args.target_sbi_pairs,
         target_audios=args.target_audios,
+        target_videos=args.target_videos,
+        target_wild_audios=args.target_wild_audios,
         offline_local_only=args.offline_local_only,
         push_hf=args.push_hf,
         sync_gdrive=args.sync_gdrive,

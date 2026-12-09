@@ -270,14 +270,16 @@ def build_benchmark_manifest(records_by_bucket: dict, output_dir: Path, date_str
 
     # Option B: Export compact Parquet biometric cache table
     try:
+        from crawler.drive_target import drive_mount_path
         from colab_training.feature_cache_pipeline import build_or_append_parquet_cache
         parquet_manifest = output_dir / "dataset_manifest.parquet"
         build_or_append_parquet_cache(all_entries, parquet_manifest)
         
         # Also maintain a consolidated feature reservoir under features/
         features_dir = output_dir.parent / "features"
-        if not features_dir.exists():
-            features_dir = Path("/content/drive/MyDrive/Thread_Data/features")
+        mount = drive_mount_path()
+        if not features_dir.exists() and mount.is_dir():
+            features_dir = mount / "features"
         features_dir.mkdir(parents=True, exist_ok=True)
         build_or_append_parquet_cache(all_entries, features_dir / "biometric_features_M2.parquet")
     except Exception as e:

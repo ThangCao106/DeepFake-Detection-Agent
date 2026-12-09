@@ -1,6 +1,6 @@
 """
 Script Đồng Bộ Kép: Tự động Push GitHub & Đóng gói Cập nhật Google Drive
-Thư mục Drive mục tiêu: https://drive.google.com/drive/folders/1s6G-cscNpEMBbUlvJfb4i24s9_7UVjet
+Thư mục Drive mục tiêu: https://drive.google.com/drive/folders/1TTRDDFFKzRlqAf1dx-xt3bMpYiBCcBp4
 """
 import os
 import sys
@@ -16,7 +16,10 @@ if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
         pass
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-GDRIVE_FOLDER_ID = "1s6G-cscNpEMBbUlvJfb4i24s9_7UVjet"
+sys.path.insert(0, str(PROJECT_ROOT))
+from crawler.drive_target import configured_folder_id
+
+GDRIVE_FOLDER_ID = configured_folder_id()
 GDRIVE_URL = f"https://drive.google.com/drive/folders/{GDRIVE_FOLDER_ID}"
 
 def run_cmd(cmd, cwd=PROJECT_ROOT):

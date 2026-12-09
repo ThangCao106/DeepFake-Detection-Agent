@@ -22,6 +22,10 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from crawler.drive_target import drive_mount_path
 
 # Multi-modality dataset registry inspired by Awesome-Deepfakes
 AWESOME_DEEPFAKES_REGISTRY = {
@@ -365,7 +369,7 @@ class DataPipeline:
 
         if modality == "IMAGE":
             real_dirs = [
-                Path("/content/drive/MyDrive/Thread_Data"),
+                drive_mount_path(),
                 PROJECT_ROOT / "crawler" / "verified_threads_seeds",
                 PROJECT_ROOT / "report_colab" / "pentest" / "01_raw_originals",
                 PROJECT_ROOT / "report_colab" / "gdrive_storage",
@@ -420,7 +424,7 @@ class DataPipeline:
             frame_out = os.path.join(self.data_root, "video_frames", dataset_key)
             cand_vids = []
             for vd in [
-                Path("/content/drive/MyDrive/Thread_Data"),
+                drive_mount_path(),
                 PROJECT_ROOT / "runs" / "benchmarks" / "media_cache",
                 PROJECT_ROOT / "report_colab" / "pentest",
             ]:
@@ -447,7 +451,7 @@ class DataPipeline:
         elif modality == "AUDIO":
             spec_out = os.path.join(self.data_root, "audio_spectrograms", dataset_key)
             for ad in [
-                Path("/content/drive/MyDrive/Thread_Data"),
+                drive_mount_path(),
                 PROJECT_ROOT / "runs" / "benchmarks" / "media_cache" / "audio_pentest",
                 PROJECT_ROOT / "runs" / "benchmarks" / "media_cache",
             ]:

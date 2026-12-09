@@ -33,56 +33,22 @@ if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
 PROJECT_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from crawler.drive_target import COLAB_DRIVE, drive_mount_path
 from crawler.media_generator import generate_and_upload_pentest_sample_images
 from crawler.threads_crawler import crawl_threads_media
 
 DEFAULT_LOCAL_STORAGE = PROJECT_ROOT / "report_colab" / "gdrive_storage"
 
 def find_or_create_colab_drive_path(folder_id=None, base_folder_name="Thread_Data"):
-    """
-    Locates mounted Google Drive path on Colab.
-    Checks for user's exact shared folder shortcut Thread_Data or default MyDrive directory.
-    """
-    target_fid = folder_id or os.environ.get("GDRIVE_TARGET_FOLDER_ID") or "1s6G-cscNpEMBbUlvJfb4i24s9_7UVjet"
-    colab_mydrive = Path("/content/drive/MyDrive")
-    if not colab_mydrive.exists():
-        alt_mount = Path("/content/drive/Shareddrives")
-        if alt_mount.exists():
-            colab_mydrive = alt_mount
-        else:
-            print("[Colab GDrive Sync] Notice: /content/drive/MyDrive not detected.")
-            print("  If on Google Colab, please run first:")
-            print("    from google.colab import drive")
-            print("    drive.mount('/content/drive')")
-            return None
+    """Return the mounted dataset folder when DriveFS exposes its exact ID."""
+    target = drive_mount_path(folder_id)
+    if target.is_dir():
+        return target
+    if (COLAB_DRIVE / "MyDrive").is_dir() or (COLAB_DRIVE / "Shareddrives").is_dir():
+        raise RuntimeError(f"Dataset folder {target.name} is inaccessible. Add a shortcut "
+                           "to the target folder in My Drive, then remount Google Drive.")
+    return None
 
-    candidate_names = [
-        target_fid,
-        "1s6G-cscNpEMBbUlvJfb4i24s9_7UVjet",
-        "1M9s_pCn7nd9yaqXmJlf062uzrYm7ASa6",
-        "1W6R3QYzTI6GJAD2lByKoVaQnXfURcLO0",
-        "Thread_Data",
-        "Deepfake Detection",
-        "DeepFake_Pentest_Data",
-        "Deepfake_Pentest_Data",
-        "1MipTWpXt0o0xz2IyUc_pTvMzo0tcXRlr",
-        "1dv91sElMrK3BI8130uwZD0HzQfIoNZpO"
-    ]
-
-    target_path = None
-    for name in candidate_names:
-        cand = colab_mydrive / name
-        if cand.exists() and cand.is_dir():
-            target_path = cand
-            print(f"[Colab GDrive Sync] [MATCH] Found existing Google Drive folder: {target_path}")
-            break
-
-    if not target_path:
-        target_path = colab_mydrive / base_folder_name
-        target_path.mkdir(parents=True, exist_ok=True)
-        print(f"[Colab GDrive Sync] [CREATED] Initialized Google Drive folder: {target_path}")
-
-    return target_path
 
 
 def resolve_job_batch_tag(job_batch: str = "auto"):

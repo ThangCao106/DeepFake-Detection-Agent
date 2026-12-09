@@ -34,6 +34,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from crawler.drive_target import drive_mount_path
+
 if hasattr(sys.stdout, "reconfigure"):
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -738,7 +740,7 @@ def run_threads_continual_training(
     candidate_roots = []
     for cand in [
         Path(drive_root) if drive_root else None,
-        Path("/content/drive/MyDrive/Thread_Data"),
+        drive_mount_path(),
         Path("/content/train_cache"),
         PROJECT_ROOT / "report_colab" / "corpus",
         PROJECT_ROOT / "report_colab" / "gdrive_storage",
@@ -1096,7 +1098,7 @@ def run_threads_continual_training(
         f"Conformal=[{c_low}, {c_high}] | ECE: {eval_ece:.4f} | SafetyGate={'PASS' if safety_passed else 'HOLD'}"
     )
 
-    colab_default = Path("/content/drive/MyDrive/Thread_Data")
+    colab_default = drive_mount_path()
     if not output_checkpoint_dir:
         if drive_root and os.path.exists(drive_root):
             output_checkpoint_dir = Path(drive_root) / "checkpoints"

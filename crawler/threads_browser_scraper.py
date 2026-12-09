@@ -360,7 +360,7 @@ def extract_audio_from_video(video_path: Path, output_audio_path: Path) -> bool:
             ffmpeg_bin,
             "-y",
             "-i", str(video_path),
-            "-vn",
+            "-map", "0:a:0", "-t", "10", "-vn",
             "-acodec", "pcm_s16le",
             "-ar", "16000",
             "-ac", "1",
@@ -380,11 +380,12 @@ def validate_video_file(video_path: Path) -> bool:
         cap = cv2.VideoCapture(str(video_path))
         if not cap.isOpened():
             return False
+        decodes, _ = cap.read()
         frame_count = cap.get(cv2.CAP_PROP_FRAME_COUNT)
         w = cap.get(cv2.CAP_PROP_FRAME_WIDTH)
         h = cap.get(cv2.CAP_PROP_FRAME_HEIGHT)
         cap.release()
-        return frame_count >= 10 and w >= 200 and h >= 200
+        return decodes and frame_count >= 10 and w >= 200 and h >= 200
     except Exception:
         return False
 
@@ -398,6 +399,8 @@ class ThreadsBrowserScraper:
     def __init__(self, session_cookie_str: str = "", headless: bool = True):
         self.session_cookie_str = session_cookie_str or os.environ.get("THREADS_SESSION_COOKIES", "")
         self.headless = headless
+        self.metadata = {}
+        self.known_origins = set()
         self.user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
 
     async def _setup_browser_context(self, playwright):
@@ -597,7 +600,6 @@ class ThreadsBrowserScraper:
         human images and real .mp4 video clips, extracts real speech audio waveforms,
         and enforces photographic quality gates & 64-bit dHash deduplication.
         """
-        from playwright.async_api import async_playwright
         
         if raw_dir is None:
             raw_dir = PROJECT_ROOT / "report_colab" / "pentest" / time.strftime("%Y-%m-%d") / "01_raw_originals"
@@ -621,7 +623,12 @@ class ThreadsBrowserScraper:
         print(f"   Target Directory: {raw_dir}")
         print("=" * 80)
         
-        async with async_playwright() as p:
+        async def crawl_social():
+            from playwright.async_api import async_playwright
+            async with async_playwright() as p:
+                await collect_pages(p)
+
+        async def collect_pages(p):
             browser, context = await self._setup_browser_context(p)
             page = await context.new_page()
 
@@ -639,13 +646,14 @@ class ThreadsBrowserScraper:
                             v_data = await response.body()
                             if len(v_data) >= 25000:
                                 v_sha = compute_sha256(v_data)
-                                if v_sha not in seen_shas:
+                                if v_sha not in seen_shas and f"video:{v_sha}" not in self.known_origins:
                                     seen_shas.add(v_sha)
                                     idx_vid = len(harvested_videos) + 1
                                     out_vid = raw_dir / f"real_vid_{idx_vid:03d}_{v_sha[:8]}.mp4"
                                     out_vid.write_bytes(v_data)
                                     if validate_video_file(out_vid):
                                         harvested_videos.append(out_vid)
+                                        self.metadata[out_vid.name] = {"source": "meta_cdn", "origin_id": v_sha}
                                         print(f"    🎥 [Real Origin Video #{idx_vid}/{target_videos}] Threads Stream ({len(v_data)}B) -> {out_vid.name}")
 
                                         # Extract authentic audio directly from real video
@@ -654,6 +662,7 @@ class ThreadsBrowserScraper:
                                             out_aud = raw_dir / f"real_aud_{idx_aud:03d}_{v_sha[:8]}.wav"
                                             if extract_audio_from_video(out_vid, out_aud):
                                                 harvested_audios.append(out_aud)
+                                                self.metadata[out_aud.name] = {"collection_kind": "video_audio", "parent_file": out_vid.name}
                                                 print(f"    🎙️ [Real Origin Audio #{idx_aud}/{target_audios}] Extracted from {out_vid.name} -> {out_aud.name}")
                                     else:
                                         out_vid.unlink(missing_ok=True)
@@ -675,10 +684,11 @@ class ThreadsBrowserScraper:
                                             item_dhash = compute_dhash(data)
                                             known_dhashes.add(item_dhash)
                                             idx_img = len(harvested_images) + 1
-                                            out_img = raw_dir / f"real_img_{idx_img:04d}_vn_selfie_lifestyle_{sha[:8]}.jpg"
+                                            out_img = raw_dir / f"real_img_{idx_img:04d}_unknown_{sha[:8]}.jpg"
                                             out_img.write_bytes(data)
                                             dedup_registry.check_and_register(data, filename=out_img.name, source="threads.net/origin", sha256=sha)
                                             harvested_images.append(out_img)
+                                            self.metadata[out_img.name] = {"source": "meta_cdn"}
                                             print(f"    📸 [Real Origin Image #{idx_img}/{target_images}] Threads Stream ({len(data)}B) -> {out_img.name}")
                             except Exception:
                                 pass
@@ -713,10 +723,11 @@ class ThreadsBrowserScraper:
                                                     d_val = compute_dhash(b_data)
                                                     known_dhashes.add(d_val)
                                                     idx = len(harvested_images) + 1
-                                                    out_f = raw_dir / f"real_img_{idx:04d}_vn_selfie_lifestyle_{s_val[:8]}.jpg"
+                                                    out_f = raw_dir / f"real_img_{idx:04d}_unknown_{s_val[:8]}.jpg"
                                                     out_f.write_bytes(b_data)
                                                     dedup_registry.check_and_register(b_data, filename=out_f.name, source=f"{src_platform}/dom", sha256=s_val)
                                                     harvested_images.append(out_f)
+                                                    self.metadata[out_f.name] = {"source": src_platform, "source_url": (m_item.get("post_url") or "").split("?")[0]}
                                                     print(f"    📸 [{src_platform} DOM #{idx}/{target_images}] ({len(b_data)}B) -> {out_f.name}")
                             except Exception:
                                 pass
@@ -734,13 +745,14 @@ class ThreadsBrowserScraper:
                                     v_data = await resp_v.body()
                                     if len(v_data) >= 30000:
                                         v_sha = compute_sha256(v_data)
-                                        if v_sha not in seen_shas:
+                                        if v_sha not in seen_shas and f"video:{v_sha}" not in self.known_origins:
                                             seen_shas.add(v_sha)
                                             idx_v = len(harvested_videos) + 1
                                             out_v = raw_dir / f"real_vid_{idx_v:03d}_{v_sha[:8]}.mp4"
                                             out_v.write_bytes(v_data)
                                             if validate_video_file(out_v):
                                                 harvested_videos.append(out_v)
+                                                self.metadata[out_v.name] = {"source": src_platform, "origin_id": v_sha, "source_url": (v_item.get("post_url") or "").split("?")[0]}
                                                 print(f"    🎥 [{src_platform} DOM Video #{idx_v}/{target_videos}] ({len(v_data)}B) -> {out_v.name}")
                                                 # Extract authentic speech/audio track directly from this real video
                                                 if len(harvested_audios) < target_audios:
@@ -748,6 +760,7 @@ class ThreadsBrowserScraper:
                                                     out_a = raw_dir / f"real_aud_{idx_a:03d}_{v_sha[:8]}.wav"
                                                     if extract_audio_from_video(out_v, out_a):
                                                         harvested_audios.append(out_a)
+                                                        self.metadata[out_a.name] = {"collection_kind": "video_audio", "parent_file": out_v.name}
                                                         print(f"    🎙️ [{src_platform} Real Audio #{idx_a}/{target_audios}] Extracted from {out_v.name} -> {out_a.name}")
                                             else:
                                                 out_v.unlink(missing_ok=True)
@@ -877,6 +890,12 @@ class ThreadsBrowserScraper:
                         
             await browser.close()
             
+        vault_only = os.getenv("THREADS_VAULT_ONLY", "").lower() in {"1", "true", "yes"}
+        if not vault_only and (target_images or target_videos):
+            try:
+                await asyncio.wait_for(crawl_social(), timeout=1200)
+            except Exception as exc:
+                print(f"[Crawler] Social harvest interrupted ({type(exc).__name__}); continuing with collected files.")
         print(f"\n[Threads Scraper] Live crawling phase finished.")
         print(f"  Live Harvest Results: {len(harvested_images)} Images, {len(harvested_videos)} Videos, {len(harvested_audios)} Audios.")
         
@@ -915,8 +934,9 @@ class ThreadsBrowserScraper:
                 if dedup_registry:
                     dedup_registry.check_and_register(vp_bytes, filename=out_img.name, source="vietnam_face_vault", sha256=sha)
                 harvested_images.append(out_img)
+                self.metadata[out_img.name] = {"source": "local_face_vault", "vietnamese_category": cat}
 
-            if len(harvested_images) < target_images:
+            if not vault_only and len(harvested_images) < target_images:
                 sub_deficit = target_images - len(harvested_images)
                 from crawler.open_harvester import harvest_open_vietnamese_portraits
                 print(f"[Harvester Safeguard] Sub-deficit of {sub_deficit} images. Querying Open Harvester live...")
@@ -944,14 +964,16 @@ class ThreadsBrowserScraper:
                     if dedup_registry:
                         dedup_registry.check_and_register(op_bytes, filename=out_img.name, source="wikimedia_commons", sha256=sha)
                     harvested_images.append(out_img)
+                    self.metadata[out_img.name] = {"source": "wikimedia_commons", "source_url": op.get("post_url"), "vietnamese_category": cat}
 
         # Step 4: Safeguard for authentic open real-world videos and audios (100% Real Origin, ZERO AI Seeds)
-        if len(harvested_videos) < target_videos:
+        if not vault_only and len(harvested_videos) < target_videos:
             sub_vid_deficit = target_videos - len(harvested_videos)
             print(f"[Harvester Safeguard] Sub-deficit of {sub_vid_deficit} videos. Querying Open Harvester for genuine Vietnamese videos...")
             try:
                 from crawler.open_harvester import harvest_open_vietnamese_videos
-                open_vids = harvest_open_vietnamese_videos(target_count=sub_vid_deficit, output_dir=raw_dir)
+                open_vids = harvest_open_vietnamese_videos(target_count=sub_vid_deficit, output_dir=raw_dir,
+                                                      metadata=self.metadata, known_origins=self.known_origins)
                 for v_path in open_vids:
                     if len(harvested_videos) >= target_videos:
                         break
@@ -963,19 +985,19 @@ class ThreadsBrowserScraper:
                         out_a = raw_dir / f"real_aud_{idx_a:03d}_{v_sha}.wav"
                         if extract_audio_from_video(v_path, out_a):
                             harvested_audios.append(out_a)
+                            self.metadata[out_a.name] = {"collection_kind": "video_audio", "parent_file": v_path.name}
                             print(f"    🎙️ [Open Real Audio #{idx_a}/{target_audios}] Extracted from {v_path.name} -> {out_a.name}")
             except Exception as e_v_open:
                 print(f"  [Harvester Notice] Notice on Open Video harvest: {e_v_open}")
 
-        if len(harvested_audios) < target_audios:
-            sub_aud_deficit = target_audios - len(harvested_audios)
+        if not vault_only and target_audios:
+            sub_aud_deficit = target_audios
             print(f"[Harvester Safeguard] Sub-deficit of {sub_aud_deficit} audios. Querying Open Harvester for native Vietnamese speech recordings...")
             try:
                 from crawler.open_harvester import harvest_open_vietnamese_speech_audios
-                open_auds = harvest_open_vietnamese_speech_audios(target_count=sub_aud_deficit, output_dir=raw_dir)
+                open_auds = harvest_open_vietnamese_speech_audios(target_count=sub_aud_deficit, output_dir=raw_dir,
+                                                             metadata=self.metadata, known_origins=self.known_origins)
                 for a_path in open_auds:
-                    if len(harvested_audios) >= target_audios:
-                        break
                     harvested_audios.append(a_path)
             except Exception as e_a_open:
                 print(f"  [Harvester Notice] Notice on Open Audio harvest: {e_a_open}")
@@ -1001,14 +1023,16 @@ class ThreadsBrowserScraper:
                         out_a = raw_dir / f"real_aud_{idx_a:03d}_{v_sha[:8]}.wav"
                         if extract_audio_from_video(out_vid, out_a):
                             harvested_audios.append(out_a)
+                            self.metadata[out_a.name] = {"collection_kind": "video_audio", "parent_file": out_vid.name}
 
         # Local verified audio fallback
-        if len(harvested_audios) < target_audios:
+        independent_count = sum(self.metadata.get(path.name, {}).get("collection_kind") != "video_audio" for path in harvested_audios)
+        if independent_count < target_audios:
             verified_auds_dir = PROJECT_ROOT / "crawler" / "verified_threads_audio_seeds"
             if verified_auds_dir.exists():
                 a_candidates = sorted(list(verified_auds_dir.glob("*.wav")))
                 for a_file in a_candidates:
-                    if len(harvested_audios) >= target_audios:
+                    if independent_count >= target_audios:
                         break
                     a_data = a_file.read_bytes()
                     a_sha = compute_sha256(a_data)
@@ -1018,13 +1042,15 @@ class ThreadsBrowserScraper:
                         out_aud.write_bytes(a_data)
                     if out_aud not in harvested_audios:
                         harvested_audios.append(out_aud)
+                        self.metadata[out_aud.name] = {"source": "verified_audio_seed"}
+                        independent_count += 1
 
         dedup_registry.save()
         print("\n" + "=" * 80)
         print(f"🎉 [HARVEST COMPLETE] Successfully Ingested for {raw_dir.name}:")
         print(f"   - Images: {len(harvested_images)} (100% Real Origin)")
-        print(f"   - Videos: {len(harvested_videos)} (100% Real Origin Threads Videos)")
-        print(f"   - Audios: {len(harvested_audios)} (100% Real Origin Speech Audio Tracks)")
+        print(f"   - Videos: {len(harvested_videos)} (collected video files)")
+        print(f"   - Audios: {len(harvested_audios)} (independent audio and extracted tracks)")
         print("=" * 80)
         
         return harvested_images, harvested_videos, harvested_audios

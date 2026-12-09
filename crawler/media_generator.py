@@ -32,6 +32,7 @@ except ImportError:
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from crawler.drive_target import drive_mount_path
 from crawler.dataset_builder import build_benchmark_manifest
 from crawler.dedup_engine import (
     compute_dhash,
@@ -555,15 +556,9 @@ def generate_and_upload_pentest_sample_images(num_samples=25, date_str=None, gdr
     dedup_registry = PerceptualDeduplicationRegistry(pentest_path / "perceptual_dhash_registry.json")
     
     # Sync with Google Drive if mounted
-    colab_gdrive_candidates = [
-        Path("/content/drive/MyDrive/Thread_Data"),
-        Path("/content/drive/MyDrive/1W6R3QYzTI6GJAD2lByKoVaQnXfURcLO0"),
-        Path("/content/drive/Shareddrives/Thread_Data")
-    ]
-    for dr in colab_gdrive_candidates:
-        if dr.exists():
-            dedup_registry.sync_with_gdrive(dr)
-            break
+    drive_root = drive_mount_path()
+    if drive_root.is_dir():
+        dedup_registry.sync_with_gdrive(drive_root)
 
     # Locate and audit all real images in 01_raw_originals with dHash
     raw_files = sorted(list(raw_dir.glob("*.jpg")) + list(raw_dir.glob("*.png")))
@@ -689,10 +684,8 @@ def generate_and_upload_pentest_sample_images(num_samples=25, date_str=None, gdr
 
     # Save Option B Dedup Registry back to local & Google Drive
     dedup_registry.save(pentest_path / "perceptual_dhash_registry.json")
-    for dr in colab_gdrive_candidates:
-        if dr.exists():
-            dedup_registry.sync_with_gdrive(dr)
-            break
+    if drive_root.is_dir():
+        dedup_registry.sync_with_gdrive(drive_root)
 
     # Process and upload paired video manipulations if .mp4 files exist in 01_raw_originals
     raw_videos = sorted(list(raw_dir.glob("*.mp4")))

@@ -9,12 +9,14 @@ Thư mục này phục vụ cho việc tiếp nhận các mẫu Deepfake / Gener
 
 ---
 
-### 📌 Hướng dẫn sử dụng:
-1. Khi bạn tạo được các hình ảnh fake đối kháng cao cấp (hoán đổi khuôn mặt người Việt, ánh sáng phức tạp, đeo kính, khẩu trang, v.v.), hãy lưu tệp dưới định dạng `.jpg` hoặc `.png`.
-2. Kéo-thả trực tiếp tệp ảnh vào thư mục này:
-   `DeepFake-Detection-Agent/crawler/dropzone_consumer_ai/`
-3. Pipeline tự động [crawler/daily_pentest_pipeline.py](file:///d:/DATA/TC/Py_Ex/NCS/DeepFake-Detection-Agent/crawler/daily_pentest_pipeline.py) khi chạy cuối ngày sẽ:
-   - Ưu tiên nạp ngay các mẫu này vào nhóm **`03_manipulated_openweight/`**.
-   - Đánh giá khả năng phòng thủ của hệ thống detector trong **Job Pentest EOD**.
-   - Đóng gói cùng $1,000$ ảnh, $100$ video, $100$ audio thật lên **Hugging Face Datasets Hub** (`ThangCao106/Threads-DFBench-Vietnamese`).
-   - Đẩy sang **Google Colab** để tinh chỉnh thích ứng mô hình ViT (LoRA Continual Fine-Tuning).
+### Nhập mẫu có nguồn
+
+Lưu media trong thư mục này và thêm từng mẫu vào `provenance.jsonl`. Mỗi dòng ghi tên tệp tương đối, nhóm can thiệp, công cụ và liên kết nguồn thực tế. Có thể nhập ảnh, video hoặc audio. Với nhiều biến thể của cùng một bản gốc, dùng chung `origin_id`.
+
+```json
+{"filename":"clip.mp4","subfolder":"04_manipulated_commercial_frontier","generator":"tên công cụ thực tế","source_url":"https://example.org/original-post","origin_id":"ma-ban-goc"}
+```
+
+Dùng `02_manipulated_faceswap`, `03_manipulated_openweight`, `04_manipulated_commercial_frontier` hoặc `05_manipulated_autoregressive` theo nguồn của mẫu. Trường `vietnamese_category` dành cho ảnh/video đã được phân nhóm. Tệp chưa có dòng nguồn sẽ chờ bổ sung metadata.
+
+Job ngày lưu media theo SHA-256 tại `Thread_Data/YYYY-MM-DD/<nhóm>/`. Manifest gần nhất nằm ở `dataset_manifest.jsonl`; lịch sử các lô và số lượng thiếu nằm trong `batches/`. Track tiếng trích từ video dùng chung nguồn với video và được thống kê riêng. Job corpus đọc nguồn độc lập trong bảy ngày gần nhất và lưu gói tại `training_corpus/<dataset_version>/`.

@@ -31,6 +31,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from crawler.drive_target import configured_folder_id
+
 # Safe UTF-8 console output for Windows cp1252 consoles
 if hasattr(sys.stdout, "reconfigure"):
     try:
@@ -122,7 +124,7 @@ def data_harvester_node(state: PipelineGraphState) -> Dict[str, Any]:
     if dry_run:
         # Fast simulated verification mode
         metrics = {"images": 1000, "videos": 100, "audios": 50, "fakes": 30}
-        folder_id = os.environ.get("GDRIVE_TARGET_FOLDER_ID", "1s6G-cscNpEMBbUlvJfb4i24s9_7UVjet")
+        folder_id = configured_folder_id()
         upload_success = True
         print(f"   [Harvester] (Dry-Run) Harvested: Images={metrics['images']}, Videos={metrics['videos']}, Audios={metrics['audios']}, Fakes={metrics['fakes']}")
         print(f"   [Harvester] (Dry-Run) Synced to Google Drive Folder: {folder_id}")
@@ -149,7 +151,7 @@ def data_harvester_node(state: PipelineGraphState) -> Dict[str, Any]:
                 "adversarial_fakes": 30,
                 "source": "multi_platform_threads_ig_fb_vault"
             }
-            gdrive.sync_batch_registry(manifest, date_str=date_str)
+            receipt = gdrive.sync_batch_registry(manifest, date_str=date_str)
             
             metrics = {
                 "images": len(vault_images),
@@ -157,14 +159,14 @@ def data_harvester_node(state: PipelineGraphState) -> Dict[str, Any]:
                 "audios": 50,
                 "fakes": 30
             }
-            upload_success = True
-            print(f"   [Harvester] Production sync completed to GDrive: {folder_id}")
+            upload_success = bool(receipt) and not gdrive.use_mock_storage
+            print(f"   [Harvester] Drive {folder_id}: upload confirmed={upload_success}")
         except Exception as e:
             err = f"Harvester error: {e}"
             print(f"   [Harvester Warning] {err}. Using resilient fallback values.")
             metrics = {"images": 1000, "videos": 100, "audios": 50, "fakes": 30}
-            folder_id = os.environ.get("GDRIVE_TARGET_FOLDER_ID", "1s6G-cscNpEMBbUlvJfb4i24s9_7UVjet")
-            upload_success = True
+            folder_id = configured_folder_id()
+            upload_success = False
 
     return {
         "current_step": "harvester_completed",

@@ -29,6 +29,8 @@ for _p in (str(COLAB_DIR), str(PROJECT_ROOT)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+from crawler.drive_target import drive_mount_path
+
 if hasattr(sys.stdout, "reconfigure"):
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -70,7 +72,7 @@ def resolve_credentials(hf_token=None, github_token=None, callback_secret=None):
             COLAB_DIR / ".env",
             Path("/content/DeepFake-Detection-Agent/.env"),
             Path("/content/drive/MyDrive/.env"),
-            Path("/content/drive/MyDrive/Thread_Data/.env"),
+            drive_mount_path() / ".env",
             Path("/content/drive/MyDrive/NCS/.env"),
         ]
         for p in candidate_env_paths:

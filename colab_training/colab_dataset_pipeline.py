@@ -27,6 +27,8 @@ for _p in (str(COLAB_DIR), str(PROJECT_ROOT)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+from crawler.drive_target import drive_mount_path
+
 from data_pipeline import AWESOME_DEEPFAKES_REGISTRY, DataPipeline
 from upload_model_cloud import DEFAULT_HF_REPO_ID, resolve_hf_repo_id, upload_model_to_hf
 
@@ -278,13 +280,13 @@ class ColabAutoSyncManager:
     @staticmethod
     def sync_to_google_drive():
         """If /content/drive/MyDrive is mounted, sync trained safetensors, .pt weights, and calibration JSONs."""
-        colab_mydrive = Path("/content/drive/MyDrive")
-        if not colab_mydrive.exists():
+        drive_root = drive_mount_path()
+        if not drive_root.is_dir():
             return False
 
         try:
             date_str = time.strftime("%Y-%m-%d")
-            dest_root = colab_mydrive / "Thread_Data" / date_str
+            dest_root = drive_root / date_str
             dest_root.mkdir(parents=True, exist_ok=True)
             copied = 0
 
@@ -296,7 +298,7 @@ class ColabAutoSyncManager:
                     shutil.copy2(str(sf), str(dest_root / r_file))
                     copied += 1
 
-            dest_ckpt = colab_mydrive / "Thread_Data" / "checkpoints"
+            dest_ckpt = drive_root / "checkpoints"
             dest_ckpt.mkdir(parents=True, exist_ok=True)
             artifact_pairs = [
                 ("custom_vit_model", "model.safetensors"),

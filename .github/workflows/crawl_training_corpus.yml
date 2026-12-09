@@ -18,6 +18,14 @@ on:
         description: 'Target multi-channel audio clips'
         required: false
         default: '400'
+      target_videos:
+        description: 'Independent wild video sources from Drive (latest seven days)'
+        required: false
+        default: '100'
+      target_wild_audios:
+        description: 'Independent wild audio sources from Drive (excludes extracted tracks)'
+        required: false
+        default: '50'
       push_hf:
         description: 'Upload corpus manifests to Hugging Face Datasets?'
         required: false
@@ -59,7 +67,7 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg || true
           python -m pip install --upgrade pip
-          pip install Pillow numpy datasets huggingface_hub pyarrow soundfile librosa opencv-python-headless || true
+          pip install Pillow numpy datasets huggingface_hub pyarrow soundfile librosa opencv-python-headless google-api-python-client google-auth google-auth-httplib2 google-auth-oauthlib
 
       - name: 4. Run Multi-Source Training Corpus Harvester
         env:
@@ -68,7 +76,7 @@ jobs:
           GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
           GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
           GDRIVE_CREDENTIALS_JSON: ${{ secrets.GDRIVE_CREDENTIALS_JSON }}
-          GDRIVE_TARGET_FOLDER_ID: ${{ secrets.GDRIVE_TARGET_FOLDER_ID || '1s6G-cscNpEMBbUlvJfb4i24s9_7UVjet' }}
+          GDRIVE_TARGET_FOLDER_ID: '1TTRDDFFKzRlqAf1dx-xt3bMpYiBCcBp4'
           HF_HUB_ENABLE_HF_TRANSFER: "0"
           PYTHONUNBUFFERED: "1"
         run: |
@@ -84,6 +92,8 @@ jobs:
             --target-images "${{ github.event.inputs.target_images || '2000' }}" \
             --target-sbi-pairs "${{ github.event.inputs.target_sbi_pairs || '500' }}" \
             --target-audios "${{ github.event.inputs.target_audios || '400' }}" \
+            --target-videos "${{ github.event.inputs.target_videos || '100' }}" \
+            --target-wild-audios "${{ github.event.inputs.target_wild_audios || '50' }}" \
             --package-media \
             $EXTRA_FLAGS
           python - <<'PY'

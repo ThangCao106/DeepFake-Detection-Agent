@@ -24,6 +24,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from crawler.drive_target import drive_mount_path
+
 KNOWN_SYNTHETIC_VIDEO_SHAS = {
     "deb185bbf3112c596140ed948b1ad057f7a1d11e7a556c670daba0cd7a976e0d",
     "af4d7ba78b279693e170bd3a70f7ca68932ac1e871ffe0326dc4bc681f350f15",
@@ -59,13 +61,6 @@ LEGACY_FILENAME_PATTERNS = [
 ]
 
 SEARCH_CANDIDATE_PATHS = [
-    Path("/content/drive/MyDrive/Thread_Data"),
-    Path("/content/drive/MyDrive/1s6G-cscNpEMBbUlvJfb4i24s9_7UVjet"),
-    Path("/content/drive/MyDrive/1M9s_pCn7nd9yaqXmJlf062uzrYm7ASa6"),
-    Path("/content/drive/MyDrive/1W6R3QYzTI6GJAD2lByKoVaQnXfURcLO0"),
-    Path("/content/drive/MyDrive/DeepFake_Pentest_Data"),
-    Path("/content/drive/MyDrive/1MipTWpXt0o0xz2IyUc_pTvMzo0tcXRlr"),
-    Path("/content/drive/Shareddrives/Thread_Data"),
     PROJECT_ROOT / "report_colab" / "gdrive_storage",
     PROJECT_ROOT / "report_colab" / "pentest",
     PROJECT_ROOT / "report_colab" / "temp_media_samples",
@@ -162,10 +157,9 @@ def _clean_manifest_file(manifest_path: Path, purged_filenames: Set[str], dry_ru
 
 def _gather_paths(extra_paths: Optional[List[Any]] = None) -> List[Path]:
     paths: List[Path] = []
-    if extra_paths:
-        for ep in extra_paths:
-            if ep and Path(ep).exists() and Path(ep) not in paths:
-                paths.append(Path(ep))
+    for ep in extra_paths or [drive_mount_path()]:
+        if ep and Path(ep).exists() and Path(ep) not in paths:
+            paths.append(Path(ep))
     for p in SEARCH_CANDIDATE_PATHS:
         if p.exists() and p not in paths:
             paths.append(p)

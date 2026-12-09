@@ -15,6 +15,10 @@ import threading
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if __name__ == "__main__":
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from crawler.drive_target import DEFAULT_TARGET_FOLDER_ID, configured_folder_id, drive_mount_path
 
 # Local storage fallback directory if GDrive credentials are not configured
 DEFAULT_LOCAL_STORAGE = str(PROJECT_ROOT / "report_colab" / "gdrive_storage")
@@ -97,24 +101,11 @@ class DiskGuardAgent:
         return purged_bytes, purged_files
 
 
-# Default target shared folder on Google Drive (User shared workspace)
-DEFAULT_TARGET_FOLDER_ID = "1s6G-cscNpEMBbUlvJfb4i24s9_7UVjet"
-
 class GDriveSyncAgent:
     def __init__(self, credentials_json=None, base_folder_name="Thread_Data"):
         self.base_folder_name = base_folder_name
         self.credentials_json = credentials_json or os.environ.get("GDRIVE_CREDENTIALS_JSON")
-        raw_target_id = (
-            os.environ.get("GDRIVE_TARGET_FOLDER_ID") 
-            or os.environ.get("GDRIVE_FOLDER_ID") 
-            or DEFAULT_TARGET_FOLDER_ID
-        )
-        # Safeguard against legacy or misconfigured folder IDs (e.g. subfolder 01_raw_originals)
-        if raw_target_id in ["1M9s_pCn7nd9yaqXmJlf062uzrYm7ASa6", "1Tgcijz7CdD2J9Db7Hc2xGxP32ZrcBbxs", "01_raw_originals"]:
-            print(f"[GDrive Sync] [SAFETY REDIRECT] Detected legacy/subfolder target ID '{raw_target_id}'. Redirecting to root Thread_Data: {DEFAULT_TARGET_FOLDER_ID}")
-            raw_target_id = DEFAULT_TARGET_FOLDER_ID
-
-        self.target_folder_id = raw_target_id
+        self.target_folder_id = configured_folder_id()
         self.service = None
         self.use_mock_storage = True
         self.sync_mode = "MOCK_LOCAL_STORAGE"
@@ -127,30 +118,13 @@ class GDriveSyncAgent:
 
     def _initialize_service(self):
         """Initializes Google Drive connection via Colab Direct Mount or API v3, else uses local structured storage."""
-        # 1. Check if running on Google Colab with drive.mount('/content/drive')
-        colab_mydrive = Path("/content/drive/MyDrive")
-        if colab_mydrive.exists():
-            candidate_folders = [
-                self.target_folder_id,
-                "1s6G-cscNpEMBbUlvJfb4i24s9_7UVjet",
-                "1M9s_pCn7nd9yaqXmJlf062uzrYm7ASa6",
-                "1W6R3QYzTI6GJAD2lByKoVaQnXfURcLO0",
-                "Thread_Data",
-                "DeepFake_Pentest_Data",
-                "Deepfake Detection",
-                self.base_folder_name
-            ]
-            found_folder = None
-            for cname in candidate_folders:
-                cand = colab_mydrive / cname
-                if cand.exists() and cand.is_dir():
-                    found_folder = cand
-                    break
-            if not found_folder:
-                found_folder = colab_mydrive / "Thread_Data"
-                found_folder.mkdir(parents=True, exist_ok=True)
-                
-            self.colab_mount_path = str(found_folder)
+        mount = drive_mount_path(self.target_folder_id)
+        if mount.is_dir():
+            self.colab_mount_path = str(mount)
+            self.use_mock_storage = False
+            self.sync_mode = "COLAB_DIRECT_MOUNT"
+            return
+
         # 2. Check if Google Drive User OAuth2 Refresh Token is provided (Priority 1: User 5 TB Personal Quota)
         oauth_token = (
             os.environ.get("GDRIVE_REFRESH_TOKEN") 
@@ -324,7 +298,7 @@ class GDriveSyncAgent:
             return paths
 
 
-    def _find_or_create_drive_folder(self, folder_name, parent_id=None):
+    def _find_or_create_drive_folder(self, folder_name, parent_id=None, *, share_publicly=True):
         """Helper to query or create folder on Google Drive via API v3 with Shared Drive support."""
         if not self.service:
             return None
@@ -357,7 +331,9 @@ class GDriveSyncAgent:
             fields='id',
             supportsAllDrives=True
         ).execute()
-        folder_id = folder.get('id')
+        folder_id = folder['id']
+        if not share_publicly:
+            return folder_id
         try:
             self.service.permissions().create(
                 fileId=folder_id,
@@ -371,6 +347,7 @@ class GDriveSyncAgent:
     def upload_file(self, local_path, date_str=None, target_subfolder="01_raw_originals", target_folder_id=None):
         """Uploads a local media file to specified GDrive daily subfolder and cleans local file if uploaded."""
         filename = os.path.basename(local_path)
+        date_str = date_str or time.strftime("%Y-%m-%d")
 
         # Mode 1: Colab Direct Mount (Direct copy into mounted Google Drive)
         if self.sync_mode == "COLAB_DIRECT_MOUNT" and self.colab_mount_path:
@@ -510,6 +487,7 @@ class GDriveSyncAgent:
 
     def sync_batch_registry(self, registry_data, date_str=None, target_subfolder="01_raw_originals"):
         """Syncs a metadata registry file (JSON) to Google Drive and runs Disk Guard checks."""
+        date_str = date_str or time.strftime("%Y-%m-%d")
         paths = self.get_or_create_daily_folder(date_str)
         reg_filename = f"registry_{target_subfolder}_{int(time.time())}.json"
 
@@ -551,7 +529,7 @@ class GDriveSyncAgent:
 
     def get_or_create_auth_folder(self):
         """Creates or gets the persistent 'auth/' folder on Google Drive or local storage."""
-        if self.use_mock_storage:
+        if self.use_mock_storage or self.service is None:
             auth_dir = os.path.join(DEFAULT_LOCAL_STORAGE, "auth")
             os.makedirs(auth_dir, exist_ok=True)
             return auth_dir

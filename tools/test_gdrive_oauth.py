@@ -3,9 +3,10 @@ Fast Diagnostic & Verification Script for Google Drive OAuth2 Sync (Option B).
 Tests OAuth2 token exchange and uploads a test file to the target Google Drive folder.
 """
 
+import io
 import os
 import sys
-import time
+from uuid import uuid4
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -25,9 +26,12 @@ try:
 except Exception:
     pass
 
+from crawler.drive_target import configured_folder_id
+
+
 def run_test():
-    target_folder_id = os.environ.get("GDRIVE_TARGET_FOLDER_ID") or "1s6G-cscNpEMBbUlvJfb4i24s9_7UVjet"
-    refresh_token = os.environ.get("GDRIVE_REFRESH_TOKEN")
+    target_folder_id = configured_folder_id()
+    refresh_token = os.environ.get("GDRIVE_REFRESH_TOKEN") or os.environ.get("GOOGLE_REFRESH_TOKEN")
 
     print("=" * 75)
     print("🔍 [TEST] Google Drive OAuth2 Verification (Option B)")
@@ -40,7 +44,7 @@ def run_test():
         print("   Please ensure GDRIVE_REFRESH_TOKEN is added to GitHub Repository Secrets.")
         sys.exit(1)
 
-    print(f"🔑 GDRIVE_REFRESH_TOKEN detected ({len(refresh_token)} chars, prefix: {refresh_token[:6]}...)")
+    print("OAuth refresh token configured.")
 
     try:
         from crawler.oauth_gdrive_sync import get_oauth_drive_service
@@ -50,69 +54,37 @@ def run_test():
         print(f"❌ Failed to initialize Google Drive service: {e}")
         sys.exit(1)
 
-    # Verify folder access
     try:
-        folder_info = service.files().get(
-            fileId=target_folder_id, 
-            fields="id, name, mimeType, owners, capabilities",
-            supportsAllDrives=True
-        ).execute()
-        folder_name = folder_info.get("name", "Unknown")
-        print(f"📁 Target Folder verified: '{folder_name}' (ID: {target_folder_id})")
-        can_add = folder_info.get("capabilities", {}).get("canAddChildren", False)
-        print(f"   Permission to add files: {can_add}")
-    except Exception as e:
-        print(f"⚠️ Warning querying folder info: {e} (continuing upload test...)")
+        file_id = verify_upload(service, target_folder_id)
+    except Exception as exc:
+        sys.exit(f"Drive verification failed: {exc}")
+    print(f"Verified upload and readback: https://drive.google.com/open?id={file_id}")
 
-    # Create temporary test file
-    now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    test_content = (
-        f"🎉 Google Drive OAuth2 Sync Verification Successful!\n"
-        f"Timestamp: {now_str}\n"
-        f"Target Folder: {target_folder_id}\n"
-        f"Method: Option B (Personal Quota - Google OAuth2 Playground)\n"
-    )
-    test_file = PROJECT_ROOT / "test_oauth_sync_success.txt"
-    with open(test_file, "w", encoding="utf-8") as f:
-        f.write(test_content)
 
-    print(f"\n📤 Uploading test file '{test_file.name}' to Google Drive...")
-    try:
-        from googleapiclient.http import MediaFileUpload
-        file_metadata = {
-            'name': f"test_oauth_sync_success_{int(time.time())}.txt",
-            'parents': [target_folder_id]
-        }
-        media = MediaFileUpload(str(test_file), mimetype='text/plain', resumable=True)
-        uploaded = service.files().create(
-            body=file_metadata,
-            media_body=media,
-            fields='id, name, webViewLink',
-            supportsAllDrives=True
+def verify_upload(service, target_folder_id):
+    from googleapiclient.http import MediaIoBaseUpload
+
+    files = service.files()
+    info = files.get(fileId=target_folder_id, fields="id,mimeType,trashed,capabilities(canAddChildren)",
+                     supportsAllDrives=True).execute()
+    if (info["id"] != target_folder_id or info["mimeType"] != "application/vnd.google-apps.folder"
+            or info.get("trashed") or not info.get("capabilities", {}).get("canAddChildren")):
+        raise PermissionError(f"Drive folder {target_folder_id} is unavailable for uploads")
+
+    payload = f"Drive sync check {datetime.now(timezone.utc).isoformat()}".encode("utf-8")
+    with io.BytesIO(payload) as stream:
+        uploaded = files.create(
+            body={"name": f"test_oauth_sync_success_{uuid4().hex}.txt", "parents": [target_folder_id]},
+            media_body=MediaIoBaseUpload(stream, mimetype="text/plain"),
+            fields="id,parents", supportsAllDrives=True,
         ).execute()
-        
-        file_id = uploaded.get('id')
-        link = uploaded.get('webViewLink')
-        print("=" * 75)
-        print(f"🎉 SUCCESS! File uploaded to Google Drive!")
-        print(f"   File Name: {uploaded.get('name')}")
-        print(f"   File ID:   {file_id}")
-        if link:
-            print(f"   View Link: {link}")
-        print(f"   Check your folder: https://drive.google.com/drive/folders/{target_folder_id}")
-        print("=" * 75)
-    except Exception as e:
-        print(f"❌ Upload failed: {e}")
-        sys.exit(1)
-    finally:
-        import gc
-        media = None
-        gc.collect()
-        if test_file.exists():
-            try:
-                test_file.unlink()
-            except Exception:
-                pass
+    if target_folder_id not in uploaded.get("parents", []):
+        raise IOError("Drive returned a different parent folder")
+    actual = files.get_media(fileId=uploaded["id"], supportsAllDrives=True).execute()
+    if actual != payload:
+        raise IOError("Drive readback differs from uploaded content")
+    return uploaded["id"]
+
 
 if __name__ == "__main__":
     run_test()

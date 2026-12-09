@@ -15,7 +15,7 @@ on:
         required: false
         default: '100'
       num_audios:
-        description: 'Số lượng audio giọng nói tiếng Việt (Audios)'
+        description: 'Số audio nguồn độc lập (track tách từ video được đếm riêng)'
         required: false
         default: '50'
       num_fakes:
@@ -56,9 +56,9 @@ jobs:
 
       - name: 3. Install System & Python Dependencies
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg || true
+          sudo apt-get update && sudo apt-get install -y ffmpeg
           python -m pip install --upgrade pip
-          pip install opencv-python-headless numpy pandas pyarrow Pillow httpx playwright transformers huggingface_hub google-api-python-client google-auth google-auth-httplib2 google-auth-oauthlib || true
+          pip install opencv-python-headless numpy pandas pyarrow Pillow httpx playwright transformers huggingface_hub google-api-python-client google-auth google-auth-httplib2 google-auth-oauthlib
           pip install -r requirements.txt || true
           python -m playwright install chromium --with-deps || true
 
@@ -68,7 +68,7 @@ jobs:
           GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
           GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
           GDRIVE_CREDENTIALS_JSON: ${{ secrets.GDRIVE_CREDENTIALS_JSON }}
-          GDRIVE_TARGET_FOLDER_ID: ${{ secrets.GDRIVE_TARGET_FOLDER_ID || '1s6G-cscNpEMBbUlvJfb4i24s9_7UVjet' }}
+          GDRIVE_TARGET_FOLDER_ID: '1TTRDDFFKzRlqAf1dx-xt3bMpYiBCcBp4'
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_HUB_ENABLE_HF_TRANSFER: "0"
           PYTHONUNBUFFERED: "1"
@@ -87,7 +87,9 @@ jobs:
           echo "   Vault-Only Mode: $THREADS_VAULT_ONLY"
           echo "=========================================================================="
           # Option C & B: Pre-prime Vietnamese Real Face Vault with authentic human portraits
-          python scripts/populate_vietnamese_real_vault.py --target 150 --workers 2 || true
+          if [ "$THREADS_VAULT_ONLY" != "true" ] && [ "$CRAWL_NUM_IMAGES" -gt 0 ]; then
+            python scripts/populate_vietnamese_real_vault.py --target 150 --workers 2 || true
+          fi
           
           python crawler/daily_pentest_pipeline.py \
             --images "$CRAWL_NUM_IMAGES" \
@@ -108,7 +110,7 @@ jobs:
           
           # Only stage report summaries, parquet metadata, and json manifests (no large binaries)
           git add report_colab/pentest/*.json report_colab/pentest/*.md report_colab/pentest/*.parquet 2>/dev/null || true
-          git add crawler/dedup_registry.json 2>/dev/null || true
+          git add crawler/dedup_registry.json crawler/wild_media_history.json
           
           if git diff --staged --quiet; then
             echo "✅ Dữ liệu đã đồng bộ lên Google Drive / Hugging Face. Không có báo cáo mới cần commit vào Git."
@@ -135,6 +137,8 @@ jobs:
         with:
           name: daily-threads-dataset-run-${{ github.run_number }}
           path: |
+            report_colab/pentest/*/crawl_summary.json
+            report_colab/pentest/*/dataset_manifest.jsonl
             report_colab/pentest/**/*.json
             report_colab/pentest/**/*.parquet
             report_colab/pentest/**/*.md
@@ -144,3 +148,19 @@ jobs:
             crawler/dedup_registry.json
           retention-days: 14
           if-no-files-found: ignore
+
+      - name: Check daily quota after archiving the partial or complete batch
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          report = max(Path("report_colab/pentest").glob("*/crawl_summary.json"), key=lambda p: p.stat().st_mtime)
+          summary = json.loads(report.read_text())
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              out.write("Wild crawl, verified on Google Drive\n\n")
+              for key, target in summary["targets"].items():
+                  out.write(f"- {key}: {summary['collected'][key]}/{target}\n")
+              out.write(f"- Additional audio tracks extracted from video: {summary['derived_audio']}\n")
+          if not summary["quota_met"]:
+              raise SystemExit(f"Partial batch saved. Deficits: {summary['shortfall']}")
+          PY

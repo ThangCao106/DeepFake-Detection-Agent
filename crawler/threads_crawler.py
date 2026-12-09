@@ -15,6 +15,7 @@ import urllib.error
 from typing import Optional, List, Dict, Set
 from pathlib import Path
 
+from crawler.drive_target import drive_mount_path
 from crawler.gdrive_sync import GDriveSyncAgent, DiskGuardAgent
 from crawler.crawler_config import get_crawler_config
 from crawler.dedup_engine import (
@@ -648,15 +649,9 @@ async def crawl_threads_media(
     dedup_registry = PerceptualDeduplicationRegistry(output_dir / "perceptual_dhash_registry.json")
     
     # Sync with Google Drive if mounted
-    colab_gdrive_candidates = [
-        Path("/content/drive/MyDrive/Thread_Data"),
-        Path("/content/drive/MyDrive/1W6R3QYzTI6GJAD2lByKoVaQnXfURcLO0"),
-        Path("/content/drive/Shareddrives/Thread_Data")
-    ]
-    for dr in colab_gdrive_candidates:
-        if dr.exists():
-            dedup_registry.sync_with_gdrive(dr)
-            break
+    drive_root = drive_mount_path()
+    if drive_root.is_dir():
+        dedup_registry.sync_with_gdrive(drive_root)
     
     # Deduplicate against files already present in today's local originals directory
     for existing_f in originals_dir.glob("*.jpg"):
@@ -800,15 +795,14 @@ async def crawl_threads_media(
         
     # Save persistent cross-run hash history and Option B Perceptual Registry back to local & Google Drive
     dedup_registry.save(output_dir / "perceptual_dhash_registry.json")
-    for dr in colab_gdrive_candidates:
-        if dr.exists():
-            dedup_registry.sync_with_gdrive(dr)
-            break
+    if drive_root.is_dir():
+        dedup_registry.sync_with_gdrive(drive_root)
 
-    history_file_gdrive = Path("/content/drive/MyDrive/Thread_Data/registry/crawled_hashes_history.json")
-    history_file_local = output_dir / "crawled_hashes_history.json"
+    history_files = [output_dir / "crawled_hashes_history.json"]
+    if drive_root.is_dir():
+        history_files.append(drive_root / "registry" / "crawled_hashes_history.json")
     updated_history = list(seen_hashes)
-    for hist_p in [history_file_local, history_file_gdrive]:
+    for hist_p in history_files:
         try:
             hist_p.parent.mkdir(parents=True, exist_ok=True)
             with open(hist_p, "w", encoding="utf-8") as hf:

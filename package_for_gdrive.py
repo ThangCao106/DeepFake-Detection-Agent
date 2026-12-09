@@ -1,6 +1,6 @@
 """
 Utility script to package the DeepFake-Detection-Agent codebase into a clean, lightweight zip file
-specifically for Option B deployment on Google Drive (/content/drive/MyDrive/Thread_Data/).
+specifically for Option B deployment on Google Drive.
 Excludes large binaries, virtual environments, and git cache.
 """
 import os
@@ -8,6 +8,7 @@ import sys
 import zipfile
 from pathlib import Path
 
+from crawler.drive_target import configured_folder_id
 # Ensure UTF-8 console output on Windows
 if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
     try:
@@ -69,8 +70,7 @@ def package_codebase(output_zip_path=None):
     print("=" * 65)
     print("\n👉 CÁCH SỬ DỤNG CHO OPTION C:")
     print("  1. Copy tệp 'DeepFake-Detection-Agent.zip' vào Google Drive tại:")
-    print("     MyDrive/Thread_Data/DeepFake-Detection-Agent.zip")
-    print("     (hoặc giải nén thành thư mục MyDrive/Thread_Data/DeepFake-Detection-Agent/)")
+    print(f"     https://drive.google.com/drive/folders/{configured_folder_id()}")
     print("  2. Chạy Google Colab Scheduled Runner, Colab sẽ tự động giải nén và chạy 100% không cần GitHub!")
     print("=" * 65 + "\n")
     return output_zip_path

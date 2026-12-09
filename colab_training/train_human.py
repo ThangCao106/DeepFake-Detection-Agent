@@ -36,6 +36,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from crawler.drive_target import drive_mount_path
+
 MODEL_2_DATASETS = {
     "multifakeverse": {
         "name": "MultiFakeVerse",
@@ -208,13 +210,13 @@ def _build_empirical_image_biometric_splits(drive_root=None, max_per_class: int 
         raw_pool = []
         real_roots = [
             Path(drive_root) if drive_root and os.path.exists(drive_root) else None,
-            Path("/content/drive/MyDrive/Thread_Data"),
+            drive_mount_path(),
             PROJECT_ROOT / "crawler" / "verified_threads_seeds",
             PROJECT_ROOT / "report_colab" / "pentest" / "01_raw_originals",
         ]
         fake_roots = [
             Path(drive_root) if drive_root and os.path.exists(drive_root) else None,
-            Path("/content/drive/MyDrive/Thread_Data"),
+            drive_mount_path(),
             PROJECT_ROOT / "report_colab" / "pentest" / "02_manipulated_faceswap",
             PROJECT_ROOT / "report_colab" / "pentest" / "03_manipulated_openweight",
             PROJECT_ROOT / "scratch" / "test_full_abc_out" / "03_manipulated_openweight",
