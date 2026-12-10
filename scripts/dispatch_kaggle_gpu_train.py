@@ -176,7 +176,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0
 
     if not user or not key:
-        print("[kaggle_dispatch] ERROR: KAGGLE_USERNAME and KAGGLE_KEY are required for live push.")
+        print(
+            "[kaggle_dispatch] ERROR: KAGGLE_USERNAME and KAGGLE_KEY are required for live push. "
+            "See kaggle_training/README.md for GitHub Secrets & Kaggle User Secrets setup."
+        )
         return 1
 
     os.environ["KAGGLE_USERNAME"] = user
@@ -197,6 +200,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         push_res = subprocess.run(["kaggle", "kernels", "push", "-p", str(td_path)], check=False)
         if push_res.returncode != 0:
             return int(push_res.returncode)
+        print(f"[kaggle_dispatch] Kernel queued! Monitor live GPU logs at: https://www.kaggle.com/code/{kernel_ref}")
 
         if args.wait:
             final_st = _poll_kernel_status(kernel_ref, timeout_sec=args.wait_timeout_sec)

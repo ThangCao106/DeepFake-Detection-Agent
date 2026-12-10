@@ -1717,6 +1717,7 @@ print("FASTAPI_RUNTIME_OK")
           4. Colab_Pro_Scheduled_Runner.ipynb & Colab_Free_4h_Scheduler.ipynb fix dual Drive mount paths, runtime.unassign(), userdata.get, and --drive-root.
         """
         import json
+        import py_compile
         import tempfile
         from unittest.mock import patch
 
@@ -1773,12 +1774,18 @@ print("FASTAPI_RUNTIME_OK")
             self.assertNotIn("super_secret_kaggle_key", staged_script)
             self.assertNotIn("hf_secret_never_embed", staged_script)
             self.assertNotIn("cb_secret_never_embed", staged_script)
+            py_compile.compile(str(td_path / "kaggle_gpu_trainer.py"), doraise=True)
 
         gpu_wf = (REPO_ROOT / ".github" / "workflows" / "gpu_train_and_promote_general.yml").read_text(encoding="utf-8")
         self.assertIn("train-and-promote-kaggle-gpu", gpu_wf)
         self.assertIn("scripts/dispatch_kaggle_gpu_train.py", gpu_wf)
         self.assertIn("ENABLE_KAGGLE_GPU_CI", gpu_wf)
         self.assertIn("train-and-promote-general", gpu_wf)
+        self.assertIn("Scheduled Multi-Source Training Corpus Crawler (Scale-Up)", gpu_wf)
+        self.assertIn("Daily Facebook, Instagram and Threads Crawl", gpu_wf)
+        self.assertIn("TRIGGER_WORKFLOW", gpu_wf)
+        self.assertIn("wild_media_history.json", gpu_wf)
+        self.assertIn("+daily-", gpu_wf)
 
         for nb_name in ("Colab_Pro_Scheduled_Runner.ipynb", "Colab_Free_4h_Scheduler.ipynb"):
             nb = json.loads((REPO_ROOT / "colab_training" / nb_name).read_text(encoding="utf-8"))

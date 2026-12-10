@@ -2,7 +2,9 @@ name: GPU Train & Promote General Vision Checkpoint (Versioned Closed-Loop)
 
 on:
   workflow_run:
-    workflows: ["Scheduled Multi-Source Training Corpus Crawler (Scale-Up)"]
+    workflows:
+      - "Scheduled Multi-Source Training Corpus Crawler (Scale-Up)"
+      - "Daily Facebook, Instagram and Threads Crawl"
     types:
       - completed
   workflow_dispatch:
@@ -76,10 +78,23 @@ jobs:
         id: check
         run: |
           python - <<'PY'
-          import json, os
+          import hashlib, json, os
           from pathlib import Path
           s = json.loads(Path("report_colab/corpus/corpus_summary.json").read_text(encoding="utf-8"))
-          dv = os.environ.get("INPUT_DV", "").strip() or str(s.get("dataset_version") or "")
+          base_dv = str(s.get("dataset_version") or "")
+          input_dv = os.environ.get("INPUT_DV", "").strip()
+          trigger_wf = os.environ.get("TRIGGER_WORKFLOW", "").strip()
+          if input_dv:
+              dv = input_dv
+          elif trigger_wf == "Daily Facebook, Instagram and Threads Crawl" and base_dv:
+              wild_hist = Path("crawler/wild_media_history.json")
+              if wild_hist.is_file():
+                  wild_sha8 = hashlib.sha256(wild_hist.read_bytes()).hexdigest()[:8]
+              else:
+                  wild_sha8 = "nodata"
+              dv = f"{base_dv}+daily-{wild_sha8}"
+          else:
+              dv = base_dv
           sr = s.get("snapshot_readiness") or {}
           ready = bool(sr.get("snapshot_ready"))
           gate_file = Path("report_colab/promotion_gate/general_promotion_gate_latest.json")
@@ -88,14 +103,31 @@ jobs:
               prev_dv = str(json.loads(gate_file.read_text(encoding="utf-8")).get("dataset_version") or "")
           force = os.environ.get("FORCE_RETRAIN", "false").lower() == "true"
           should = ready and bool(dv) and (force or dv != prev_dv)
-          print(f"dataset_version={dv}, snapshot_ready={ready}, prev_promoted={prev_dv}, should_train={should}")
+          print(
+              f"trigger_workflow={trigger_wf or 'manual'}, dataset_version={dv}, "
+              f"snapshot_ready={ready}, prev_promoted={prev_dv}, should_train={should}"
+          )
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.write(f"dataset_version={dv}\n")
               fh.write(f"should_train={'true' if should else 'false'}\n")
+          summary_file = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
+          if summary_file:
+              with open(summary_file, "a", encoding="utf-8") as sf:
+                  sf.write("### Dataset Snapshot & Dedup Check\n")
+                  sf.write(f"- **Trigger Workflow:** `{trigger_wf or 'workflow_dispatch'}`\n")
+                  sf.write(f"- **Dataset Version:** `{dv}`\n")
+                  sf.write(f"- **Snapshot Ready:** `{ready}`\n")
+                  sf.write(f"- **Prev Promoted:** `{prev_dv or 'none'}`\n")
+                  sf.write(f"- **Should Train:** `{should}`\n")
+                  sf.write(f"- **ENABLE_KAGGLE_GPU_CI:** `{os.environ.get('KAGGLE_ENABLED', 'false')}`\n")
+                  sf.write(f"- **ENABLE_SELF_HOSTED_GPU_CI:** `{os.environ.get('SELF_HOSTED_ENABLED', 'false')}`\n")
           PY
         env:
           INPUT_DV: ${{ github.event.inputs.dataset_version || '' }}
           FORCE_RETRAIN: ${{ github.event.inputs.force_retrain || 'false' }}
+          TRIGGER_WORKFLOW: ${{ github.event.workflow_run.name || '' }}
+          KAGGLE_ENABLED: ${{ vars.ENABLE_KAGGLE_GPU_CI || 'false' }}
+          SELF_HOSTED_ENABLED: ${{ vars.ENABLE_SELF_HOSTED_GPU_CI || 'false' }}
 
   train-and-promote-kaggle-gpu:
     name: 2A. Dispatch Headless GPU Training to Kaggle (Free 30h/wk)
@@ -131,6 +163,13 @@ jobs:
             --max-ece "${{ github.event.inputs.max_ece || '0.15' }}" \
             --promote-production "${{ github.event.inputs.promote_production != false && 'true' || 'false' }}" \
             $WAIT_FLAG
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            {
+              echo "### Kaggle GPU Autostart Dispatched"
+              echo "- **Kernel URL:** https://www.kaggle.com/code/${KAGGLE_USERNAME}/${KAGGLE_KERNEL_SLUG}"
+              echo "- **Dataset Version:** \`${{ needs.verify-dataset-snapshot.outputs.dataset_version }}\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   train-and-promote-general:
     name: 2B. Train General Vision on Self-Hosted GPU & Promote via Non-Fallback Gate

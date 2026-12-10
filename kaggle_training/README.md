@@ -23,6 +23,8 @@ Khi tạo/chạy thử kernel lần đầu trên Kaggle (**Add-ons → Secrets**
 - `COLAB_CALLBACK_SECRET`: khớp với secret trên `deeptrace.io.vn`
 
 ## Vận hành
-- **Tự động**: mỗi khi `Scheduled Multi-Source Training Corpus Crawler (Scale-Up)` tạo ra `dataset_version` mới, GitHub Actions tự đẩy `kaggle kernels push` → Kaggle GPU tự tải snapshot từ Hugging Face Datasets, train Vision + Spectral + Human, kiểm định promotion gate trên `test_locked`, đẩy checkpoint có `revision` lên Hugging Face Models và gọi webhook hot-reload về `https://deeptrace.io.vn/api/colab/callback`.
-- **Thủ công trên Kaggle từ GitHub**: chọn **Actions → GPU Train & Promote General Vision Checkpoint → Run workflow**, chọn `backend: kaggle` (và bật `wait_for_kaggle` nếu muốn GitHub Actions đợi đến khi Kaggle chạy xong).
+- **Tự động**: mỗi khi **Daily Facebook, Instagram and Threads Crawl** hoặc **Scheduled Multi-Source Training Corpus Crawler (Scale-Up)** hoàn thành thành công với dữ liệu mới (`+daily-<sha8>` hoặc `dataset_version` mới), GitHub Actions tự đẩy `kaggle kernels push` → Kaggle GPU tự tải snapshot từ Hugging Face Datasets, train Vision + Spectral + Human, kiểm định promotion gate trên `test_locked`, đẩy checkpoint có `revision` lên Hugging Face Models và gọi webhook hot-reload về `https://deeptrace.io.vn/api/colab/callback`.
+- **Kiểm thử nhanh từ GitHub Actions**:
+  1. Chạy **Actions → Daily Facebook, Instagram and Threads Crawl → Run workflow** để kiểm tra toàn chuỗi auto-trigger Crawl → Kaggle GPU Autostart.
+  2. Hoặc chạy trực tiếp **Actions → GPU Train & Promote General Vision Checkpoint → Run workflow**, chọn `backend: kaggle`, bật `force_retrain: true` (và bật `wait_for_kaggle` nếu muốn GitHub Actions đợi đến khi Kaggle chạy xong).
 - **Thủ công trên Google Colab Pro**: mở [Colab_Pro_Scheduled_Runner.ipynb](../colab_training/Colab_Pro_Scheduled_Runner.ipynb) và chạy từng cell như bình thường.
