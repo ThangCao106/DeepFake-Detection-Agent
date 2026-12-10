@@ -66,6 +66,23 @@ def resolve_kaggle_identity(explicit_user: Optional[str] = None) -> Tuple[str, s
     return user, (api_token or legacy_key)
 
 
+def _format_python_dict_literal(cfg: Dict[str, Any]) -> str:
+    """Format a flat config dict as valid Python source (`True`/`False`/`None`, not JSON `true`/`false`)."""
+    lines = ["{"]
+    for k, v in cfg.items():
+        if isinstance(v, bool):
+            val_lit = "True" if v else "False"
+        elif v is None:
+            val_lit = "None"
+        elif isinstance(v, (int, float)):
+            val_lit = repr(v)
+        else:
+            val_lit = json.dumps(str(v), ensure_ascii=False)
+        lines.append(f"    {json.dumps(str(k))}: {val_lit},")
+    lines.append("}")
+    return "\n".join(lines)
+
+
 def stage_kaggle_bundle(
     dest_dir: Path,
     *,
@@ -120,7 +137,7 @@ def stage_kaggle_bundle(
 
     replacement = (
         "# __KAGGLE_RUN_CONFIG_START__\n"
-        f"DEFAULT_RUN_CONFIG: Dict[str, Any] = {json.dumps(safe_cfg, indent=4)}\n"
+        f"DEFAULT_RUN_CONFIG: Dict[str, Any] = {_format_python_dict_literal(safe_cfg)}\n"
         "# __KAGGLE_RUN_CONFIG_END__"
     )
     rendered = _CONFIG_BLOCK_RE.sub(lambda _m: replacement, src, count=1)
