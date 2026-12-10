@@ -99,33 +99,20 @@ jobs:
       - name: Hydrate Portable Media Snapshot (if missing locally)
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          DATASET_VERSION: ${{ needs.verify-dataset-snapshot.outputs.dataset_version }}
+          CORPUS_HF_DATASET_REPO: ThangCao106/deeptrace-training-corpus
         run: |
-          python - <<'PY'
-          import os, tarfile
-          from pathlib import Path
-          from huggingface_hub import hf_hub_download
-          dv = os.environ["DATASET_VERSION"]
-          tar_name = f"corpus_media_snapshot_{dv}.tar.gz"
-          try:
-              local_tar = hf_hub_download(
-                  repo_id="ThangCao106/deeptrace-training-corpus",
-                  filename=tar_name,
-                  repo_type="dataset",
-                  token=os.environ.get("HF_TOKEN") or False,
-              )
-              with tarfile.open(local_tar, "r:gz") as tf:
-                  tf.extractall(Path("report_colab/corpus"))
-              print(f"Extracted {tar_name} -> report_colab/corpus")
-          except Exception as exc:
-              print(f"HF snapshot download notice (using local corpus shards if present): {exc}")
-          PY
+          python scripts/hydrate_ci_mlops_assets.py --hydrate-corpus-snapshot
 
       - name: Train General Vision Stream & Evaluate Non-Fallback Promotion Gate
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           COLAB_CALLBACK_SECRET: ${{ secrets.COLAB_CALLBACK_SECRET }}
         run: |
+          python colab_training/train_threads_continual.py \
+            --epochs "${{ github.event.inputs.epochs || '4' }}" \
+            --batch-size "${{ github.event.inputs.batch_size || '16' }}" \
+            --min-auc "${{ github.event.inputs.min_auc || '0.70' }}" \
+            --max-ece "${{ github.event.inputs.max_ece || '0.15' }}"
           python colab_training/train_general.py \
             --epochs "${{ github.event.inputs.epochs || '4' }}" \
             --batch-size "${{ github.event.inputs.batch_size || '16' }}" \

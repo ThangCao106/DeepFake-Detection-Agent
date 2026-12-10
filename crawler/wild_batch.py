@@ -43,6 +43,8 @@ def write_batch(base, files, metadata, date, targets, previous=()):
         if sha in seen:
             continue
         seen.add(sha)
+        if bucket == BUCKETS[0] and kind == "image" and f"image:{sha}" in previous:
+            continue
         collection = meta.get("collection_kind", "collected")
         if kind in {"audio", "video"} and (f"{kind}:{sha}" in previous or f"origin:{kind}:{origin}" in previous):
             continue
@@ -69,7 +71,16 @@ def write_batch(base, files, metadata, date, targets, previous=()):
     buckets = Counter(r["subfolder"] for r in real_sources)
     cohorts = Counter(r["vietnamese_category"] for r in real_sources)
     deficits = {k: max(0, v-achieved[k]) for k, v in targets.items()}
-    summary = {"date": date, "targets": targets, "collected": achieved, "shortfall": deficits,
+    platform_counts = {}
+    for platform in ("facebook", "instagram", "threads"):
+        hits = [r for r in raw if r["source"] == platform]
+        platform_counts[platform] = {
+            "images": sum(r["type"] == "image" for r in hits),
+            "videos": len({r["origin_id"] for r in hits if r["type"] == "video"}),
+            "audios": len({r["origin_id"] for r in hits if r["type"] == "audio" and r["collection_kind"] != "video_audio"}),
+            "video_audio": sum(r["collection_kind"] == "video_audio" for r in hits),
+        }
+    summary = {"social_sources": platform_counts, "date": date, "targets": targets, "collected": achieved, "shortfall": deficits,
                "quota_met": not any(deficits.values()), "modality_counts": dict(counts),
                "derived_audio": sum(r["collection_kind"] == "video_audio" for r in records),
                "source_origins": len({r["origin_id"] for r in real_sources}),

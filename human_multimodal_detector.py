@@ -195,6 +195,18 @@ class HumanMultiModalDetector:
             head = BiometricFusionHead()
             state = ckpt.get("model_state") if isinstance(ckpt, dict) and "model_state" in ckpt else ckpt
             if isinstance(state, dict):
+                head_state = head.state_dict()
+                mismatches = [
+                    f"{k}:{tuple(v.shape)}!={tuple(head_state[k].shape)}"
+                    for k, v in state.items()
+                    if k in head_state and hasattr(v, "shape") and tuple(v.shape) != tuple(head_state[k].shape)
+                ]
+                if mismatches:
+                    print(
+                        f"[info] Skipping legacy weights_human.pt ({target}): "
+                        f"architecture shape mismatch ({mismatches[0]}; retrain with colab_training/train_human.py)."
+                    )
+                    return False
                 head.load_state_dict(state, strict=False)
                 head.eval()
                 self._fusion_head = head

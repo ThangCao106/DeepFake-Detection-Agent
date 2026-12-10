@@ -148,7 +148,8 @@ def load_vault_portraits(
     dedup_registry=None,
     target_size: Tuple[int, int] = (512, 512),
     output_dir=None,
-    count=None
+    count=None,
+    *, exclude_dhashes=(), local_only=False,
 ) -> List[Dict]:
     """
     Offline Vietnamese Face Vault Engine (Option B & Option B Decoupled Sampler):
@@ -184,7 +185,7 @@ def load_vault_portraits(
     from crawler.threads_browser_scraper import is_photographic_human_portrait
 
     pool_candidates = []
-    known_dhashes = set()
+    known_dhashes = set(exclude_dhashes)
     if dedup_registry:
         known_dhashes.update(dedup_registry.get_known_dhashes())
 
@@ -215,7 +216,7 @@ def load_vault_portraits(
     print(f"🏛️ [Vietnam Face Vault] Available local verified human portraits: {len(pool_candidates)} (Target: {min_images})")
 
     # 2. If pool is insufficient, harvest new authentic portraits via Open Multi-Source Harvester
-    if len(pool_candidates) < min_images:
+    if not local_only and len(pool_candidates) < min_images:
         deficit = min_images - len(pool_candidates)
         print(f"  📥 Local pool has deficit of {deficit} images. Priming from Open Harvester...")
         harvested = harvest_open_vietnamese_portraits(

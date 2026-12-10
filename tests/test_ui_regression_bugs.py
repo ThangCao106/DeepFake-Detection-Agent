@@ -1584,6 +1584,130 @@ print("FASTAPI_RUNTIME_OK")
                 self.assertEqual((live / "model.safetensors").read_bytes(), b"V1_BASE_BYTES")
                 self.assertEqual(json.loads((live / "calibration_params.json").read_text(encoding="utf-8"))["optimal_threshold_tau"], 0.72)
 
+    def test_26_mlops_end_to_end_wiring_and_hydration(self):
+        """
+        Regression test for Full MLOps End-to-End Remediation:
+          1. threads_pentest_job.yml workflow_run trigger matches threads_crawler_data_ingestion.yml name.
+          2. gpu_train_and_promote_general.yml runs train_threads_continual.py + train_general.py + gate.
+          3. Zero ThangCao/custom-deepfake-vit typo and all benchmark/pentest workflows hydrate HF assets.
+          4. scripts/hydrate_ci_mlops_assets.py safe_extract_tar blocks path traversal.
+          5. benchmark/audio_pentest.py ingests audio_corpus_manifest.jsonl; short_video_pentest.py reports score_distribution & diagnostic Youden tau; eval_benchmark.py supports CORPUS_TEST_LOCKED.
+          6. human_multimodal_detector.py gracefully skips legacy shape-mismatched weights_human.pt.
+          7. scripts/review_feedback_queue_job.py merges live remote /dfagent queue stats.
+        """
+        import io
+        import json
+        import tarfile
+        import tempfile
+        from unittest.mock import patch
+
+        wf_dir = REPO_ROOT / ".github" / "workflows"
+        crawl_wf = (wf_dir / "threads_crawler_data_ingestion.yml").read_text(encoding="utf-8")
+        pentest_wf = (wf_dir / "threads_pentest_job.yml").read_text(encoding="utf-8")
+        crawl_name_match = re.search(r"^name:\s*(.+)$", crawl_wf, flags=re.MULTILINE)
+        self.assertIsNotNone(crawl_name_match)
+        crawl_name = crawl_name_match.group(1).strip().strip("\"'")
+        self.assertIn(f'workflows: ["{crawl_name}"]', pentest_wf)
+
+        gpu_wf = (wf_dir / "gpu_train_and_promote_general.yml").read_text(encoding="utf-8")
+        self.assertIn("colab_training/train_threads_continual.py", gpu_wf)
+        self.assertIn("colab_training/train_general.py", gpu_wf)
+        self.assertIn("benchmark/eval_general_promotion_gate.py", gpu_wf)
+        self.assertIn("scripts/hydrate_ci_mlops_assets.py", gpu_wf)
+
+        for wf_name in (
+            "daily_benchmark_general.yml",
+            "daily_benchmark_human.yml",
+            "daily_short_video_pentest.yml",
+            "daily_audio_pentest.yml",
+            "threads_pentest_job.yml",
+        ):
+            txt = (wf_dir / wf_name).read_text(encoding="utf-8")
+            self.assertNotIn("ThangCao/custom-deepfake-vit", txt, f"Found repo typo in {wf_name}")
+            self.assertIn("scripts/hydrate_ci_mlops_assets.py", txt, f"Missing hydrator in {wf_name}")
+
+        train_gen_src = (REPO_ROOT / "colab_training" / "train_general.py").read_text(encoding="utf-8")
+        self.assertIn("argparse.ArgumentParser", train_gen_src)
+        self.assertIn("CrossEntropyLoss(weight=", train_gen_src)
+
+        eval_bench_src = (REPO_ROOT / "benchmark" / "eval_benchmark.py").read_text(encoding="utf-8")
+        self.assertIn("CORPUS_TEST_LOCKED", eval_bench_src)
+        short_vid_src = (REPO_ROOT / "benchmark" / "short_video_pentest.py").read_text(encoding="utf-8")
+        self.assertIn("THRESHOLD_COLLAPSE_HIGH_AUC_ZERO_TPR", short_vid_src)
+        self.assertIn("youden_diagnostic_tau", short_vid_src)
+
+        if str(REPO_ROOT) not in sys.path:
+            sys.path.insert(0, str(REPO_ROOT))
+        from scripts.hydrate_ci_mlops_assets import safe_extract_tar
+        from scripts.review_feedback_queue_job import run_feedback_review_job
+
+        with tempfile.TemporaryDirectory(prefix="mlops_e2e_test_") as td:
+            td_path = Path(td)
+            bad_tar = td_path / "evil.tar.gz"
+            with tarfile.open(bad_tar, "w:gz") as tf:
+                ti = tarfile.TarInfo("../evil.txt")
+                payload = b"bad"
+                ti.size = len(payload)
+                tf.addfile(ti, io.BytesIO(payload))
+            with self.assertRaises(ValueError):
+                safe_extract_tar(bad_tar, td_path / "out")
+
+            good_tar = td_path / "good.tar.gz"
+            with tarfile.open(good_tar, "w:gz") as tf:
+                ti = tarfile.TarInfo("nested/ok.txt")
+                payload = b"ok"
+                ti.size = len(payload)
+                tf.addfile(ti, io.BytesIO(payload))
+            extracted = safe_extract_tar(good_tar, td_path / "out_ok")
+            self.assertEqual(extracted, ["nested/ok.txt"])
+            self.assertTrue((td_path / "out_ok" / "nested" / "ok.txt").exists())
+
+            # Feedback review job merges remote queue stats
+            tmp_db = str(td_path / "fb.db")
+            with patch(
+                "scripts.review_feedback_queue_job._fetch_remote_review_queue_snapshot",
+                return_value=([], {"auto_pentest_total": 42, "human_pending": 1, "human_total": 3}, True),
+            ):
+                rep = run_feedback_review_job(
+                    db_path=tmp_db,
+                    api_base="https://deeptrace.io.vn",
+                    output_dir=str(td_path / "fb_out"),
+                )
+            self.assertTrue(rep["remote_queue_reachable"])
+            self.assertEqual(rep["queue_stats"]["auto_pentest_total"], 42)
+            self.assertEqual(rep["queue_stats"]["human_total"], 3)
+
+        # Optional torch/cv2 checks when packages are installed
+        try:
+            import torch
+            import cv2  # noqa: F401
+        except ImportError:
+            return
+
+        from human_multimodal_detector import HumanMultiModalDetector
+        from benchmark import audio_pentest
+
+        with tempfile.TemporaryDirectory(prefix="mlops_torch_test_") as td2:
+            td2_path = Path(td2)
+            legacy_pt = td2_path / "legacy_weights_human.pt"
+            torch.save({"visual_proj.weight": torch.zeros((512, 768))}, legacy_pt)
+            h_det = HumanMultiModalDetector(human_weights_path=str(legacy_pt))
+            self.assertFalse(h_det.using_human_weights)
+
+            aud_dir = td2_path / "report_colab" / "corpus"
+            aud_dir.mkdir(parents=True)
+            wav_file = aud_dir / "sample_real.wav"
+            wav_file.write_bytes(b"RIFF\x24\x00\x00\x00WAVEfmt ")
+            (aud_dir / "audio_corpus_manifest.jsonl").write_text(
+                json.dumps({"sample_id": "AUD_TEST_1", "local_path": "report_colab/corpus/sample_real.wav", "label": 0}) + "\n",
+                encoding="utf-8",
+            )
+            with patch.object(audio_pentest, "PROJECT_ROOT", td2_path), patch.object(
+                audio_pentest, "DEFAULT_MANIFEST_PATH", td2_path / "missing_manifest.json"
+            ), patch.object(audio_pentest, "CACHE_AUDIO_DIR", td2_path / "missing_cache"):
+                entries = audio_pentest.load_audio_manifest_entries(include_cache=True)
+            self.assertTrue(any(e["sample_id"] == "AUD_TEST_1" and e["source_type"] == "corpus_audio_manifest" for e in entries))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

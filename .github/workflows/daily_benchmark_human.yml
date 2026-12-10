@@ -29,9 +29,22 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt || true
-          pip install torch torchvision numpy Pillow opencv-python-headless pyarrow pandas || true
+          pip install torch torchvision numpy Pillow opencv-python-headless pyarrow pandas huggingface_hub || true
+
+      - name: Hydrate General, Human Checkpoints & Locked Corpus Snapshot
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          CUSTOM_VIT_HF_REPO: ThangCao106/custom-deepfake-vit
+          HUMAN_VIT_HF_REPO: ThangCao106/human-deepfake-vit
+          CORPUS_HF_DATASET_REPO: ThangCao106/deeptrace-training-corpus
+        run: |
+          python scripts/hydrate_ci_mlops_assets.py --download-general-model --download-human-model --hydrate-corpus-snapshot
 
       - name: Run Human-Centric Model Benchmark
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          CUSTOM_VIT_HF_REPO: ThangCao106/custom-deepfake-vit
+          HUMAN_VIT_HF_REPO: ThangCao106/human-deepfake-vit
         run: |
           python benchmark/eval_benchmark_human.py
 

@@ -1,14 +1,4 @@
-"""
-Threads Browser Scraper & Live Media Harvester (100% Live Meta Threads).
-Scrapes authentic, in-the-wild public Meta Threads (threads.net) posts:
-  - Curated high-activity Vietnamese public accounts & lifestyle creators
-  - Live keyword search on threads.net
-  - Extracts full-resolution post photographs (via srcset 1080w-1440w)
-  - Downloads genuine in-the-wild .mp4 video clips
-  - Extracts authentic audio waveforms directly from downloaded Threads videos
-  - Enforces OpenCV Haar Cascade face detection, Shannon entropy, Laplacian variance,
-    and 64-bit dHash perceptual deduplication (0% duplicate leakage).
-"""
+"""Collect portraits, short video and independent audio from Facebook, Instagram and Threads."""
 import os
 import io
 import re
@@ -22,6 +12,9 @@ import subprocess
 import urllib.request
 from typing import Optional, List, Dict, Set, Tuple
 from pathlib import Path
+from urllib.parse import urlsplit
+from collections import deque
+import httpx
 from PIL import Image, ImageEnhance
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -36,12 +29,8 @@ from crawler.dedup_engine import (
     PerceptualDeduplicationRegistry,
     DEFAULT_HAMMING_THRESHOLD
 )
-from crawler.trending_keywords import (
-    TrendingKeywordEngine,
-    CORE_CURATED_KEYWORDS,
-    EXPANDED_INSTAGRAM_TARGETS,
-    EXPANDED_FACEBOOK_TARGETS
-)
+from crawler import social_sources
+from crawler.trending_keywords import TrendingKeywordEngine
 
 def compute_sha256(data_bytes: bytes) -> str:
     """Computes SHA256 hex digest of image/video bytes for 100% deduplication."""
@@ -391,11 +380,8 @@ def validate_video_file(video_path: Path) -> bool:
 
 
 class ThreadsBrowserScraper:
-    """
-    100% Live Meta Threads (threads.net) Browser Scraper.
-    Crawls authentic public Vietnamese accounts and keywords in Playwright,
-    extracts full-resolution post images & genuine in-the-wild .mp4 videos.
-    """
+    """Collect social media with a browser and optional per-platform sessions."""
+
     def __init__(self, session_cookie_str: str = "", headless: bool = True):
         self.session_cookie_str = session_cookie_str or os.environ.get("THREADS_SESSION_COOKIES", "")
         self.headless = headless
@@ -411,8 +397,7 @@ class ThreadsBrowserScraper:
                 "--no-sandbox",
                 "--disable-setuid-sandbox",
                 "--disable-dev-shm-usage",
-                "--disable-gpu",
-                "--disable-blink-features=AutomationControlled"
+                "--disable-gpu"
             ]
         )
         context = await browser.new_context(
@@ -420,170 +405,56 @@ class ThreadsBrowserScraper:
             locale="vi-VN",
             viewport={"width": 1280, "height": 900}
         )
-        await context.add_init_script("""
-            Object.defineProperty(navigator, 'webdriver', {
-                get: () => undefined
-            });
-        """)
-        
-        # Inject session cookies if provided (Threads, Instagram, Facebook)
-        if self.session_cookie_str:
-            cookie_items = []
-            for part in self.session_cookie_str.split(";"):
-                if "=" in part:
-                    k, v = part.strip().split("=", 1)
-                    cookie_items.append({
-                        "name": k.strip(),
-                        "value": v.strip(),
-                        "domain": ".threads.net",
-                        "path": "/"
-                    })
-            if cookie_items:
+        sessions = [
+            (self.session_cookie_str, (".threads.com", ".threads.net")),
+            (os.getenv("INSTAGRAM_SESSION_COOKIES") or os.getenv("INSTAGRAM_COOKIES"), (".instagram.com",)),
+            (os.getenv("FACEBOOK_SESSION_COOKIES") or os.getenv("FACEBOOK_COOKIES"), (".facebook.com",)),
+        ]
+        for session, domains in sessions:
+            if not session:
+                continue
+            cookies = []
+            for part in session.split(";"):
+                name, sep, value = part.strip().partition("=")
+                if sep and name and value:
+                    cookies.extend({"name": name, "value": value, "domain": domain, "path": "/", "secure": True}
+                                   for domain in domains)
+            if cookies:
                 try:
-                    await context.add_cookies(cookie_items)
-                    print(f"[Threads Scraper] Injected {len(cookie_items)} Threads session cookies.")
-                except Exception as e:
-                    print(f"[Threads Scraper] Cookie injection notice: {e}")
-
-        ig_cookie_str = os.environ.get("INSTAGRAM_SESSION_COOKIES") or os.environ.get("INSTAGRAM_COOKIES")
-        if ig_cookie_str:
-            ig_cookies = []
-            for part in ig_cookie_str.split(";"):
-                if "=" in part:
-                    k, v = part.strip().split("=", 1)
-                    ig_cookies.append({
-                        "name": k.strip(),
-                        "value": v.strip(),
-                        "domain": ".instagram.com",
-                        "path": "/"
-                    })
-            if ig_cookies:
-                try:
-                    await context.add_cookies(ig_cookies)
-                    print(f"[Meta Harvester] Injected {len(ig_cookies)} Instagram session cookies.")
-                except Exception as e:
-                    print(f"[Meta Harvester] Instagram cookie notice: {e}")
-
-        fb_cookie_str = os.environ.get("FACEBOOK_SESSION_COOKIES") or os.environ.get("FACEBOOK_COOKIES")
-        if fb_cookie_str:
-            fb_cookies = []
-            for part in fb_cookie_str.split(";"):
-                if "=" in part:
-                    k, v = part.strip().split("=", 1)
-                    fb_cookies.append({
-                        "name": k.strip(),
-                        "value": v.strip(),
-                        "domain": ".facebook.com",
-                        "path": "/"
-                    })
-            if fb_cookies:
-                try:
-                    await context.add_cookies(fb_cookies)
-                    print(f"[Meta Harvester] Injected {len(fb_cookies)} Facebook session cookies.")
-                except Exception as e:
-                    print(f"[Meta Harvester] Facebook cookie notice: {e}")
-                    
+                    await context.add_cookies(cookies)
+                except Exception:
+                    print(f"[Social] Could not load session for {domains[0]}; trying public pages.")
         return browser, context
 
     async def _extract_media_from_page(self, page) -> dict:
         """Extracts high-res images and video URLs from current page DOM."""
         return await page.evaluate(r"""() => {
-            const imgs = [];
-            document.querySelectorAll('img').forEach(img => {
-                let bestSrc = '';
-                let maxW = 0;
-                if (img.srcset) {
-                    const parts = img.srcset.split(',').map(s => s.trim());
-                    parts.forEach(p => {
-                        const m = p.match(/(https?:\\/\\/[^\\s]+)\\s+(\\d+)w/);
-                        if (m && parseInt(m[2]) > maxW) {
-                            maxW = parseInt(m[2]);
-                            bestSrc = m[1];
-                        }
-                    });
+            const assets = [];
+            const postLinks = 'a[href*="/post/"],a[href*="/posts/"],a[href*="/p/"],a[href*="/reel/"],a[href*="/reels/"],a[href*="/videos/"],a[href*="fbid="],a[href*="watch?v="]';
+            for (const el of document.querySelectorAll('img,video,audio')) {
+                const kind = {IMG:'image',VIDEO:'video',AUDIO:'audio'}[el.tagName];
+                const post = el.closest('article,[role="article"],[data-pressable-container="true"]');
+                let url = el.currentSrc || el.src || '';
+                if (kind === 'image') {
+                    if (Math.max(el.naturalWidth, el.width) < 180 || /150x150|s50x50|-19\/|rsrc\.php/.test(url)) continue;
+                    const widths = (el.srcset || '').split(',').map(s => s.trim().match(/^(\S+)\s+(\d+)w$/)).filter(Boolean);
+                    widths.sort((a,b) => Number(b[2]) - Number(a[2]));
+                    if (widths.length) url = widths[0][1];
+                } else if (!url || url.startsWith('blob:')) {
+                    url = el.querySelector('source[src^="https:"]')?.src || url;
                 }
-                if (!bestSrc) bestSrc = img.src || img.currentSrc;
-                if (!bestSrc) return;
-                
-                // Exclude avatars and UI icons
-                const isAvatar = bestSrc.includes('-19/') || bestSrc.includes('150x150') || bestSrc.includes('s50x50') || bestSrc.includes('rsrc.php');
-                const isMetaCDN = bestSrc.includes('cdninstagram.com') || bestSrc.includes('fbcdn.net') || bestSrc.includes('facebook.com');
-                if (!isAvatar && isMetaCDN) {
-                    let postLink = window.location.href;
-                    let author = '';
-                    let caption = '';
-                    const postElem = img.closest('div[data-pressable-container="true"]') || img.closest('article') || img.closest('div[role="feed"]') || img.closest('div[data-pagelet]') || img.parentElement?.parentElement;
-                    if (postElem) {
-                        const aTag = postElem.querySelector('a[href*="/post/"], a[href*="/p/"], a[href*="/reel/"], a[href*="/photo/"], a[href*="photo.php"]');
-                        if (aTag) {
-                            postLink = aTag.href;
-                            const match = aTag.href.match(/@([^/]+)/) || aTag.href.match(/instagram\.com\/([^/]+)/);
-                            if (match) author = match[1];
-                        }
-                        caption = postElem.innerText?.slice(0, 200) || '';
-                    }
-                    imgs.push({
-                        url: bestSrc,
-                        post_url: postLink,
-                        author: author,
-                        caption: caption,
-                        width: maxW || img.naturalWidth || img.width
-                    });
-                }
-            });
-            
-            const vids = [];
-            document.querySelectorAll('video').forEach(v => {
-                let src = v.src || v.currentSrc;
-                if (!src) {
-                    const st = v.querySelector('source');
-                    if (st) src = st.src;
-                }
-                if (src && !src.startsWith('blob:') && (src.includes('cdninstagram.com') || src.includes('fbcdn.net') || src.includes('facebook.com'))) {
-                    let postLink = window.location.href;
-                    let author = '';
-                    let caption = '';
-                    const postElem = v.closest('div[data-pressable-container="true"]') || v.closest('article') || v.closest('div[role="feed"]') || v.closest('div[data-pagelet]') || v.parentElement?.parentElement;
-                    if (postElem) {
-                        const aTag = postElem.querySelector('a[href*="/post/"], a[href*="/p/"], a[href*="/reel/"], a[href*="/videos/"]');
-                        if (aTag) {
-                            postLink = aTag.href;
-                            const match = aTag.href.match(/@([^/]+)/) || aTag.href.match(/instagram\.com\/([^/]+)/);
-                            if (match) author = match[1];
-                        }
-                        caption = postElem.innerText?.slice(0, 200) || '';
-                    }
-                    vids.push({
-                        url: src,
-                        post_url: postLink,
-                        author: author,
-                        caption: caption
-                    });
-                }
-            });
-            
-            // Dynamic in-flight trending hashtag and keyword miner
-            const tags = [];
-            document.querySelectorAll('a[href*="/tag/"], a[href*="/tags/"], a[href*="/hashtag/"]').forEach(a => {
-                let t = a.innerText ? a.innerText.trim().replace(/^#/, '').toLowerCase() : '';
-                if (t && t.length >= 3 && t.length <= 30 && !/^\d+$/.test(t)) {
-                    tags.push(t);
-                }
-            });
-            document.querySelectorAll('article, div[data-pressable-container="true"], div[role="feed"]').forEach(el => {
-                const text = el.innerText || '';
-                const m = text.match(/#([a-zA-Z0-9_À-ỹ]+)/g);
-                if (m) {
-                    m.forEach(tag => {
-                        let t = tag.replace(/^#/, '').toLowerCase();
-                        if (t && t.length >= 3 && t.length <= 30 && !/^\d+$/.test(t)) {
-                            tags.push(t);
-                        }
-                    });
-                }
-            });
-            
-            return { imgs, vids, tags };
+                if (kind === 'audio' && (el.closest('video') || post?.querySelector('video'))) continue;
+                if (url) assets.push({kind,url,post_url:post?.querySelector(postLinks)?.href || location.href});
+            }
+            const tags = Array.from(document.querySelectorAll('a[href*="/hashtag/"],a[href*="/tags/"]'),
+                el => (el.innerText || '').replace(/^#/, '').trim()).filter(Boolean);
+            const links = [...new Set(Array.from(document.querySelectorAll(postLinks), el => el.href))].slice(0, 12);
+            const preview = [];
+            for (const kind of ['video', 'audio', 'image']) {
+                const el = document.querySelector('meta[property="og:' + kind + ':secure_url"],meta[property="og:' + kind + '"]');
+                if (el?.content) preview.push({kind, url:el.content, post_url:location.href});
+            }
+            return {assets, tags, links, preview, hasVideo: Boolean(document.querySelector('video'))};
         }""")
 
     async def harvest_live_threads_media_async(
@@ -594,13 +465,7 @@ class ThreadsBrowserScraper:
         raw_dir: Optional[Path] = None,
         dedup_registry: Optional[PerceptualDeduplicationRegistry] = None
     ) -> Tuple[List[Path], List[Path], List[Path]]:
-        """
-        100% Live Meta Threads media harvester.
-        Visits public Vietnamese profiles and keyword search, downloads authentic high-res
-        human images and real .mp4 video clips, extracts real speech audio waveforms,
-        and enforces photographic quality gates & 64-bit dHash deduplication.
-        """
-        
+        """Collect requested media and supplement shortfalls from the available fallback sources."""
         if raw_dir is None:
             raw_dir = PROJECT_ROOT / "report_colab" / "pentest" / time.strftime("%Y-%m-%d") / "01_raw_originals"
         raw_dir.mkdir(parents=True, exist_ok=True)
@@ -613,12 +478,10 @@ class ThreadsBrowserScraper:
         harvested_videos: List[Path] = []
         harvested_audios: List[Path] = []
         
-        seen_img_urls = set()
-        seen_vid_urls = set()
         seen_shas = set()
         
         print("\n" + "=" * 80)
-        print("🌐 [LIVE META THREADS HARVESTER (threads.net)] 100% Live Ingestion Started")
+        print("[Social] Collecting Facebook, Instagram and Threads media")
         print(f"   Targets: {target_images} Images | {target_videos} Videos | {target_audios} Audios")
         print(f"   Target Directory: {raw_dir}")
         print("=" * 80)
@@ -628,275 +491,166 @@ class ThreadsBrowserScraper:
             async with async_playwright() as p:
                 await collect_pages(p)
 
+        known_media_keys = {key for info in dedup_registry.hashes.values() for key in info.get("media_keys", [])}
+        independent_origins = set()
+        social_origins = set()
+        targets = {"image": target_images, "video": target_videos, "audio": target_audios}
+
+        def needed(kind):
+            count = {"image": len(harvested_images), "video": len(harvested_videos),
+                     "audio": len(independent_origins)}[kind]
+            return count < targets[kind]
+
+        def accept(data, kind, platform, source_url, media_key):
+            sha = compute_sha256(data)
+            if kind == "image":
+                dhash = dedup_registry.sha256_to_dhash.get(sha)
+                duplicate = dhash is not None
+                if not duplicate:
+                    if sha in seen_shas or f"image:{sha}" in self.known_origins:
+                        return False
+                    if len(data) < 8000 or not is_photographic_human_portrait(data)[0]:
+                        return False
+                    with Image.open(io.BytesIO(data)) as photo:
+                        suffix = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp"}.get(photo.format)
+                    if not suffix:
+                        return False
+                    name = f"social_image_{sha}{suffix}"
+                    duplicate, dhash, _ = dedup_registry.check_and_register(data, filename=name, source=platform, sha256=sha)
+                if media_key and media_key not in known_media_keys:
+                    dedup_registry.hashes[dhash].setdefault("media_keys", []).append(media_key)
+                    known_media_keys.add(media_key)
+                if duplicate:
+                    return False
+                known_dhashes.add(dhash)
+                path = raw_dir / name
+                path.write_bytes(data)
+                harvested_images.append(path)
+                origin = sha
+                collection = "social_photo"
+            else:
+                if sha in seen_shas or f"{kind}:{sha}" in self.known_origins:
+                    return False
+                origin = source_url if social_sources.is_post(source_url) else sha
+                key = f"origin:{kind}:{origin}"
+                if key in self.known_origins or key in social_origins:
+                    return False
+                clip = social_sources.normalize_clip(data, kind, raw_dir, already_seen=seen_shas,
+                                                     history=self.known_origins, video_check=validate_video_file)
+                if not clip:
+                    return False
+                path, checksum = clip
+                if kind == "video":
+                    harvested_videos.append(path)
+                    if len(harvested_audios) < target_audios:
+                        track = raw_dir / f"track_{checksum}.wav"
+                        if extract_audio_from_video(path, track):
+                            harvested_audios.append(track)
+                            self.metadata[track.name] = {"collection_kind": "video_audio", "parent_file": path.name}
+                    collection = "source_video"
+                else:
+                    independent_origins.add(origin)
+                    harvested_audios.append(path)
+                    collection = "source_audio"
+                seen_shas.add(checksum)
+                social_origins.add(key)
+            seen_shas.add(sha)
+            self.metadata[path.name] = {"source": platform, "source_url": source_url, "origin_id": origin,
+                                        "collection_kind": collection}
+            return True
+
         async def collect_pages(p):
             browser, context = await self._setup_browser_context(p)
-            page = await context.new_page()
+            trends = TrendingKeywordEngine()
+            blocked = set()
+            attempted = set()
+            discovered = {source: deque(maxlen=30) for source in social_sources.DOMAINS}
+            try:
+                async with httpx.AsyncClient(timeout=12, follow_redirects=False) as client:
+                    for platform, target in social_sources.page_targets(PUBLIC_VIETNAMESE_PROFILES, trends.queue, discovered):
+                        if not any(needed(kind) for kind in targets) or len(blocked) == 3:
+                            break
+                        if platform in blocked:
+                            continue
+                        page = await context.new_page()
+                        # Some video elements expose a blob URL. Only use complete video responses
+                        # from this page; a separate DASH audio stream is never a standalone post.
+                        videos = {}
+                        def remember_video(response):
+                            if (response.status == 200 and social_sources.media_url_allowed(response.url)
+                                    and response.headers.get("content-type", "").startswith("video/")):
+                                videos[response.url] = response
 
-            # Active network stream response handler: captures 100% genuine Threads videos and photos
-            async def handle_stream_response(response):
-                u = response.url
-                if "rsrc.php" in u:
-                    return
-                ct = response.headers.get("content-type", "")
-
-                # 1. Capture Genuine Threads Video Streams
-                if len(harvested_videos) < target_videos:
-                    if ("video" in ct or ".mp4" in u or "/v/t2/" in u or "/o1/v/" in u) and ("fbcdn.net" in u or "cdninstagram.com" in u):
+                        page.on("response", remember_video)
                         try:
-                            v_data = await response.body()
-                            if len(v_data) >= 25000:
-                                v_sha = compute_sha256(v_data)
-                                if v_sha not in seen_shas and f"video:{v_sha}" not in self.known_origins:
-                                    seen_shas.add(v_sha)
-                                    idx_vid = len(harvested_videos) + 1
-                                    out_vid = raw_dir / f"real_vid_{idx_vid:03d}_{v_sha[:8]}.mp4"
-                                    out_vid.write_bytes(v_data)
-                                    if validate_video_file(out_vid):
-                                        harvested_videos.append(out_vid)
-                                        self.metadata[out_vid.name] = {"source": "meta_cdn", "origin_id": v_sha}
-                                        print(f"    🎥 [Real Origin Video #{idx_vid}/{target_videos}] Threads Stream ({len(v_data)}B) -> {out_vid.name}")
-
-                                        # Extract authentic audio directly from real video
-                                        if len(harvested_audios) < target_audios:
-                                            idx_aud = len(harvested_audios) + 1
-                                            out_aud = raw_dir / f"real_aud_{idx_aud:03d}_{v_sha[:8]}.wav"
-                                            if extract_audio_from_video(out_vid, out_aud):
-                                                harvested_audios.append(out_aud)
-                                                self.metadata[out_aud.name] = {"collection_kind": "video_audio", "parent_file": out_vid.name}
-                                                print(f"    🎙️ [Real Origin Audio #{idx_aud}/{target_audios}] Extracted from {out_vid.name} -> {out_aud.name}")
-                                    else:
-                                        out_vid.unlink(missing_ok=True)
-                        except Exception:
-                            pass
-
-                # 2. Capture Genuine Threads Image Streams
-                if len(harvested_images) < target_images:
-                    if "image" in ct and ("fbcdn.net" in u or "cdninstagram.com" in u):
-                        if not any(x in u for x in ["150x150", "50x50", "-19/", "s150x150", "rsrc.php"]):
-                            try:
-                                data = await response.body()
-                                if len(data) >= 15000:
-                                    sha = compute_sha256(data)
-                                    if sha not in seen_shas:
-                                        is_dup, _, _ = is_visual_duplicate(data, known_dhashes, threshold=DEFAULT_HAMMING_THRESHOLD)
-                                        if not is_dup:
-                                            seen_shas.add(sha)
-                                            item_dhash = compute_dhash(data)
-                                            known_dhashes.add(item_dhash)
-                                            idx_img = len(harvested_images) + 1
-                                            out_img = raw_dir / f"real_img_{idx_img:04d}_unknown_{sha[:8]}.jpg"
-                                            out_img.write_bytes(data)
-                                            dedup_registry.check_and_register(data, filename=out_img.name, source="threads.net/origin", sha256=sha)
-                                            harvested_images.append(out_img)
-                                            self.metadata[out_img.name] = {"source": "meta_cdn"}
-                                            print(f"    📸 [Real Origin Image #{idx_img}/{target_images}] Threads Stream ({len(data)}B) -> {out_img.name}")
-                            except Exception:
-                                pass
-
-            page.on("response", handle_stream_response)
-            
-            # Active DOM media extractor to capture high-res elements rendered in viewport
-            async def drain_dom_media(src_platform: str):
-                try:
-                    dom_media = await self._extract_media_from_page(page)
-                    # Dynamically register newly discovered trending hashtags
-                    if "tags" in dom_media and trend_engine:
-                        trend_engine.add_discovered_tags(dom_media["tags"])
-                    for m_item in dom_media.get("imgs", []):
-                        if len(harvested_images) >= target_images:
-                            break
-                        u_img = m_item.get("url")
-                        if u_img and u_img not in seen_img_urls:
-                            seen_img_urls.add(u_img)
-                            try:
-                                resp_b = await page.request.get(u_img, timeout=8000)
-                                if resp_b.ok:
-                                    b_data = await resp_b.body()
-                                    if len(b_data) >= 15000:
-                                        s_val = compute_sha256(b_data)
-                                        if s_val not in seen_shas:
-                                            is_d, _, _ = is_visual_duplicate(b_data, known_dhashes, threshold=DEFAULT_HAMMING_THRESHOLD)
-                                            if not is_d:
-                                                is_p, _, _ = is_photographic_human_portrait(b_data)
-                                                if is_p:
-                                                    seen_shas.add(s_val)
-                                                    d_val = compute_dhash(b_data)
-                                                    known_dhashes.add(d_val)
-                                                    idx = len(harvested_images) + 1
-                                                    out_f = raw_dir / f"real_img_{idx:04d}_unknown_{s_val[:8]}.jpg"
-                                                    out_f.write_bytes(b_data)
-                                                    dedup_registry.check_and_register(b_data, filename=out_f.name, source=f"{src_platform}/dom", sha256=s_val)
-                                                    harvested_images.append(out_f)
-                                                    self.metadata[out_f.name] = {"source": src_platform, "source_url": (m_item.get("post_url") or "").split("?")[0]}
-                                                    print(f"    📸 [{src_platform} DOM #{idx}/{target_images}] ({len(b_data)}B) -> {out_f.name}")
-                            except Exception:
-                                pass
-
-                    # Extract authentic real videos rendered in DOM
-                    for v_item in dom_media.get("vids", []):
-                        if len(harvested_videos) >= target_videos:
-                            break
-                        u_vid = v_item.get("url")
-                        if u_vid and u_vid not in seen_vid_urls:
-                            seen_vid_urls.add(u_vid)
-                            try:
-                                resp_v = await page.request.get(u_vid, timeout=15000)
-                                if resp_v.ok:
-                                    v_data = await resp_v.body()
-                                    if len(v_data) >= 30000:
-                                        v_sha = compute_sha256(v_data)
-                                        if v_sha not in seen_shas and f"video:{v_sha}" not in self.known_origins:
-                                            seen_shas.add(v_sha)
-                                            idx_v = len(harvested_videos) + 1
-                                            out_v = raw_dir / f"real_vid_{idx_v:03d}_{v_sha[:8]}.mp4"
-                                            out_v.write_bytes(v_data)
-                                            if validate_video_file(out_v):
-                                                harvested_videos.append(out_v)
-                                                self.metadata[out_v.name] = {"source": src_platform, "origin_id": v_sha, "source_url": (v_item.get("post_url") or "").split("?")[0]}
-                                                print(f"    🎥 [{src_platform} DOM Video #{idx_v}/{target_videos}] ({len(v_data)}B) -> {out_v.name}")
-                                                # Extract authentic speech/audio track directly from this real video
-                                                if len(harvested_audios) < target_audios:
-                                                    idx_a = len(harvested_audios) + 1
-                                                    out_a = raw_dir / f"real_aud_{idx_a:03d}_{v_sha[:8]}.wav"
-                                                    if extract_audio_from_video(out_v, out_a):
-                                                        harvested_audios.append(out_a)
-                                                        self.metadata[out_a.name] = {"collection_kind": "video_audio", "parent_file": out_v.name}
-                                                        print(f"    🎙️ [{src_platform} Real Audio #{idx_a}/{target_audios}] Extracted from {out_v.name} -> {out_a.name}")
+                            resp = await page.goto(target, wait_until="domcontentloaded", timeout=15000)
+                            if resp and resp.status == 429:
+                                blocked.add(platform)
+                                print(f"[Social] {platform} rate-limited; moving to other sources.")
+                                continue
+                            if not resp or resp.status >= 400:
+                                continue
+                            for iteration in range(3):
+                                await page.wait_for_timeout(750)
+                                current = social_sources.page_url(page.url, platform)
+                                if (not current or any(part in urlsplit(current).path.split("/")
+                                                       for part in ("login", "checkpoint", "challenge"))
+                                        or await page.locator('[role="dialog"] input[type="password"]').first.is_visible()):
+                                    print(f"[Social] Login or challenge on {platform}; skipped page.")
+                                    break
+                                media = await self._extract_media_from_page(page)
+                                trends.add_discovered_tags(media["tags"])
+                                assets = list(media["assets"])
+                                if social_sources.is_post(current):
+                                    has_video = media["hasVideo"] or any(a["kind"] == "video" for a in media["preview"])
+                                    assets.extend(a for a in media["preview"] if a["kind"] != "audio" or not has_video)
+                                else:
+                                    for href in media["links"]:
+                                        link = social_sources.page_url(href, platform)
+                                        if link and social_sources.is_post(link) and link not in discovered[platform]:
+                                            discovered[platform].append(link)
+                                if media["hasVideo"]:
+                                    assets.extend({"kind": "video", "url": url, "post_url": current} for url in list(videos))
+                                for item in assets:
+                                    kind, url = item["kind"], item["url"]
+                                    if not needed(kind) or (kind, url) in attempted or not social_sources.media_url_allowed(url):
+                                        continue
+                                    media_key = social_sources.image_media_key(url) if kind == "image" else ""
+                                    if media_key and media_key in known_media_keys:
+                                        continue
+                                    source = social_sources.page_url(item.get("post_url") or "", platform) or current
+                                    try:
+                                        if kind == "video" and url in videos:
+                                            response = videos[url]
+                                            length = int(response.headers.get("content-length") or 0)
+                                            if 0 < length <= social_sources.MEDIA_LIMITS[kind]:
+                                                data = await response.body()
                                             else:
-                                                out_v.unlink(missing_ok=True)
-                            except Exception:
-                                pass
-                except Exception:
-                    pass
+                                                data = await social_sources.download_media(client, url, kind)
+                                        else:
+                                            data = await social_sources.download_media(client, url, kind)
+                                        attempted.add((kind, url))
+                                        if data and len(data) <= social_sources.MEDIA_LIMITS[kind]:
+                                            accept(data, kind, platform, source, media_key)
+                                    except (OSError, ValueError, httpx.HTTPError, subprocess.TimeoutExpired):
+                                        continue
+                                if iteration == 2 or not any(needed(kind) for kind in targets):
+                                    break
+                                await page.evaluate("window.scrollBy(0, 1000)")
+                        except Exception as exc:
+                            print(f"[Social] {platform} page failed ({type(exc).__name__}).")
+                        finally:
+                            await page.close()
+            finally:
+                await browser.close()
 
-            # Initialize Dynamic Trending Keyword & Hashtag Discovery Engine
-            trend_engine = TrendingKeywordEngine()
-            active_keywords = trend_engine.get_all_keywords()
-            print(f"\n🔥 [Dynamic Trending Engine] Active Crawl Queue: {len(active_keywords)} topics:")
-            print(f"   Keywords: {', '.join(active_keywords[:15])}...")
-
-            async def dismiss_modal_overlays():
-                """Dismisses cookie banners, login prompts, and modal overlays on Threads, Instagram, and Facebook."""
-                for sel in [
-                    'button:has-text("Not now")',
-                    'button:has-text("Không phải bây giờ")',
-                    'button:has-text("Decline optional cookies")',
-                    'button:has-text("Only allow essential cookies")',
-                    'button:has-text("Đóng")',
-                    'button:has-text("Close")',
-                    'div[role="dialog"] button',
-                    'svg[aria-label="Close"]',
-                    'svg[aria-label="Đóng"]'
-                ]:
-                    try:
-                        btn = page.locator(sel).first
-                        if await btn.is_visible(timeout=400):
-                            await btn.click()
-                    except Exception:
-                        pass
-
-            # ----------------------------------------------------
-            # Phase 1: Active Vietnamese Public Profiles on Meta Threads (threads.net)
-            # ----------------------------------------------------
-            for username in PUBLIC_VIETNAMESE_PROFILES:
-                if len(harvested_images) >= target_images and len(harvested_videos) >= target_videos:
-                    break
-                url = f"https://www.threads.net/@{username}"
-                print(f"\n[Threads Scraper] Scraping public creator: @{username} ({url})")
-                try:
-                    await page.goto(url, wait_until="domcontentloaded", timeout=25000)
-                    await dismiss_modal_overlays()
-                    await page.wait_for_timeout(2000)
-                    for _ in range(5):
-                        await page.evaluate("window.scrollBy(0, 1200)")
-                        await page.wait_for_timeout(1500)
-                    await drain_dom_media("threads.net/profile")
-                except Exception as e_prof:
-                    print(f"  [Scraper Notice] Error on @{username}: {e_prof}")
-
-            # ----------------------------------------------------
-            # Phase 2: Meta Threads Trending & Keyword Tags (viral, thinhhanh, mauanh, caulong, tennis, running, gym, etc.)
-            # ----------------------------------------------------
-            threads_tags = trend_engine.get_tag_urls_for_threads(limit=30)
-            for tag_url in threads_tags:
-                if len(harvested_images) >= target_images and len(harvested_videos) >= target_videos:
-                    break
-                tag_name = tag_url.split("/")[-1]
-                print(f"\n[Threads Scraper] 🏷️ Scraping trending tag: #{tag_name} ({tag_url})")
-                try:
-                    await page.goto(tag_url, wait_until="domcontentloaded", timeout=25000)
-                    await dismiss_modal_overlays()
-                    await page.wait_for_timeout(2000)
-                    for _ in range(5):
-                        await page.evaluate("window.scrollBy(0, 1200)")
-                        await page.wait_for_timeout(1500)
-                    await drain_dom_media("threads.net/tag")
-                except Exception as e_tag:
-                    print(f"  [Scraper Notice] Error on tag #{tag_name}: {e_tag}")
-
-            # ----------------------------------------------------
-            # Phase 3: Instagram Explore Tags & Public Accounts (instagram.com)
-            # ----------------------------------------------------
-            if len(harvested_images) < target_images or len(harvested_videos) < target_videos:
-                print(f"\n📸 [Instagram Harvester] Scraping Instagram explore tags & photography targets ({len(harvested_images)}/{target_images} images)...")
-                ig_targets = list(EXPANDED_INSTAGRAM_TARGETS)
-                # Dynamically append discovered trending keywords to Instagram explore
-                for kw in trend_engine.get_all_keywords()[:20]:
-                    ig_explore_url = f"https://www.instagram.com/explore/tags/{kw}/"
-                    if ig_explore_url not in ig_targets:
-                        ig_targets.append(ig_explore_url)
-
-                for ig_target in ig_targets:
-                    if len(harvested_images) >= target_images and len(harvested_videos) >= target_videos:
-                        break
-                    print(f"  [Instagram Scraper] Visiting: {ig_target}")
-                    try:
-                        await page.goto(ig_target, wait_until="domcontentloaded", timeout=25000)
-                        await dismiss_modal_overlays()
-                        await page.wait_for_timeout(2000)
-                        for _ in range(6):
-                            await page.evaluate("window.scrollBy(0, 1200)")
-                            await page.wait_for_timeout(1500)
-                        await drain_dom_media("instagram.com")
-                    except Exception as e_ig:
-                        print(f"  [Instagram Notice] Error on {ig_target}: {e_ig}")
-
-            # ----------------------------------------------------
-            # Phase 4: Facebook Mobile Public Hashtags & Photo Pages (m.facebook.com)
-            # ----------------------------------------------------
-            if len(harvested_images) < target_images or len(harvested_videos) < target_videos:
-                print(f"\n👥 [Facebook Harvester] Scraping Facebook mobile targets & public hashtags ({len(harvested_images)}/{target_images} images)...")
-                fb_targets = list(EXPANDED_FACEBOOK_TARGETS)
-                # Dynamically append discovered trending keywords to Facebook hashtags
-                for kw in trend_engine.get_all_keywords()[:20]:
-                    fb_hashtag_url = f"https://m.facebook.com/hashtag/{kw}"
-                    if fb_hashtag_url not in fb_targets:
-                        fb_targets.append(fb_hashtag_url)
-
-                for fb_target in fb_targets:
-                    if len(harvested_images) >= target_images and len(harvested_videos) >= target_videos:
-                        break
-                    print(f"  [Facebook Scraper] Visiting: {fb_target}")
-                    try:
-                        await page.goto(fb_target, wait_until="domcontentloaded", timeout=25000)
-                        await dismiss_modal_overlays()
-                        await page.wait_for_timeout(2000)
-                        for _ in range(6):
-                            await page.evaluate("window.scrollBy(0, 1200)")
-                            await page.wait_for_timeout(1500)
-                        await drain_dom_media("facebook.com")
-                    except Exception as e_fb:
-                        print(f"  [Facebook Notice] Error on {fb_target}: {e_fb}")
-                        
-            await browser.close()
-            
         vault_only = os.getenv("THREADS_VAULT_ONLY", "").lower() in {"1", "true", "yes"}
-        if not vault_only and (target_images or target_videos):
+        if not vault_only and any(targets.values()):
             try:
                 await asyncio.wait_for(crawl_social(), timeout=1200)
             except Exception as exc:
                 print(f"[Crawler] Social harvest interrupted ({type(exc).__name__}); continuing with collected files.")
-        print(f"\n[Threads Scraper] Live crawling phase finished.")
+        print("\n[Social] Browser collection finished.")
         print(f"  Live Harvest Results: {len(harvested_images)} Images, {len(harvested_videos)} Videos, {len(harvested_audios)} Audios.")
         
         # Step 3: Safeguard supplements for images only (Zero duplicate guarantee, NO artificial videos/audios)
@@ -905,10 +659,8 @@ class ThreadsBrowserScraper:
             print(f"[Harvester Safeguard] Need {deficit_imgs} more images. Supplementing authentic Vietnamese portraits from Face Vault & Open Harvester...")
             
             from crawler.vietnam_face_vault import load_vault_portraits
-            # Important: pass dedup_registry=None so local vault assets are not rejected against historical registry.
-            # Intra-batch deduplication is strictly maintained via batch_dhashes.
-            vault_portraits = load_vault_portraits(min_images=deficit_imgs, dedup_registry=None)
-            batch_dhashes = set()
+            vault_portraits = load_vault_portraits(min_images=deficit_imgs, exclude_dhashes=known_dhashes,
+                                                  local_only=True)
             for vp in vault_portraits:
                 if len(harvested_images) >= target_images:
                     break
@@ -925,7 +677,6 @@ class ThreadsBrowserScraper:
 
                 seen_shas.add(sha)
                 item_dhash = vp.get("dhash") or compute_dhash(vp_bytes)
-                batch_dhashes.add(item_dhash)
                 known_dhashes.add(item_dhash)
                 idx_img = len(harvested_images) + 1
                 cat = vp.get("category", "vn_selfie_lifestyle")
@@ -990,15 +741,14 @@ class ThreadsBrowserScraper:
             except Exception as e_v_open:
                 print(f"  [Harvester Notice] Notice on Open Video harvest: {e_v_open}")
 
-        if not vault_only and target_audios:
-            sub_aud_deficit = target_audios
+        if not vault_only and needed("audio"):
+            sub_aud_deficit = target_audios - len(independent_origins)
             print(f"[Harvester Safeguard] Sub-deficit of {sub_aud_deficit} audios. Querying Open Harvester for native Vietnamese speech recordings...")
             try:
                 from crawler.open_harvester import harvest_open_vietnamese_speech_audios
                 open_auds = harvest_open_vietnamese_speech_audios(target_count=sub_aud_deficit, output_dir=raw_dir,
                                                              metadata=self.metadata, known_origins=self.known_origins)
-                for a_path in open_auds:
-                    harvested_audios.append(a_path)
+                harvested_audios.extend(open_auds)
             except Exception as e_a_open:
                 print(f"  [Harvester Notice] Notice on Open Audio harvest: {e_a_open}")
 
@@ -1036,6 +786,9 @@ class ThreadsBrowserScraper:
                         break
                     a_data = a_file.read_bytes()
                     a_sha = compute_sha256(a_data)
+                    if a_sha in seen_shas or f"audio:{a_sha}" in self.known_origins:
+                        continue
+                    seen_shas.add(a_sha)
                     idx_aud = len(harvested_audios) + 1
                     out_aud = raw_dir / f"real_aud_{idx_aud:03d}_{a_sha[:8]}.wav"
                     if not out_aud.exists():
@@ -1045,10 +798,11 @@ class ThreadsBrowserScraper:
                         self.metadata[out_aud.name] = {"source": "verified_audio_seed"}
                         independent_count += 1
 
-        dedup_registry.save()
+        if not dedup_registry.save():
+            raise OSError("Failed to persist the crawl image deduplication registry")
         print("\n" + "=" * 80)
         print(f"🎉 [HARVEST COMPLETE] Successfully Ingested for {raw_dir.name}:")
-        print(f"   - Images: {len(harvested_images)} (100% Real Origin)")
+        print(f"   - Images: {len(harvested_images)} (accepted portraits)")
         print(f"   - Videos: {len(harvested_videos)} (collected video files)")
         print(f"   - Audios: {len(harvested_audios)} (independent audio and extracted tracks)")
         print("=" * 80)

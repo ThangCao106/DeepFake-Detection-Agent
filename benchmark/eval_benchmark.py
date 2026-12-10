@@ -40,6 +40,17 @@ def run_benchmark():
     detector = DeepfakeDetector()
 
     test_samples = []
+    data_provenance = "SEED_SMOKE_FALLBACK"
+    dataset_version = ""
+    corpus_summary_path = PROJECT_ROOT / "report_colab" / "corpus" / "corpus_summary.json"
+    if corpus_summary_path.exists():
+        try:
+            dataset_version = str(
+                json.loads(corpus_summary_path.read_text(encoding="utf-8")).get("dataset_version") or ""
+            )
+        except Exception:
+            dataset_version = ""
+
     test_manifest_path = PROJECT_ROOT / "dataset_pipeline" / "source_split" / "test_manifest.json"
     if test_manifest_path.exists():
         try:
@@ -49,8 +60,34 @@ def run_benchmark():
                     path = item.get("filepath") or item.get("path")
                     if path and os.path.exists(path):
                         test_samples.append(item)
+            if test_samples:
+                data_provenance = "SOURCE_SPLIT_MANIFEST"
         except Exception as e:
             print(f"[eval_benchmark] Warning reading test_manifest: {e}")
+
+    if not test_samples:
+        corpus_manifest_path = PROJECT_ROOT / "report_colab" / "corpus" / "training_corpus_manifest.jsonl"
+        if corpus_manifest_path.exists():
+            try:
+                from forensics_kernel.dataset_split_guard import load_locked_manifest_splits
+                locked = load_locked_manifest_splits(
+                    corpus_manifest_path,
+                    exclude_unverified=True,
+                    require_existing_files=True,
+                    project_root=PROJECT_ROOT,
+                )
+                for rec in locked["splits"]["test_locked"]:
+                    lp = rec.get("local_path")
+                    if lp and os.path.exists(lp):
+                        test_samples.append({
+                            "filepath": lp,
+                            "label": "FAKE" if int(rec.get("label", 0)) == 1 else "REAL",
+                        })
+                if test_samples:
+                    data_provenance = "CORPUS_TEST_LOCKED"
+                    print(f"[eval_benchmark] Loaded {len(test_samples)} leak-free test_locked samples from {corpus_manifest_path}")
+            except Exception as e:
+                print(f"[eval_benchmark] Notice reading corpus test_locked split: {e}")
 
     tmp_ctx = None
     try:
@@ -224,11 +261,18 @@ def run_benchmark():
         }
 
         output_path = PROJECT_ROOT / "custom_vit_model" / "benchmark_results.json"
+        model_sha256 = str(getattr(detector, "loaded_model_sha256", "") or "")
+        st_candidate = PROJECT_ROOT / "custom_vit_model" / "model.safetensors"
+        if bool(getattr(detector, "using_custom_weights", False)) and st_candidate.exists() and not model_sha256:
+            model_sha256 = _sha256_file(str(st_candidate))[:16]
         with open(output_path, "w", encoding="utf-8") as f:
             json.dump({
                 "evaluation_mode": "EMPIRICAL_LIVE_INFERENCE",
+                "data_provenance": data_provenance,
+                "dataset_version": dataset_version,
                 "loaded_model_id": getattr(detector, "loaded_model_id", "unknown"),
                 "using_custom_weights": bool(getattr(detector, "using_custom_weights", False)),
+                "model_sha256": model_sha256,
                 "total": total,
                 "correct": correct,
                 "accuracy_percent": round(accuracy, 2),

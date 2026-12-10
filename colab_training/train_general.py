@@ -9,6 +9,7 @@ Enhanced with:
   - 2-Parameter Platt Calibration (`platt_a`, `platt_b`) + `temperature_scaling_T`
 """
 
+import argparse
 import json
 import math
 import os
@@ -426,7 +427,17 @@ def train_general_model(
     model = DualStreamGeneralDetector(spectral_channels=2).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max(1, epochs))
-    criterion = nn.CrossEntropyLoss()
+    tr_labels = lb_t[tr_idx]
+    n_tr_real = int((tr_labels == 0).sum().item())
+    n_tr_fake = int((tr_labels == 1).sum().item())
+    if n_tr_real > 0 and n_tr_fake > 0:
+        total_tr = float(n_tr_real + n_tr_fake)
+        w_real = min(4.0, max(0.5, total_tr / (2.0 * n_tr_real)))
+        w_fake = min(4.0, max(0.5, total_tr / (2.0 * n_tr_fake)))
+        class_weights = torch.tensor([w_real, w_fake], dtype=torch.float32, device=device)
+        criterion = nn.CrossEntropyLoss(weight=class_weights)
+    else:
+        criterion = nn.CrossEntropyLoss()
 
     loss = 0.0
     acc = 0.0
@@ -517,4 +528,20 @@ def train_general_model(
 
 
 if __name__ == "__main__":
-    train_general_model()
+    parser = argparse.ArgumentParser(description="General Dual-Stream Deepfake Detector Trainer")
+    parser.add_argument("--epochs", type=int, default=8, help="Number of training epochs")
+    parser.add_argument("--batch-size", "--batch_size", type=int, default=16, help="Mini-batch size")
+    parser.add_argument("--lr", type=float, default=5e-4, help="Learning rate")
+    parser.add_argument("--output-dir", "--output_dir", type=str, default=None, help="Output directory")
+    parser.add_argument("--max-samples", "--max_samples", type=int, default=1200, help="Maximum training/cal samples")
+    parser.add_argument("--no-augment", action="store_true", help="Disable social-media forensic augmentations")
+    args = parser.parse_args()
+
+    train_general_model(
+        epochs=args.epochs,
+        batch_size=args.batch_size,
+        lr=args.lr,
+        output_dir=args.output_dir,
+        max_samples=args.max_samples,
+        use_augment=not args.no_augment,
+    )

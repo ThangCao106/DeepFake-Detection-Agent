@@ -475,6 +475,7 @@ def train_human_model(
         "platt_b": platt_b,
         "youden_threshold": tau_cal,
         "cross_modal_attention": True,
+        "architecture_version": "biometric_cross_attn_h256",
         "ingested_datasets": MODEL_2_DATASETS,
     }, weights_path)
 

@@ -19,7 +19,7 @@ import sys
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -120,7 +120,7 @@ def triage_single_feedback_item(
     }
 
 
-def _fetch_remote_pending_reviews(api_base: str, limit: int = 100) -> List[Dict[str, Any]]:
+def _fetch_remote_review_queue_snapshot(api_base: str, limit: int = 150) -> Tuple[List[Dict[str, Any]], Dict[str, Any], bool]:
     url = f"{api_base.rstrip('/')}/dfagent/api/feedback/review-queue?review_status=PENDING&limit={int(limit)}"
     try:
         req = urllib.request.Request(
@@ -129,10 +129,18 @@ def _fetch_remote_pending_reviews(api_base: str, limit: int = 100) -> List[Dict[
         )
         with urllib.request.urlopen(req, timeout=12) as resp:
             payload = json.loads(resp.read().decode("utf-8"))
-        events = payload.get("events") if isinstance(payload, dict) else []
-        return events if isinstance(events, list) else []
+        if isinstance(payload, dict):
+            events = payload.get("events") if isinstance(payload.get("events"), list) else []
+            stats = payload.get("stats") if isinstance(payload.get("stats"), dict) else {}
+            return events, stats, True
+        return [], {}, False
     except Exception:
-        return []
+        return [], {}, False
+
+
+def _fetch_remote_pending_reviews(api_base: str, limit: int = 100) -> List[Dict[str, Any]]:
+    events, _, _ = _fetch_remote_review_queue_snapshot(api_base, limit=limit)
+    return events
 
 
 def run_feedback_review_job(
@@ -172,8 +180,10 @@ def run_feedback_review_job(
         db_path=db_path,
     )
     remote_pending: List[Dict[str, Any]] = []
+    remote_stats: Dict[str, Any] = {}
+    remote_reachable = False
     if api_base:
-        remote_pending = _fetch_remote_pending_reviews(api_base, limit=150)
+        remote_pending, remote_stats, remote_reachable = _fetch_remote_review_queue_snapshot(api_base, limit=150)
 
     seen_fids: Set[str] = set()
     audit_items: List[Dict[str, Any]] = []
@@ -245,6 +255,9 @@ def run_feedback_review_job(
             applied_updates["error"] = str(exc)
 
     stats = get_human_review_stats(db_path=db_path)
+    if remote_reachable and remote_stats:
+        for k in ("human_pending", "human_approved", "human_dismissed", "human_total", "auto_pentest_total"):
+            stats[k] = max(int(stats.get(k, 0)), int(remote_stats.get(k, 0) or 0))
     json_path = out_path / "latest_feedback_review_job.json"
     md_path = out_path / f"feedback_review_report_{date_str}.md"
 
@@ -253,6 +266,9 @@ def run_feedback_review_job(
         "timestamp_utc": now_iso,
         "trigger_source": trigger_source,
         "approval_gate_enforced": True,
+        "remote_api_base": api_base,
+        "remote_queue_reachable": remote_reachable,
+        "remote_queue_stats": remote_stats if remote_reachable else None,
         "pending_audited": len(triaged_records),
         "recommended_approve": rec_approve,
         "recommended_dismiss": rec_dismiss,
@@ -273,6 +289,7 @@ def run_feedback_review_job(
         f"- **Timestamp (UTC)**: `{now_iso}` | **Trigger**: `{trigger_source}`",
         "- **Governance Policy**: Public feedback strictly enters `/dfagent` (`PENDING`); weights NEVER change without Admin approval.",
         f"- **Pending Audited**: `{len(triaged_records)}` (`Approve={rec_approve}`, `Dismiss={rec_dismiss}`, `Manual={manual_insp}`)",
+        f"- **Remote Queue Sync (`{api_base or 'local'}`)**: `reachable={remote_reachable}` | `human_total={stats.get('human_total', 0)}` | `auto_pentest_total={stats.get('auto_pentest_total', 0)}`",
         f"- **Already Approved for Weights**: `{len(approved_events)}` | **Weights Applied This Run**: `{weights_applied}`",
         "",
         "## Pending Queue AI Pre-Triage Summary",

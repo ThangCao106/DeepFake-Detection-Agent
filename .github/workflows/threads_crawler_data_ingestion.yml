@@ -1,4 +1,4 @@
-name: Daily Threads Crawler & Data Ingestion (Drive-First)
+name: Daily Facebook, Instagram and Threads Crawl
 
 on:
   schedule:
@@ -37,7 +37,7 @@ concurrency:
 
 jobs:
   crawl-and-sync-data:
-    name: Crawl Threads Data & Sync Google Drive
+    name: Crawl Social Media & Sync Google Drive
     runs-on: ubuntu-latest
     timeout-minutes: 90
 
@@ -60,9 +60,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install opencv-python-headless numpy pandas pyarrow Pillow httpx playwright transformers huggingface_hub google-api-python-client google-auth google-auth-httplib2 google-auth-oauthlib
           pip install -r requirements.txt || true
-          python -m playwright install chromium --with-deps || true
+          python -m playwright install chromium --with-deps || echo "::warning::Chromium installation failed. Social sources may be unavailable."
 
       - name: 4. Execute Crawler & Pentest Data Pipeline
+        id: crawl
         env:
           GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
           GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
@@ -72,6 +73,9 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_HUB_ENABLE_HF_TRANSFER: "0"
           PYTHONUNBUFFERED: "1"
+          CRAWL_FACEBOOK_URLS: ${{ vars.CRAWL_FACEBOOK_URLS }}
+          CRAWL_INSTAGRAM_URLS: ${{ vars.CRAWL_INSTAGRAM_URLS }}
+          CRAWL_THREADS_URLS: ${{ vars.CRAWL_THREADS_URLS }}
           THREADS_SESSION_COOKIES: ${{ secrets.THREADS_SESSION_COOKIES }}
           INSTAGRAM_SESSION_COOKIES: ${{ secrets.INSTAGRAM_SESSION_COOKIES }}
           FACEBOOK_SESSION_COOKIES: ${{ secrets.FACEBOOK_SESSION_COOKIES }}
@@ -82,7 +86,7 @@ jobs:
           CRAWL_NUM_FAKES: ${{ github.event.inputs.num_fakes || '30' }}
         run: |
           echo "=========================================================================="
-          echo "🚀 Khởi chạy Job Cào Threads & Sinh Dữ liệu Đa Phương Thức trên GitHub Actions"
+          echo "🚀 Khởi chạy Job Cào Facebook, Instagram, Threads & Sinh Dữ liệu Đa Phương Thức trên GitHub Actions"
           echo "   Chỉ tiêu: Images=$CRAWL_NUM_IMAGES | Videos=$CRAWL_NUM_VIDEOS | Audios=$CRAWL_NUM_AUDIOS | Fakes=$CRAWL_NUM_FAKES"
           echo "   Vault-Only Mode: $THREADS_VAULT_ONLY"
           echo "=========================================================================="
@@ -112,17 +116,15 @@ jobs:
           else
             git commit -m "chore(data): auto-sync daily Threads crawler manifests and registry [skip ci]"
             for attempt in 1 2 3; do
-              echo "Push attempt $attempt/3..."
               git fetch origin main
-              if git rebase -X ours origin/main && git push origin main; then
-                echo "✅ Successfully pushed manifests to GitHub main branch."
+              git rebase --autostash origin/main
+              if git push origin HEAD:main; then
                 break
-              else
-                echo "Rebase conflict, retrying merge..."
-                git rebase --abort 2>/dev/null || true
-                git pull origin main --no-edit || true
-                git push origin main && break || sleep 5
+              elif [ "$attempt" = 3 ]; then
+                echo "::error::Could not persist crawl history for the next run"
+                exit 1
               fi
+              sleep 5
             done
           fi
 
@@ -145,16 +147,20 @@ jobs:
           if-no-files-found: ignore
 
       - name: Check daily quota after archiving the partial or complete batch
+        env:
+          CRAWL_SUMMARY: ${{ steps.crawl.outputs.crawl_summary }}
         run: |
           python - <<'PY'
           import json, os
           from pathlib import Path
-          report = max(Path("report_colab/pentest").glob("*/crawl_summary.json"), key=lambda p: p.stat().st_mtime)
+          report = Path(os.environ["CRAWL_SUMMARY"])
           summary = json.loads(report.read_text())
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
               out.write("Wild crawl, verified on Google Drive\n\n")
               for key, target in summary["targets"].items():
                   out.write(f"- {key}: {summary['collected'][key]}/{target}\n")
+              for platform, counts in summary["social_sources"].items():
+                  out.write(f"- {platform}: {counts['images']} images, {counts['audios']} independent audio, {counts['videos']} videos\n")
               out.write(f"- Additional audio tracks extracted from video: {summary['derived_audio']}\n")
           if not summary["quota_met"]:
               raise SystemExit(f"Partial batch saved. Deficits: {summary['shortfall']}")
