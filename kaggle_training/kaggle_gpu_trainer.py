@@ -15,6 +15,7 @@ import json
 import os
 import subprocess
 import sys
+import traceback
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -72,12 +73,18 @@ def resolve_kaggle_secrets() -> Dict[str, str]:
 
 
 def ensure_repo_workspace() -> Path:
-    """Resolve existing repo root or clone fresh inside `/kaggle/working/`."""
-    local_candidate = Path(__file__).resolve().parent.parent
-    if (local_candidate / "colab_training" / "train_threads_continual.py").exists():
-        return local_candidate
+    """Resolve existing repo root or clone fresh inside `/kaggle/working/` without relying on `__file__`."""
+    file_ref = globals().get("__file__")
+    if file_ref:
+        local_candidate = Path(file_ref).resolve().parent.parent
+        if (local_candidate / "colab_training" / "train_threads_continual.py").exists():
+            return local_candidate
 
-    work_base = Path("/kaggle/working") if Path("/kaggle/working").exists() else Path.cwd()
+    cwd_candidate = Path.cwd()
+    if (cwd_candidate / "colab_training" / "train_threads_continual.py").exists():
+        return cwd_candidate
+
+    work_base = Path("/kaggle/working") if Path("/kaggle/working").exists() else cwd_candidate
     repo_dir = work_base / "DeepFake-Detection-Agent"
     git_env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
     if not repo_dir.exists():
@@ -86,6 +93,53 @@ def ensure_repo_workspace() -> Path:
         subprocess.run(["git", "-C", str(repo_dir), "fetch", "origin", "main"], check=False, env=git_env)
         subprocess.run(["git", "-C", str(repo_dir), "pull", "--rebase", "--autostash", "origin", "main"], check=False, env=git_env)
     return repo_dir
+
+
+def _ensure_corpus_media_ready(repo_dir: Path) -> None:
+    """Fallback to local SBI generation if HF dataset tarball hydration left <20 fake images on disk."""
+    manifest_path = repo_dir / "report_colab" / "corpus" / "training_corpus_manifest.jsonl"
+    fake_on_disk = 0
+    if manifest_path.exists():
+        for raw in manifest_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = raw.strip()
+            if not line:
+                continue
+            try:
+                rec = json.loads(line)
+            except Exception:
+                continue
+            if int(rec.get("label", 0)) != 1:
+                continue
+            rel = str(rec.get("local_path") or rec.get("rel_path") or "").strip()
+            if not rel:
+                continue
+            p = Path(rel) if Path(rel).is_absolute() else (repo_dir / rel)
+            if p.exists():
+                fake_on_disk += 1
+    if fake_on_disk >= 20:
+        print(f"[kaggle_trainer] Verified {fake_on_disk} fake corpus images on disk.", flush=True)
+        return
+
+    print(
+        f"[kaggle_trainer] Only {fake_on_disk} fake images on disk after hydration; "
+        "regenerating leak-free offline SBI counterfactuals...",
+        flush=True,
+    )
+    _run_step(
+        [
+            sys.executable,
+            "crawler/training_corpus_harvester.py",
+            "--offline-local-only",
+            "--target-images",
+            "153",
+            "--target-sbi-pairs",
+            "180",
+            "--target-audios",
+            "40",
+        ],
+        cwd=repo_dir,
+        check=False,
+    )
 
 
 def _run_step(cmd: List[str], cwd: Path, check: bool = True) -> int:
@@ -125,6 +179,7 @@ def main() -> int:
         cwd=repo_dir,
         check=False,
     )
+    _ensure_corpus_media_ready(repo_dir)
 
     epochs = str(int(cfg.get("epochs", 4)))
     batch_size = str(int(cfg.get("batch_size", 16)))
@@ -263,5 +318,22 @@ def main() -> int:
     return 0
 
 
+def _run_with_traceback_log() -> int:
+    try:
+        return int(main())
+    except Exception:
+        tb_text = traceback.format_exc()
+        print(f"[kaggle_trainer] FATAL ERROR:\n{tb_text}", flush=True)
+        out_base = Path("/kaggle/working") if Path("/kaggle/working").exists() else Path.cwd()
+        try:
+            out_base.mkdir(parents=True, exist_ok=True)
+            (out_base / "kaggle_error_traceback.log").write_text(tb_text, encoding="utf-8")
+        except Exception:
+            pass
+        raise
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    rc = _run_with_traceback_log()
+    if rc != 0:
+        raise RuntimeError(f"DeepTrace Kaggle GPU AutoTrainer exited with code {rc}")

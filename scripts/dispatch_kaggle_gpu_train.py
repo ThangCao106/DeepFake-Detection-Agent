@@ -180,6 +180,45 @@ def _poll_kernel_status(
     return f"timeout ({last_status})"
 
 
+def _dump_kaggle_kernel_output(
+    kernel_ref: str,
+    cli_env: Optional[Dict[str, str]] = None,
+    max_lines: int = 120,
+) -> None:
+    """Fetch remote Kaggle kernel output/log files and print tail diagnostics into CI logs."""
+    try:
+        with tempfile.TemporaryDirectory(prefix="kaggle_out_") as td:
+            out_dir = Path(td)
+            res = subprocess.run(
+                ["kaggle", "kernels", "output", kernel_ref, "-p", str(out_dir)],
+                env=cli_env,
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=60,
+            )
+            if (res.stdout or "").strip():
+                print(f"[kaggle_output] cli stdout: {res.stdout.strip()}", flush=True)
+            if (res.stderr or "").strip():
+                print(f"[kaggle_output] cli stderr: {res.stderr.strip()}", flush=True)
+
+            files = sorted(
+                p for p in out_dir.rglob("*")
+                if p.is_file() and (p.suffix.lower() in (".log", ".txt", ".json") or "log" in p.name.lower())
+            )
+            for fp in files:
+                try:
+                    lines = fp.read_text(encoding="utf-8", errors="replace").splitlines()
+                except Exception:
+                    continue
+                tail = lines[-max_lines:]
+                print(f"[kaggle_output] === {fp.relative_to(out_dir).as_posix()} (last {len(tail)}/{len(lines)} lines) ===", flush=True)
+                for line in tail:
+                    print(line, flush=True)
+    except Exception as exc:
+        print(f"[kaggle_output] Unable to fetch kernel logs: {exc}", flush=True)
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Dispatch DeepTrace GPU training kernel to Kaggle API")
     parser.add_argument("--username", type=str, default=None, help="Kaggle username override")
@@ -273,6 +312,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
         if args.wait:
             final_st = _poll_kernel_status(kernel_ref, timeout_sec=args.wait_timeout_sec, env=cli_env)
+            _dump_kaggle_kernel_output(kernel_ref, cli_env=cli_env)
             if final_st != "complete":
                 print(f"[kaggle_dispatch] Kernel did not finish cleanly: {final_st}")
                 return 1

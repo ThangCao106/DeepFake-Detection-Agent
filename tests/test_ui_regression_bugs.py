@@ -1726,18 +1726,29 @@ print("FASTAPI_RUNTIME_OK")
         trainer_src = trainer_path.read_text(encoding="utf-8")
         self.assertIn("UserSecretsClient", trainer_src)
         self.assertNotIn("drive.mount(", trainer_src)
+        self.assertNotIn("raise SystemExit(", trainer_src)
+        self.assertIn('globals().get("__file__")', trainer_src)
+        # Simulate Kaggle script/papermill execution where __file__ is undefined
+        ns = {"__name__": "kaggle_sim"}
+        exec(compile(trainer_src, "<kaggle_cell>", "exec"), ns)
+        with patch("pathlib.Path.cwd", return_value=REPO_ROOT):
+            self.assertEqual(ns["ensure_repo_workspace"](), REPO_ROOT)
         for token in (
             "scripts/hydrate_ci_mlops_assets.py",
             "colab_training/train_threads_continual.py",
             "colab_training/train_general.py",
             "benchmark/eval_general_promotion_gate.py",
             "notify_production_callback",
+            "_ensure_corpus_media_ready",
         ):
             self.assertIn(token, trainer_src)
 
         if str(REPO_ROOT) not in sys.path:
             sys.path.insert(0, str(REPO_ROOT))
         from scripts.dispatch_kaggle_gpu_train import main as kaggle_dispatch_main, resolve_kaggle_auth
+        dispatch_src = (REPO_ROOT / "scripts" / "dispatch_kaggle_gpu_train.py").read_text(encoding="utf-8")
+        self.assertIn("_dump_kaggle_kernel_output", dispatch_src)
+        self.assertIn('"kernels", "output"', dispatch_src)
 
         # Verify both modern KAGGLE_API_TOKEN (KGAT_...) and legacy KAGGLE_KEY auth resolution
         with patch.dict(
