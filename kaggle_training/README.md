@@ -6,13 +6,13 @@ Luồng autostart dùng [gpu_train_and_promote_general.yml](../.github/workflows
 
 ### 1. Lấy Kaggle API Token
 1. Đăng nhập https://www.kaggle.com/ (bật Phone Verification trong **Settings** để dùng GPU + Internet trên Kaggle).
-2. Vào **Settings → API → Create New Token** để lấy `username` và `key` (hoặc file `kaggle.json`).
+2. Vào **Settings → API → Create New Token** (token mới bắt đầu bằng `KGAT_...`) hoặc dùng mục **Legacy API Key** nếu tải file `kaggle.json`.
 
 ### 2. Khai báo GitHub Repository Secrets & Variables
 Vào **Repo Settings → Secrets and variables → Actions** trên GitHub:
-- **Repository secrets**:
-  - `KAGGLE_USERNAME` = username Kaggle của bạn
-  - `KAGGLE_KEY` = API key trong `kaggle.json`
+- **Repository secrets** (khuyến nghị dùng chuẩn mới `KAGGLE_API_TOKEN`, đồng thời hỗ trợ tự động cả `KAGGLE_KEY`):
+  - `KAGGLE_USERNAME` = tên handle profile Kaggle của bạn (phần `<username>` trong `https://www.kaggle.com/<username>`)
+  - `KAGGLE_API_TOKEN` = chuỗi token `KGAT_...` mới tạo *(hoặc dùng `KAGGLE_KEY` nếu dùng key cũ / dán nhầm `KGAT_...` vào `KAGGLE_KEY` — script đều tự nhận)*
 - **Repository variables**:
   - `ENABLE_KAGGLE_GPU_CI` = `true`
   - *(Tùy chọn)* `KAGGLE_KERNEL_SLUG` = `deeptrace-gpu-autotrainer`

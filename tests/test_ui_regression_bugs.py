@@ -1737,12 +1737,33 @@ print("FASTAPI_RUNTIME_OK")
 
         if str(REPO_ROOT) not in sys.path:
             sys.path.insert(0, str(REPO_ROOT))
-        from scripts.dispatch_kaggle_gpu_train import main as kaggle_dispatch_main
+        from scripts.dispatch_kaggle_gpu_train import main as kaggle_dispatch_main, resolve_kaggle_auth
+
+        # Verify both modern KAGGLE_API_TOKEN (KGAT_...) and legacy KAGGLE_KEY auth resolution
+        with patch.dict(
+            os.environ,
+            {"KAGGLE_USERNAME": "demo_user", "KAGGLE_API_TOKEN": "KGAT_demo_token_123", "KAGGLE_KEY": ""},
+            clear=False,
+        ):
+            self.assertEqual(resolve_kaggle_auth(), ("demo_user", "KGAT_demo_token_123", ""))
+        with patch.dict(
+            os.environ,
+            {"KAGGLE_USERNAME": "demo_user", "KAGGLE_API_TOKEN": "", "KAGGLE_KEY": "KGAT_pasted_into_legacy"},
+            clear=False,
+        ):
+            self.assertEqual(resolve_kaggle_auth(), ("demo_user", "KGAT_pasted_into_legacy", ""))
+        with patch.dict(
+            os.environ,
+            {"KAGGLE_USERNAME": "demo_user", "KAGGLE_API_TOKEN": "", "KAGGLE_KEY": "legacy_hex_key"},
+            clear=False,
+        ):
+            self.assertEqual(resolve_kaggle_auth(), ("demo_user", "", "legacy_hex_key"))
 
         with tempfile.TemporaryDirectory(prefix="kaggle_dry_") as td, patch.dict(
             os.environ,
             {
                 "KAGGLE_USERNAME": "demo_user",
+                "KAGGLE_API_TOKEN": "KGAT_secret_never_embed",
                 "KAGGLE_KEY": "super_secret_kaggle_key",
                 "HF_TOKEN": "hf_secret_never_embed",
                 "COLAB_CALLBACK_SECRET": "cb_secret_never_embed",
@@ -1771,6 +1792,7 @@ print("FASTAPI_RUNTIME_OK")
             staged_script = (td_path / "kaggle_gpu_trainer.py").read_text(encoding="utf-8")
             self.assertIn('"dataset_version": "v20261210-abc"', staged_script)
             self.assertIn('"epochs": 5', staged_script)
+            self.assertNotIn("KGAT_secret_never_embed", staged_script)
             self.assertNotIn("super_secret_kaggle_key", staged_script)
             self.assertNotIn("hf_secret_never_embed", staged_script)
             self.assertNotIn("cb_secret_never_embed", staged_script)
@@ -1778,6 +1800,7 @@ print("FASTAPI_RUNTIME_OK")
 
         gpu_wf = (REPO_ROOT / ".github" / "workflows" / "gpu_train_and_promote_general.yml").read_text(encoding="utf-8")
         self.assertIn("train-and-promote-kaggle-gpu", gpu_wf)
+        self.assertIn("KAGGLE_API_TOKEN", gpu_wf)
         self.assertIn("scripts/dispatch_kaggle_gpu_train.py", gpu_wf)
         self.assertIn("ENABLE_KAGGLE_GPU_CI", gpu_wf)
         self.assertIn("train-and-promote-general", gpu_wf)

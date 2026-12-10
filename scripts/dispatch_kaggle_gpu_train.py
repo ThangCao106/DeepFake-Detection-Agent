@@ -28,20 +28,42 @@ _CONFIG_BLOCK_RE = re.compile(
 )
 
 
-def resolve_kaggle_identity(explicit_user: Optional[str] = None) -> Tuple[str, str]:
-    """Read Kaggle username & key from args, env vars, or `~/.kaggle/kaggle.json` without logging secrets."""
+def resolve_kaggle_auth(explicit_user: Optional[str] = None) -> Tuple[str, str, str]:
+    """Read `(username, api_token, legacy_key)` from args, env vars, or `~/.kaggle/*` without logging secrets."""
     user = (explicit_user or os.environ.get("KAGGLE_USERNAME") or "").strip()
-    key = (os.environ.get("KAGGLE_KEY") or "").strip()
+    api_token = (os.environ.get("KAGGLE_API_TOKEN") or "").strip()
+    legacy_key = (os.environ.get("KAGGLE_KEY") or "").strip()
+
+    access_token_file = Path.home() / ".kaggle" / "access_token"
+    if not api_token and access_token_file.is_file():
+        try:
+            api_token = access_token_file.read_text(encoding="utf-8").strip()
+        except Exception:
+            pass
+
+    if legacy_key.startswith("KGAT_") and not api_token:
+        api_token = legacy_key
+        legacy_key = ""
 
     kaggle_json = Path.home() / ".kaggle" / "kaggle.json"
-    if (not user or not key) and kaggle_json.is_file():
+    if (not user or (not api_token and not legacy_key)) and kaggle_json.is_file():
         try:
             data = json.loads(kaggle_json.read_text(encoding="utf-8"))
             user = user or str(data.get("username") or "").strip()
-            key = key or str(data.get("key") or "").strip()
+            json_key = str(data.get("key") or "").strip()
+            if json_key.startswith("KGAT_") and not api_token:
+                api_token = json_key
+            elif not api_token and not legacy_key:
+                legacy_key = json_key
         except Exception:
             pass
-    return user, key
+    return user, api_token, legacy_key
+
+
+def resolve_kaggle_identity(explicit_user: Optional[str] = None) -> Tuple[str, str]:
+    """Backward-compatible wrapper returning `(username, api_token_or_legacy_key)`."""
+    user, api_token, legacy_key = resolve_kaggle_auth(explicit_user)
+    return user, (api_token or legacy_key)
 
 
 def stage_kaggle_bundle(
@@ -107,12 +129,40 @@ def stage_kaggle_bundle(
     return meta_path, script_path
 
 
-def _poll_kernel_status(kernel_ref: str, timeout_sec: int = 3600, poll_interval_sec: int = 30) -> str:
+def _discover_username_via_cli(cli_env: Dict[str, str]) -> str:
+    """Best-effort username lookup from existing user kernels/datasets when `KAGGLE_API_TOKEN` is set without `KAGGLE_USERNAME`."""
+    import csv
+    import io
+
+    for subcmd in (["kaggle", "kernels", "list", "--mine", "--csv"], ["kaggle", "datasets", "list", "--mine", "--csv"]):
+        try:
+            res = subprocess.run(subcmd, env=cli_env, capture_output=True, text=True, check=False, timeout=20)
+            if res.returncode != 0 or not res.stdout.strip():
+                continue
+            rows = list(csv.DictReader(io.StringIO(res.stdout)))
+            for row in rows:
+                ref = str(row.get("ref") or "").strip()
+                if "/" in ref:
+                    owner = ref.split("/", 1)[0].strip()
+                    if owner:
+                        return owner
+        except Exception:
+            continue
+    return ""
+
+
+def _poll_kernel_status(
+    kernel_ref: str,
+    timeout_sec: int = 3600,
+    poll_interval_sec: int = 30,
+    env: Optional[Dict[str, str]] = None,
+) -> str:
     deadline = time.monotonic() + timeout_sec
     last_status = "unknown"
     while time.monotonic() < deadline:
         res = subprocess.run(
             ["kaggle", "kernels", "status", kernel_ref],
+            env=env,
             capture_output=True,
             text=True,
             check=False,
@@ -162,7 +212,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "callback_url": args.callback_url.strip(),
     }
 
-    user, key = resolve_kaggle_identity(args.username)
+    user, api_token, legacy_key = resolve_kaggle_auth(args.username)
     if args.dry_run_dir:
         target_dir = Path(args.dry_run_dir)
         meta_p, script_p = stage_kaggle_bundle(
@@ -175,15 +225,33 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"[kaggle_dispatch] Dry-run staged: {meta_p} and {script_p}")
         return 0
 
-    if not user or not key:
+    if not (api_token or legacy_key):
         print(
-            "[kaggle_dispatch] ERROR: KAGGLE_USERNAME and KAGGLE_KEY are required for live push. "
+            "[kaggle_dispatch] ERROR: Missing Kaggle auth. Set either "
+            "(KAGGLE_API_TOKEN=KGAT_... + KAGGLE_USERNAME) or legacy (KAGGLE_USERNAME + KAGGLE_KEY). "
             "See kaggle_training/README.md for GitHub Secrets & Kaggle User Secrets setup."
         )
         return 1
 
-    os.environ["KAGGLE_USERNAME"] = user
-    os.environ["KAGGLE_KEY"] = key
+    cli_env = dict(os.environ)
+    if api_token:
+        cli_env["KAGGLE_API_TOKEN"] = api_token
+        cli_env.pop("KAGGLE_KEY", None)
+    else:
+        cli_env["KAGGLE_KEY"] = legacy_key
+
+    if not user and api_token:
+        user = _discover_username_via_cli(cli_env)
+
+    if not user:
+        print(
+            "[kaggle_dispatch] ERROR: KAGGLE_USERNAME is required (your Kaggle profile handle from "
+            "https://www.kaggle.com/<username>) alongside KAGGLE_API_TOKEN / KAGGLE_KEY. "
+            "See kaggle_training/README.md for GitHub Secrets setup."
+        )
+        return 1
+
+    cli_env["KAGGLE_USERNAME"] = user
 
     with tempfile.TemporaryDirectory(prefix="kaggle_push_") as td:
         td_path = Path(td)
@@ -196,14 +264,15 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
         meta = json.loads(meta_p.read_text(encoding="utf-8"))
         kernel_ref = meta["id"]
-        print(f"[kaggle_dispatch] Pushing GPU kernel '{kernel_ref}' to Kaggle...")
-        push_res = subprocess.run(["kaggle", "kernels", "push", "-p", str(td_path)], check=False)
+        auth_mode = "KAGGLE_API_TOKEN" if api_token else "KAGGLE_KEY"
+        print(f"[kaggle_dispatch] Pushing GPU kernel '{kernel_ref}' to Kaggle (auth={auth_mode})...")
+        push_res = subprocess.run(["kaggle", "kernels", "push", "-p", str(td_path)], env=cli_env, check=False)
         if push_res.returncode != 0:
             return int(push_res.returncode)
         print(f"[kaggle_dispatch] Kernel queued! Monitor live GPU logs at: https://www.kaggle.com/code/{kernel_ref}")
 
         if args.wait:
-            final_st = _poll_kernel_status(kernel_ref, timeout_sec=args.wait_timeout_sec)
+            final_st = _poll_kernel_status(kernel_ref, timeout_sec=args.wait_timeout_sec, env=cli_env)
             if final_st != "complete":
                 print(f"[kaggle_dispatch] Kernel did not finish cleanly: {final_st}")
                 return 1
