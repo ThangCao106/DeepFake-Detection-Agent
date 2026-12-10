@@ -56,7 +56,7 @@ from crawler.dedup_engine import (
     DEFAULT_HAMMING_THRESHOLD
 )
 
-USER_AGENT = "DeepFakeForensicResearchBot/2.1 (https://detection.dtpsoft.vn/; research@dtpsoft.vn) python-urllib/3.10"
+USER_AGENT = "DeepFakeForensicResearchBot/2.2 (https://deeptrace.io.vn/; research@deeptrace.io.vn) python-urllib/3.10"
 
 # 40+ Rich Vietnamese Categories on Wikimedia Commons
 WIKIMEDIA_VIETNAMESE_CATEGORIES = [

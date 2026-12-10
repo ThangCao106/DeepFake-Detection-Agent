@@ -1,0 +1,267 @@
+# -*- coding: utf-8 -*-
+"""
+Headless Kaggle GPU AutoTrainer for DeepFake-Detection-Agent (Free 30h/week GPU).
+
+Designed to run unattended via `kaggle kernels push`:
+  1. Loads secrets safely from Kaggle User Secrets (`UserSecretsClient`) or env vars.
+  2. Clones / updates `DeepFake-Detection-Agent` into `/kaggle/working/DeepFake-Detection-Agent`.
+  3. Hydrates portable `corpus_media_snapshot_<version>.tar.gz` + prior HF weights cleanly (no `drive.mount`).
+  4. Runs Vision (`train_threads_continual.py`), Spectral (`train_general.py`), optional Human/Audio streams.
+  5. Audits `test_locked` via `benchmark/eval_general_promotion_gate.py`.
+  6. Promotes pinned checkpoints to Hugging Face Hub + triggers `deeptrace.io.vn/api/colab/callback` ONLY if approved.
+"""
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+REPO_URL = "https://github.com/ThangCao106/DeepFake-Detection-Agent.git"
+
+# __KAGGLE_RUN_CONFIG_START__
+DEFAULT_RUN_CONFIG: Dict[str, Any] = {
+    "dataset_version": "",
+    "epochs": 4,
+    "batch_size": 16,
+    "min_auc": 0.70,
+    "max_ece": 0.15,
+    "promote_production": True,
+    "train_human": True,
+    "train_audio": False,
+    "callback_url": "https://deeptrace.io.vn",
+}
+# __KAGGLE_RUN_CONFIG_END__
+
+SECRET_KEYS = (
+    "HF_TOKEN",
+    "COLAB_CALLBACK_SECRET",
+    "GDRIVE_REFRESH_TOKEN",
+    "GDRIVE_CLIENT_ID",
+    "GDRIVE_CLIENT_SECRET",
+    "GITHUB_TOKEN",
+    "CUSTOM_VIT_HF_REPO",
+    "HUMAN_VIT_HF_REPO",
+    "CORPUS_HF_DATASET_REPO",
+)
+
+
+def resolve_kaggle_secrets() -> Dict[str, str]:
+    """Read runtime credentials from Kaggle UserSecretsClient with env fallback (never hardcoded)."""
+    resolved: Dict[str, str] = {}
+    client = None
+    try:
+        from kaggle_secrets import UserSecretsClient  # type: ignore
+
+        client = UserSecretsClient()
+    except Exception:
+        client = None
+
+    for key in SECRET_KEYS:
+        val = (os.environ.get(key) or "").strip()
+        if not val and client is not None:
+            try:
+                val = (client.get_secret(key) or "").strip()
+            except Exception:
+                val = ""
+        if val:
+            os.environ[key] = val
+            resolved[key] = val
+    return resolved
+
+
+def ensure_repo_workspace() -> Path:
+    """Resolve existing repo root or clone fresh inside `/kaggle/working/`."""
+    local_candidate = Path(__file__).resolve().parent.parent
+    if (local_candidate / "colab_training" / "train_threads_continual.py").exists():
+        return local_candidate
+
+    work_base = Path("/kaggle/working") if Path("/kaggle/working").exists() else Path.cwd()
+    repo_dir = work_base / "DeepFake-Detection-Agent"
+    git_env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+    if not repo_dir.exists():
+        subprocess.run(["git", "clone", "--depth", "1", REPO_URL, str(repo_dir)], check=True, env=git_env)
+    else:
+        subprocess.run(["git", "-C", str(repo_dir), "fetch", "origin", "main"], check=False, env=git_env)
+        subprocess.run(["git", "-C", str(repo_dir), "pull", "--rebase", "--autostash", "origin", "main"], check=False, env=git_env)
+    return repo_dir
+
+
+def _run_step(cmd: List[str], cwd: Path, check: bool = True) -> int:
+    print(f"[kaggle_trainer] >>> {' '.join(cmd)}", flush=True)
+    res = subprocess.run(cmd, cwd=str(cwd), check=False)
+    if check and res.returncode != 0:
+        raise RuntimeError(f"Step failed (rc={res.returncode}): {' '.join(cmd)}")
+    return int(res.returncode)
+
+
+def main() -> int:
+    cfg = dict(DEFAULT_RUN_CONFIG)
+    secrets = resolve_kaggle_secrets()
+    print("=" * 76)
+    print("DeepTrace Headless Kaggle GPU AutoTrainer")
+    print(
+        f"Config: epochs={cfg.get('epochs')} | batch_size={cfg.get('batch_size')} | "
+        f"min_auc={cfg.get('min_auc')} | max_ece={cfg.get('max_ece')} | "
+        f"promote={cfg.get('promote_production')} | HF_TOKEN_set={bool(secrets.get('HF_TOKEN'))}"
+    )
+    print("=" * 76)
+
+    repo_dir = ensure_repo_workspace()
+    if str(repo_dir) not in sys.path:
+        sys.path.insert(0, str(repo_dir))
+
+    # Install lightweight dependencies missing on default Kaggle image
+    _run_step(
+        [sys.executable, "-m", "pip", "install", "-q", "timm", "peft", "huggingface_hub", "python-dotenv", "soundfile", "librosa"],
+        cwd=repo_dir,
+        check=False,
+    )
+
+    # 1. Hydrate locked dataset media snapshot & prior custom weights (no drive.mount)
+    _run_step(
+        [sys.executable, "scripts/hydrate_ci_mlops_assets.py", "--hydrate-corpus-snapshot", "--download-general-model"],
+        cwd=repo_dir,
+        check=False,
+    )
+
+    epochs = str(int(cfg.get("epochs", 4)))
+    batch_size = str(int(cfg.get("batch_size", 16)))
+    min_auc = str(float(cfg.get("min_auc", 0.70)))
+    max_ece = str(float(cfg.get("max_ece", 0.15)))
+    dataset_version = str(cfg.get("dataset_version") or "").strip()
+
+    # 2. Continual ViT fine-tuning -> custom_vit_model/model.safetensors + Platt calibration
+    _run_step(
+        [
+            sys.executable,
+            "colab_training/train_threads_continual.py",
+            "--epochs",
+            epochs,
+            "--batch-size",
+            batch_size,
+            "--min-auc",
+            min_auc,
+            "--max-ece",
+            max_ece,
+        ],
+        cwd=repo_dir,
+        check=True,
+    )
+
+    # 3. General Dual-Stream Spectral FCB companion head -> custom_vit_model/weights_general.pt
+    _run_step(
+        [
+            sys.executable,
+            "colab_training/train_general.py",
+            "--epochs",
+            epochs,
+            "--batch-size",
+            batch_size,
+            "--output-dir",
+            "custom_vit_model",
+        ],
+        cwd=repo_dir,
+        check=True,
+    )
+
+    # 4. Optional Human Biometric Cross-Modal Attention head -> human_vit_model/weights_human.pt
+    human_ok = False
+    if cfg.get("train_human", True):
+        rc_h = _run_step(
+            [
+                sys.executable,
+                "colab_training/train_human.py",
+                "--epochs",
+                epochs,
+                "--batch-size",
+                batch_size,
+                "--output-dir",
+                "human_vit_model",
+            ],
+            cwd=repo_dir,
+            check=False,
+        )
+        human_ok = rc_h == 0
+
+    # 5. Optional Audio FusionNet
+    if cfg.get("train_audio", False):
+        _run_step([sys.executable, "colab_training/train_audio_fusionnet.py"], cwd=repo_dir, check=False)
+
+    # 6. Evaluate Non-Fallback Promotion Gate on locked cal_val + test_locked
+    gate_cmd = [
+        sys.executable,
+        "benchmark/eval_general_promotion_gate.py",
+        "--min-auc",
+        min_auc,
+        "--max-ece",
+        max_ece,
+    ]
+    if dataset_version:
+        gate_cmd.extend(["--dataset-version", dataset_version])
+    _run_step(gate_cmd, cwd=repo_dir, check=False)
+
+    gate_file = repo_dir / "report_colab" / "promotion_gate" / "general_promotion_gate_latest.json"
+    gate_report: Dict[str, Any] = {}
+    if gate_file.exists():
+        gate_report = json.loads(gate_file.read_text(encoding="utf-8"))
+
+    approved = bool(gate_report.get("promotion_approved"))
+    hf_uploaded = False
+    hf_revision = ""
+    callback_ok = False
+
+    if approved and cfg.get("promote_production", True) and os.environ.get("HF_TOKEN"):
+        from colab_training.colab_auto_runner import _build_callback_payload
+        from colab_training.colab_dataset_pipeline import ColabAutoSyncManager
+
+        sync = ColabAutoSyncManager()
+        hf_uploaded = sync.auto_upload_hf(model_dir=str(repo_dir / "custom_vit_model"), model_type="general", force=True)
+        hf_revision = str((sync.last_upload_meta or {}).get("revision") or "")
+        if human_ok:
+            sync.auto_upload_hf(model_dir=str(repo_dir / "human_vit_model"), model_type="human", force=True)
+
+        callback_url = str(cfg.get("callback_url") or "").strip()
+        if hf_uploaded and hf_revision and callback_url and os.environ.get("COLAB_CALLBACK_SECRET"):
+            cand = gate_report.get("candidate") or {}
+            payload = _build_callback_payload(
+                vit_res={
+                    "safety_passed": True,
+                    "model_sha256": cand.get("model_sha256_full") or cand.get("model_sha256") or "",
+                    "auc_score": cand.get("roc_auc"),
+                    "ece_score": cand.get("ece"),
+                    "optimal_threshold_tau": cand.get("tau_youden"),
+                },
+                audio_meta=None,
+                hf_repo_id=(sync.last_upload_meta or {}).get("repo_id"),
+                hf_revision=hf_revision,
+                dataset_label=f"kaggle_gpu:{gate_report.get('dataset_version') or dataset_version}",
+            )
+            payload["sync_mode"] = True
+            callback_ok = sync.notify_production_callback(api_base=callback_url, payload=payload)
+    else:
+        print(
+            f"[kaggle_trainer] Promotion skipped (approved={approved}, "
+            f"promote_production={cfg.get('promote_production')}, reasons={gate_report.get('gate_reasons')})."
+        )
+
+    out_base = Path("/kaggle/working") if Path("/kaggle/working").exists() else repo_dir / "report_colab" / "promotion_gate"
+    out_base.mkdir(parents=True, exist_ok=True)
+    summary_path = out_base / "kaggle_run_summary.json"
+    summary = {
+        "dataset_version": gate_report.get("dataset_version") or dataset_version,
+        "promotion_approved": approved,
+        "gate_reasons": gate_report.get("gate_reasons") or [],
+        "candidate": gate_report.get("candidate") or {},
+        "hf_uploaded": hf_uploaded,
+        "hf_revision": hf_revision,
+        "callback_ok": callback_ok,
+    }
+    summary_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"[kaggle_trainer] Saved summary -> {summary_path}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

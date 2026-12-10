@@ -37,6 +37,20 @@ on:
         required: false
         default: false
         type: boolean
+      backend:
+        description: 'GPU execution backend (auto picks enabled runner: kaggle or self-hosted)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - kaggle
+          - self-hosted
+      wait_for_kaggle:
+        description: 'Wait for Kaggle GPU execution to complete inside GitHub Actions?'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -83,11 +97,46 @@ jobs:
           INPUT_DV: ${{ github.event.inputs.dataset_version || '' }}
           FORCE_RETRAIN: ${{ github.event.inputs.force_retrain || 'false' }}
 
-  train-and-promote-general:
-    name: 2. Train General Vision on Self-Hosted GPU & Promote via Non-Fallback Gate
+  train-and-promote-kaggle-gpu:
+    name: 2A. Dispatch Headless GPU Training to Kaggle (Free 30h/wk)
     needs: verify-dataset-snapshot
-    # Requires a self-hosted GPU runner labeled [self-hosted, gpu] OR manual workflow_dispatch with vars.ENABLE_SELF_HOSTED_GPU_CI == 'true'
-    if: ${{ needs.verify-dataset-snapshot.outputs.should_train == 'true' && (vars.ENABLE_SELF_HOSTED_GPU_CI == 'true' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ needs.verify-dataset-snapshot.outputs.should_train == 'true' && (github.event.inputs.backend == 'kaggle' || ((github.event.inputs.backend == '' || github.event.inputs.backend == 'auto') && vars.ENABLE_KAGGLE_GPU_CI == 'true')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Kaggle CLI
+        run: |
+          python -m pip install --upgrade pip
+          pip install kaggle
+      - name: Push Headless GPU AutoTrainer Kernel to Kaggle
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_KERNEL_SLUG: ${{ vars.KAGGLE_KERNEL_SLUG || 'deeptrace-gpu-autotrainer' }}
+        run: |
+          WAIT_FLAG=""
+          if [ "${{ github.event.inputs.wait_for_kaggle || 'false' }}" = "true" ]; then
+            WAIT_FLAG="--wait"
+          fi
+          python scripts/dispatch_kaggle_gpu_train.py \
+            --slug "$KAGGLE_KERNEL_SLUG" \
+            --dataset-version "${{ needs.verify-dataset-snapshot.outputs.dataset_version }}" \
+            --epochs "${{ github.event.inputs.epochs || '4' }}" \
+            --batch-size "${{ github.event.inputs.batch_size || '16' }}" \
+            --min-auc "${{ github.event.inputs.min_auc || '0.70' }}" \
+            --max-ece "${{ github.event.inputs.max_ece || '0.15' }}" \
+            --promote-production "${{ github.event.inputs.promote_production != false && 'true' || 'false' }}" \
+            $WAIT_FLAG
+
+  train-and-promote-general:
+    name: 2B. Train General Vision on Self-Hosted GPU & Promote via Non-Fallback Gate
+    needs: verify-dataset-snapshot
+    # Requires backend=self-hosted OR auto with vars.ENABLE_SELF_HOSTED_GPU_CI == 'true'
+    if: ${{ needs.verify-dataset-snapshot.outputs.should_train == 'true' && (github.event.inputs.backend == 'self-hosted' || ((github.event.inputs.backend == '' || github.event.inputs.backend == 'auto') && vars.ENABLE_SELF_HOSTED_GPU_CI == 'true')) }}
     runs-on: ${{ vars.GPU_RUNNER_LABEL || 'self-hosted' }}
     timeout-minutes: 90
     steps:

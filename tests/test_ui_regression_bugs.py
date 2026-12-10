@@ -1708,6 +1708,90 @@ print("FASTAPI_RUNTIME_OK")
                 entries = audio_pentest.load_audio_manifest_entries(include_cache=True)
             self.assertTrue(any(e["sample_id"] == "AUD_TEST_1" and e["source_type"] == "corpus_audio_manifest" for e in entries))
 
+    def test_27_kaggle_autostart_and_colab_notebook_fixes(self):
+        """
+        Regression test for Kaggle Free 30h/wk GPU Autostart + Colab Pro/Free Fixes:
+          1. kaggle_training/kaggle_gpu_trainer.py is headless (no drive.mount), uses UserSecretsClient, and wires full train + gate + promote.
+          2. scripts/dispatch_kaggle_gpu_train.py --dry-run-dir creates valid GPU kernel-metadata.json & configured script without leaking secrets.
+          3. gpu_train_and_promote_general.yml supports both Kaggle GPU (ubuntu-latest) and self-hosted GPU backends.
+          4. Colab_Pro_Scheduled_Runner.ipynb & Colab_Free_4h_Scheduler.ipynb fix dual Drive mount paths, runtime.unassign(), userdata.get, and --drive-root.
+        """
+        import json
+        import tempfile
+        from unittest.mock import patch
+
+        trainer_path = REPO_ROOT / "kaggle_training" / "kaggle_gpu_trainer.py"
+        self.assertTrue(trainer_path.exists())
+        trainer_src = trainer_path.read_text(encoding="utf-8")
+        self.assertIn("UserSecretsClient", trainer_src)
+        self.assertNotIn("drive.mount(", trainer_src)
+        for token in (
+            "scripts/hydrate_ci_mlops_assets.py",
+            "colab_training/train_threads_continual.py",
+            "colab_training/train_general.py",
+            "benchmark/eval_general_promotion_gate.py",
+            "notify_production_callback",
+        ):
+            self.assertIn(token, trainer_src)
+
+        if str(REPO_ROOT) not in sys.path:
+            sys.path.insert(0, str(REPO_ROOT))
+        from scripts.dispatch_kaggle_gpu_train import main as kaggle_dispatch_main
+
+        with tempfile.TemporaryDirectory(prefix="kaggle_dry_") as td, patch.dict(
+            os.environ,
+            {
+                "KAGGLE_USERNAME": "demo_user",
+                "KAGGLE_KEY": "super_secret_kaggle_key",
+                "HF_TOKEN": "hf_secret_never_embed",
+                "COLAB_CALLBACK_SECRET": "cb_secret_never_embed",
+            },
+            clear=False,
+        ):
+            rc = kaggle_dispatch_main(
+                [
+                    "--dry-run-dir",
+                    td,
+                    "--dataset-version",
+                    "v20261210-abc",
+                    "--epochs",
+                    "5",
+                    "--batch-size",
+                    "8",
+                ]
+            )
+            self.assertEqual(rc, 0)
+            td_path = Path(td)
+            meta = json.loads((td_path / "kernel-metadata.json").read_text(encoding="utf-8"))
+            self.assertEqual(meta["id"], "demo_user/deeptrace-gpu-autotrainer")
+            self.assertTrue(meta["is_private"])
+            self.assertTrue(meta["enable_gpu"])
+            self.assertTrue(meta["enable_internet"])
+            staged_script = (td_path / "kaggle_gpu_trainer.py").read_text(encoding="utf-8")
+            self.assertIn('"dataset_version": "v20261210-abc"', staged_script)
+            self.assertIn('"epochs": 5', staged_script)
+            self.assertNotIn("super_secret_kaggle_key", staged_script)
+            self.assertNotIn("hf_secret_never_embed", staged_script)
+            self.assertNotIn("cb_secret_never_embed", staged_script)
+
+        gpu_wf = (REPO_ROOT / ".github" / "workflows" / "gpu_train_and_promote_general.yml").read_text(encoding="utf-8")
+        self.assertIn("train-and-promote-kaggle-gpu", gpu_wf)
+        self.assertIn("scripts/dispatch_kaggle_gpu_train.py", gpu_wf)
+        self.assertIn("ENABLE_KAGGLE_GPU_CI", gpu_wf)
+        self.assertIn("train-and-promote-general", gpu_wf)
+
+        for nb_name in ("Colab_Pro_Scheduled_Runner.ipynb", "Colab_Free_4h_Scheduler.ipynb"):
+            nb = json.loads((REPO_ROOT / "colab_training" / nb_name).read_text(encoding="utf-8"))
+            self.assertEqual(nb.get("nbformat"), 4)
+            code = "".join("".join(c.get("source", [])) for c in nb.get("cells", []) if c.get("cell_type") == "code")
+            self.assertIn("1TTRDDFFKzRlqAf1dx-xt3bMpYiBCcBp4", code)
+            self.assertIn("MyDrive/DATASET", code)
+            self.assertIn("runtime.unassign()", code)
+            self.assertIn("userdata.get", code)
+            self.assertIn("--drive-root", code)
+            self.assertNotIn("/MyDrive/Thread_Data", code)
+            self.assertNotIn("ghp" + "_", code)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

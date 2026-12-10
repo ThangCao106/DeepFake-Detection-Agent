@@ -27,6 +27,11 @@ on:
         required: false
         default: false
         type: boolean
+      strict_quota:
+        description: 'Fail workflow nếu chỉ lưu được partial batch (khớp đủ chỉ tiêu mới pass)?'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -149,6 +154,7 @@ jobs:
       - name: Check daily quota after archiving the partial or complete batch
         env:
           CRAWL_SUMMARY: ${{ steps.crawl.outputs.crawl_summary }}
+          STRICT_QUOTA: ${{ github.event.inputs.strict_quota || 'false' }}
         run: |
           python - <<'PY'
           import json, os
@@ -162,6 +168,12 @@ jobs:
               for platform, counts in summary["social_sources"].items():
                   out.write(f"- {platform}: {counts['images']} images, {counts['audios']} independent audio, {counts['videos']} videos\n")
               out.write(f"- Additional audio tracks extracted from video: {summary['derived_audio']}\n")
+          total_collected = sum(int(v or 0) for v in summary["collected"].values())
+          strict_quota = os.environ.get("STRICT_QUOTA", "false").strip().lower() == "true"
+          if total_collected == 0:
+              raise SystemExit(f"Zero media collected. Deficits: {summary['shortfall']}")
           if not summary["quota_met"]:
-              raise SystemExit(f"Partial batch saved. Deficits: {summary['shortfall']}")
+              if strict_quota:
+                  raise SystemExit(f"Partial batch saved. Deficits: {summary['shortfall']}")
+              print(f"::warning::Partial batch saved to Drive ({summary['collected']}). Deficits: {summary['shortfall']}")
           PY
