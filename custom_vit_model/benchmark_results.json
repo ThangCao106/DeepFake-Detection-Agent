@@ -1,18 +1,21 @@
 {
   "evaluation_mode": "EMPIRICAL_LIVE_INFERENCE",
+  "data_provenance": "CORPUS_TEST_LOCKED",
+  "dataset_version": "v20261209-ae424325ae",
   "loaded_model_id": "dima806/deepfake_vs_real_image_detection",
   "using_custom_weights": false,
-  "total": 20,
-  "correct": 12,
-  "accuracy_percent": 60.0,
-  "tpr_percent": 20.0,
-  "fpr_percent": 0.0,
-  "roc_auc": 0.58,
+  "model_sha256": "fallback:dima806/deepfake_vs_real_image_detection",
+  "total": 26,
+  "correct": 21,
+  "accuracy_percent": 80.77,
+  "tpr_percent": 0.0,
+  "fpr_percent": 19.23,
+  "roc_auc": 0.0,
   "confusion_matrix": {
-    "tp": 2,
-    "tn": 10,
-    "fp": 0,
-    "fn": 8
+    "tp": 0,
+    "tn": 21,
+    "fp": 5,
+    "fn": 0
   },
   "literature_reference_matrix": {
     "benchmarks": [
@@ -130,49 +133,7 @@
   },
   "predictions": [
     {
-      "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_curated_vn_vn_id_official_1500648767.jpg",
-      "sha256": "3b09fa90412492be57d8f35e79ce3c9caa5a2e1840c8bd12f2add64306d3533a",
-      "ground_truth": "REAL",
-      "predicted": "Realism",
-      "confidence": 0.9022,
-      "composite_risk_score": 0.2432,
-      "all_scores": {
-        "Deepfake": 0.0978,
-        "Realism": 0.9022
-      },
-      "spectral_anomaly": 0.0872,
-      "match": true
-    },
-    {
-      "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_curated_vn_vn_id_official_1519085360.jpg",
-      "sha256": "15c884224dc838a3efa661937afa3fafb686dda16b3eb8a58a32ef0ceb9918da",
-      "ground_truth": "REAL",
-      "predicted": "Realism",
-      "confidence": 0.9224,
-      "composite_risk_score": 0.2167,
-      "all_scores": {
-        "Deepfake": 0.0776,
-        "Realism": 0.9224
-      },
-      "spectral_anomaly": 0.0,
-      "match": true
-    },
-    {
-      "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_curated_vn_vn_id_official_1529626455.jpg",
-      "sha256": "9182f82d8069f486e2e50e1edede98334bd1ad4a67aa46a4f6c919a001e37c8b",
-      "ground_truth": "REAL",
-      "predicted": "Realism",
-      "confidence": 0.9685,
-      "composite_risk_score": 0.1381,
-      "all_scores": {
-        "Deepfake": 0.0315,
-        "Realism": 0.9685
-      },
-      "spectral_anomaly": 0.0873,
-      "match": true
-    },
-    {
-      "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_curated_vn_vn_id_official_1544005313.jpg",
+      "path": "crawler/verified_threads_seeds/seed_curated_vn_vn_id_official_1544005313.jpg",
       "sha256": "f85b6046d190cc8642bdce2574dc4f2649b2b40d8916dcc18051f9f84073477c",
       "ground_truth": "REAL",
       "predicted": "Realism",
@@ -186,63 +147,7 @@
       "match": true
     },
     {
-      "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_curated_vn_vn_id_official_1586297135.jpg",
-      "sha256": "0b48fe88a458800c054ffff4b6faecbd451db63925442eeb694ec94f578b1aea",
-      "ground_truth": "REAL",
-      "predicted": "Realism",
-      "confidence": 0.9959,
-      "composite_risk_score": 0.0497,
-      "all_scores": {
-        "Deepfake": 0.0041,
-        "Realism": 0.9959
-      },
-      "spectral_anomaly": 0.187,
-      "match": true
-    },
-    {
-      "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_curated_vn_vn_mature_aging_1506794778.jpg",
-      "sha256": "a29ae06e4b43e971c34fd751511f8159e57f79b9c457dd1a5766fe700e2542b4",
-      "ground_truth": "REAL",
-      "predicted": "Realism",
-      "confidence": 0.9624,
-      "composite_risk_score": 0.1508,
-      "all_scores": {
-        "Deepfake": 0.0376,
-        "Realism": 0.9624
-      },
-      "spectral_anomaly": 0.0,
-      "match": true
-    },
-    {
-      "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_curated_vn_vn_mature_aging_1508214751.jpg",
-      "sha256": "5c2d26bc5d30b193a88786fb8ed5f8c60423203a7d1a90465b60284d45b6dcc9",
-      "ground_truth": "REAL",
-      "predicted": "Realism",
-      "confidence": 0.9471,
-      "composite_risk_score": 0.1789,
-      "all_scores": {
-        "Deepfake": 0.0529,
-        "Realism": 0.9471
-      },
-      "spectral_anomaly": 0.2843,
-      "match": true
-    },
-    {
-      "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_curated_vn_vn_mature_aging_1560250097.jpg",
-      "sha256": "96ba6ac53206aeb227c4c179dae273d45f27e1c63a8867287ff7881ee941fac2",
-      "ground_truth": "REAL",
-      "predicted": "Realism",
-      "confidence": 0.9538,
-      "composite_risk_score": 0.1672,
-      "all_scores": {
-        "Deepfake": 0.0462,
-        "Realism": 0.9538
-      },
-      "spectral_anomaly": 0.2077,
-      "match": true
-    },
-    {
-      "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_curated_vn_vn_mature_aging_1567532939.jpg",
+      "path": "crawler/verified_threads_seeds/seed_curated_vn_vn_mature_aging_1567532939.jpg",
       "sha256": "f78e857c73ffecacdd0002b558ed4f926cf337e632578faef889ebaaef72d37c",
       "ground_truth": "REAL",
       "predicted": "Realism",
@@ -256,107 +161,275 @@
       "match": true
     },
     {
-      "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_curated_vn_vn_mature_aging_1573496359.jpg",
-      "sha256": "bd49c853c884cde88f4120ad3dea46cae3d94bed455bbaed106c48c342344841",
+      "path": "crawler/verified_threads_seeds/seed_curated_vn_vn_selfie_lifestyle_1580489944.jpg",
+      "sha256": "f70102fa2bc86ec9f7e34e74fe2588a76e2ca1d1ffbff1b6b90dbc07646b38d4",
       "ground_truth": "REAL",
       "predicted": "Realism",
-      "confidence": 0.9716,
-      "composite_risk_score": 0.131,
+      "confidence": 0.9778,
+      "composite_risk_score": 0.1159,
       "all_scores": {
-        "Deepfake": 0.0284,
-        "Realism": 0.9716
-      },
-      "spectral_anomaly": 0.1373,
-      "match": true
-    },
-    {
-      "path": "/tmp/eval_bench_fakes_dz62er0x/eval_faceswap_00.jpg",
-      "sha256": "4bc83910c601ba8b59781a23af871df853dd5ce4b42b7723e1c3c8359b5dbff7",
-      "ground_truth": "FAKE",
-      "predicted": "Realism",
-      "confidence": 0.9322,
-      "composite_risk_score": 0.2026,
-      "all_scores": {
-        "Deepfake": 0.0678,
-        "Realism": 0.9322
-      },
-      "spectral_anomaly": 0.077,
-      "match": false
-    },
-    {
-      "path": "/tmp/eval_bench_fakes_dz62er0x/eval_faceswap_01.jpg",
-      "sha256": "d4131bac951d89495a5595c83c66f31dbc2488689025eb79b3ea5573d9928d03",
-      "ground_truth": "FAKE",
-      "predicted": "Deepfake",
-      "confidence": 0.9763,
-      "composite_risk_score": 0.975,
-      "all_scores": {
-        "Deepfake": 0.9763,
-        "Realism": 0.0237
-      },
-      "spectral_anomaly": 0.0003,
-      "match": true
-    },
-    {
-      "path": "/tmp/eval_bench_fakes_dz62er0x/eval_faceswap_02.jpg",
-      "sha256": "98a21389c05df5c38259a9abc25a9aa31a1d50a6d83f607f643e7e1e14fdc10c",
-      "ground_truth": "FAKE",
-      "predicted": "Deepfake",
-      "confidence": 0.9763,
-      "composite_risk_score": 0.975,
-      "all_scores": {
-        "Deepfake": 0.9763,
-        "Realism": 0.0237
-      },
-      "spectral_anomaly": 0.0589,
-      "match": true
-    },
-    {
-      "path": "/tmp/eval_bench_fakes_dz62er0x/eval_faceswap_03.jpg",
-      "sha256": "4afda82b37a6ab587b10e9be5d613563a95d7a5a2c372aa1a0a95dd0b66e34dd",
-      "ground_truth": "FAKE",
-      "predicted": "Realism",
-      "confidence": 0.7496,
-      "composite_risk_score": 0.3892,
-      "all_scores": {
-        "Deepfake": 0.2504,
-        "Realism": 0.7496
-      },
-      "spectral_anomaly": 0.3551,
-      "match": false
-    },
-    {
-      "path": "/tmp/eval_bench_fakes_dz62er0x/eval_faceswap_04.jpg",
-      "sha256": "73a7e21513ec0dd963207ec19979dac50c74ce0687e9601a4411c8df1e6b9cf5",
-      "ground_truth": "FAKE",
-      "predicted": "Realism",
-      "confidence": 0.9956,
-      "composite_risk_score": 0.0517,
-      "all_scores": {
-        "Deepfake": 0.0044,
-        "Realism": 0.9956
-      },
-      "spectral_anomaly": 0.2204,
-      "match": false
-    },
-    {
-      "path": "/tmp/eval_bench_fakes_dz62er0x/eval_faceswap_05.jpg",
-      "sha256": "a88619783b2ccc5392ce19f1e2de34c67bfdb7577a77f033622550b331410ef9",
-      "ground_truth": "FAKE",
-      "predicted": "Realism",
-      "confidence": 0.9962,
-      "composite_risk_score": 0.0477,
-      "all_scores": {
-        "Deepfake": 0.0038,
-        "Realism": 0.9962
+        "Deepfake": 0.0222,
+        "Realism": 0.9778
       },
       "spectral_anomaly": 0.0,
+      "match": true
+    },
+    {
+      "path": "crawler/verified_threads_seeds/seed_curated_vn_vn_street_outdoor_1517841905.jpg",
+      "sha256": "1d4dc77024a5283d81e6053368c55c0f5dc8d6cdfcfffcf5aad040d0d84449d0",
+      "ground_truth": "REAL",
+      "predicted": "Realism",
+      "confidence": 0.9292,
+      "composite_risk_score": 0.2069,
+      "all_scores": {
+        "Deepfake": 0.0708,
+        "Realism": 0.9292
+      },
+      "spectral_anomaly": 0.0,
+      "match": true
+    },
+    {
+      "path": "crawler/verified_threads_seeds/seed_vn_real_vn_vn_selfie_lifestyle_606d2ed35156.jpg",
+      "sha256": "606d2ed35156b1207ede0c3cddf7528f436a5d1578489a376676d199b6f9c383",
+      "ground_truth": "REAL",
+      "predicted": "Deepfake",
+      "confidence": 0.9763,
+      "composite_risk_score": 0.975,
+      "all_scores": {
+        "Deepfake": 0.9763,
+        "Realism": 0.0237
+      },
+      "spectral_anomaly": 0.1094,
       "match": false
     },
     {
-      "path": "/tmp/eval_bench_fakes_dz62er0x/eval_faceswap_06.jpg",
-      "sha256": "0eac829a32789282acbeb1c41fdf85e7e6f18312e61162e6d580da2954e706f4",
-      "ground_truth": "FAKE",
+      "path": "crawler/verified_threads_seeds/seed_vn_real_vn_vn_selfie_lifestyle_99b4cd963b8d.jpg",
+      "sha256": "99b4cd963b8d09cb31e55a9a6713cbe2fba7d04ce5f76bb09a496cb1919a9775",
+      "ground_truth": "REAL",
+      "predicted": "Realism",
+      "confidence": 0.9969,
+      "composite_risk_score": 0.043,
+      "all_scores": {
+        "Deepfake": 0.0031,
+        "Realism": 0.9969
+      },
+      "spectral_anomaly": 0.126,
+      "match": true
+    },
+    {
+      "path": "crawler/verified_threads_seeds/seed_vn_real_vn_vn_selfie_lifestyle_cb875b7f28c5.jpg",
+      "sha256": "cb875b7f28c5057d2ae010044d171216128a44f6db5eb56fbe569f063d194e48",
+      "ground_truth": "REAL",
+      "predicted": "Realism",
+      "confidence": 0.8994,
+      "composite_risk_score": 0.2467,
+      "all_scores": {
+        "Deepfake": 0.1006,
+        "Realism": 0.8994
+      },
+      "spectral_anomaly": 0.1455,
+      "match": true
+    },
+    {
+      "path": "crawler/verified_threads_seeds/seed_vn_vault_vn_selfie_lifestyle_341b3f805048.jpg",
+      "sha256": "341b3f805048af2af6dc6e0779aaec2ea691642eb601b9370ce77d42f6bd2e24",
+      "ground_truth": "REAL",
+      "predicted": "Realism",
+      "confidence": 0.9687,
+      "composite_risk_score": 0.1377,
+      "all_scores": {
+        "Deepfake": 0.0313,
+        "Realism": 0.9687
+      },
+      "spectral_anomaly": 0.0159,
+      "match": true
+    },
+    {
+      "path": "crawler/verified_threads_seeds/seed_vn_vault_vn_selfie_lifestyle_74a9e17789e0.jpg",
+      "sha256": "74a9e17789e02e51d07a012a4e5aa75cae325b2e07c7b03ca0351c52ff8089fa",
+      "ground_truth": "REAL",
+      "predicted": "Realism",
+      "confidence": 0.9688,
+      "composite_risk_score": 0.1375,
+      "all_scores": {
+        "Deepfake": 0.0312,
+        "Realism": 0.9688
+      },
+      "spectral_anomaly": 0.0,
+      "match": true
+    },
+    {
+      "path": "crawler/verified_threads_seeds/seed_vn_vault_vn_selfie_lifestyle_7dd6b6b9c7c2.jpg",
+      "sha256": "7dd6b6b9c7c29f637cf8100b143ca91362100913cb666411d8edca6893390a4b",
+      "ground_truth": "REAL",
+      "predicted": "Realism",
+      "confidence": 0.993,
+      "composite_risk_score": 0.0652,
+      "all_scores": {
+        "Deepfake": 0.007,
+        "Realism": 0.993
+      },
+      "spectral_anomaly": 0.2249,
+      "match": true
+    },
+    {
+      "path": "crawler/verified_threads_seeds/seed_vn_vault_vn_selfie_lifestyle_c2f6d42015be.jpg",
+      "sha256": "c2f6d42015beff694fb7b8372b3052dc61b64a409d9147d3c5790363a865cc77",
+      "ground_truth": "REAL",
+      "predicted": "Realism",
+      "confidence": 0.969,
+      "composite_risk_score": 0.1369,
+      "all_scores": {
+        "Deepfake": 0.031,
+        "Realism": 0.969
+      },
+      "spectral_anomaly": 0.0,
+      "match": true
+    },
+    {
+      "path": "crawler/verified_threads_seeds/seed_vn_vault_vn_selfie_lifestyle_d4d1f2f821e5.jpg",
+      "sha256": "d4d1f2f821e532e0b329c0e18711ae50a1cb2572fe6fb5672c53838468482651",
+      "ground_truth": "REAL",
+      "predicted": "Deepfake",
+      "confidence": 0.9878,
+      "composite_risk_score": 0.988,
+      "all_scores": {
+        "Deepfake": 0.9878,
+        "Realism": 0.0122
+      },
+      "spectral_anomaly": 1.0,
+      "match": false
+    },
+    {
+      "path": "crawler/verified_threads_seeds/seed_vn_vault_vn_selfie_lifestyle_e3922c168152.jpg",
+      "sha256": "e3922c1681526140948da2c5aae294bd1d6cd40234b6f641d34015f3c1268fee",
+      "ground_truth": "REAL",
+      "predicted": "Realism",
+      "confidence": 0.9976,
+      "composite_risk_score": 0.0381,
+      "all_scores": {
+        "Deepfake": 0.0024,
+        "Realism": 0.9976
+      },
+      "spectral_anomaly": 0.0,
+      "match": true
+    },
+    {
+      "path": "crawler/verified_threads_seeds/seed_vn_vault_vn_selfie_lifestyle_edc08fb47840.jpg",
+      "sha256": "edc08fb478409705bfa22aeb2e97028a0fd11a131d9d50e19126faf7b87737c2",
+      "ground_truth": "REAL",
+      "predicted": "Realism",
+      "confidence": 0.9485,
+      "composite_risk_score": 0.1766,
+      "all_scores": {
+        "Deepfake": 0.0515,
+        "Realism": 0.9485
+      },
+      "spectral_anomaly": 0.0217,
+      "match": true
+    },
+    {
+      "path": "crawler/verified_threads_seeds/seed_wiki_vn_vn_id_official_11619f34d7.jpg",
+      "sha256": "11619f34d76de184922501f805e6049777813546d2b2ccaee0851ec4cdc4d5f8",
+      "ground_truth": "REAL",
+      "predicted": "Realism",
+      "confidence": 0.9009,
+      "composite_risk_score": 0.2449,
+      "all_scores": {
+        "Deepfake": 0.0991,
+        "Realism": 0.9009
+      },
+      "spectral_anomaly": 0.0,
+      "match": true
+    },
+    {
+      "path": "crawler/verified_threads_seeds/seed_wiki_vn_vn_id_official_8cb6508e0d.jpg",
+      "sha256": "8cb6508e0d454fb9bb6d6edfaca90f122f8576967c6c80ec8cbfb9c703c9153f",
+      "ground_truth": "REAL",
+      "predicted": "Realism",
+      "confidence": 0.9171,
+      "composite_risk_score": 0.2239,
+      "all_scores": {
+        "Deepfake": 0.0829,
+        "Realism": 0.9171
+      },
+      "spectral_anomaly": 0.0,
+      "match": true
+    },
+    {
+      "path": "crawler/verified_threads_seeds/seed_wiki_vn_vn_mature_aging_2d25bc8446.jpg",
+      "sha256": "2d25bc844620457b20e9ab10c33349d6fa26a60f56bbdb323e886b55487a761a",
+      "ground_truth": "REAL",
+      "predicted": "Realism",
+      "confidence": 0.979,
+      "composite_risk_score": 0.1127,
+      "all_scores": {
+        "Deepfake": 0.021,
+        "Realism": 0.979
+      },
+      "spectral_anomaly": 0.0,
+      "match": true
+    },
+    {
+      "path": "crawler/verified_threads_seeds/seed_wiki_vn_vn_mature_aging_87a161c37c.jpg",
+      "sha256": "87a161c37c951efdf03a04f79189b12483af10c6be7bd18b254e28383ae93d96",
+      "ground_truth": "REAL",
+      "predicted": "Deepfake",
+      "confidence": 0.9904,
+      "composite_risk_score": 0.9898,
+      "all_scores": {
+        "Deepfake": 0.9904,
+        "Realism": 0.0096
+      },
+      "spectral_anomaly": 0.4426,
+      "match": false
+    },
+    {
+      "path": "crawler/verified_threads_seeds/seed_wiki_vn_vn_mature_aging_ef14afa93e.jpg",
+      "sha256": "ef14afa93eba63d32072e829739d3f1f929339404a78d94e1975b3eb04530166",
+      "ground_truth": "REAL",
+      "predicted": "Realism",
+      "confidence": 0.9651,
+      "composite_risk_score": 0.1454,
+      "all_scores": {
+        "Deepfake": 0.0349,
+        "Realism": 0.9651
+      },
+      "spectral_anomaly": 0.0,
+      "match": true
+    },
+    {
+      "path": "crawler/verified_threads_seeds/seed_wiki_vn_vn_occlusion_glasses_mask_512efe765e.jpg",
+      "sha256": "512efe765ebf4dd067f5b3f3e91fce05d1dc9221207ff897e10011b3932a1663",
+      "ground_truth": "REAL",
+      "predicted": "Realism",
+      "confidence": 0.9755,
+      "composite_risk_score": 0.1217,
+      "all_scores": {
+        "Deepfake": 0.0245,
+        "Realism": 0.9755
+      },
+      "spectral_anomaly": 0.0,
+      "match": true
+    },
+    {
+      "path": "crawler/verified_threads_seeds/seed_wiki_vn_vn_occlusion_glasses_mask_c612e89f25.jpg",
+      "sha256": "c612e89f25a7f827e633fa2933dcbcd87a87fd94b09b148dfa0165fef0c3f60a",
+      "ground_truth": "REAL",
+      "predicted": "Realism",
+      "confidence": 0.968,
+      "composite_risk_score": 0.1391,
+      "all_scores": {
+        "Deepfake": 0.032,
+        "Realism": 0.968
+      },
+      "spectral_anomaly": 0.0,
+      "match": true
+    },
+    {
+      "path": "crawler/verified_threads_seeds/seed_wiki_vn_vn_occlusion_glasses_mask_d738755e99.jpg",
+      "sha256": "d738755e998d36779c4448d35c92bb43ee74801776514cc26e7a675c7452b3c2",
+      "ground_truth": "REAL",
       "predicted": "Realism",
       "confidence": 0.9403,
       "composite_risk_score": 0.19,
@@ -364,49 +437,63 @@
         "Deepfake": 0.0597,
         "Realism": 0.9403
       },
-      "spectral_anomaly": 0.3137,
+      "spectral_anomaly": 0.2165,
+      "match": true
+    },
+    {
+      "path": "crawler/verified_threads_seeds/seed_wiki_vn_vn_street_outdoor_a1519d0e8c.jpg",
+      "sha256": "a1519d0e8cb1b681fa21bd5540430ef5d5a6dc1270c5395c96566ea957baa3d4",
+      "ground_truth": "REAL",
+      "predicted": "Realism",
+      "confidence": 0.9527,
+      "composite_risk_score": 0.1691,
+      "all_scores": {
+        "Deepfake": 0.0473,
+        "Realism": 0.9527
+      },
+      "spectral_anomaly": 0.0,
+      "match": true
+    },
+    {
+      "path": "crawler/verified_threads_seeds/seed_wiki_vn_vn_street_outdoor_b238d83bb3.jpg",
+      "sha256": "b238d83bb325f218d9e7088d316b07823ce197ff8071d90a6b87e88d3d657697",
+      "ground_truth": "REAL",
+      "predicted": "Deepfake",
+      "confidence": 0.9878,
+      "composite_risk_score": 0.988,
+      "all_scores": {
+        "Deepfake": 0.9878,
+        "Realism": 0.0122
+      },
+      "spectral_anomaly": 0.0127,
       "match": false
     },
     {
-      "path": "/tmp/eval_bench_fakes_dz62er0x/eval_faceswap_07.jpg",
-      "sha256": "cd798390c18dd6967091df66af15971caacaeb44fac95b2b60ec12738d50c1f0",
-      "ground_truth": "FAKE",
+      "path": "crawler/verified_threads_seeds/seed_wiki_vn_vn_street_outdoor_b50bea87c0.jpg",
+      "sha256": "b50bea87c087544705df250c2f9f403adf7ecdff47eee6acbc9d8b1438c8b520",
+      "ground_truth": "REAL",
       "predicted": "Realism",
-      "confidence": 0.9603,
-      "composite_risk_score": 0.155,
+      "confidence": 0.9846,
+      "composite_risk_score": 0.0964,
       "all_scores": {
-        "Deepfake": 0.0397,
-        "Realism": 0.9603
+        "Deepfake": 0.0154,
+        "Realism": 0.9846
       },
-      "spectral_anomaly": 0.2042,
-      "match": false
+      "spectral_anomaly": 0.0,
+      "match": true
     },
     {
-      "path": "/tmp/eval_bench_fakes_dz62er0x/eval_faceswap_08.jpg",
-      "sha256": "0bd3a804c5c3bf406a14a85e386aec0448dadfb297dca29a64fffc077606f4a9",
-      "ground_truth": "FAKE",
-      "predicted": "Realism",
-      "confidence": 0.9437,
-      "composite_risk_score": 0.1846,
+      "path": "crawler/verified_threads_seeds/threads_20260923_201e8be6b1.jpg",
+      "sha256": "201e8be6b176ab606c2a4a2dac600048fcf92bfc53528f45baa763bcfa525dc3",
+      "ground_truth": "REAL",
+      "predicted": "Deepfake",
+      "confidence": 0.9878,
+      "composite_risk_score": 0.988,
       "all_scores": {
-        "Deepfake": 0.0563,
-        "Realism": 0.9437
+        "Deepfake": 0.9878,
+        "Realism": 0.0122
       },
-      "spectral_anomaly": 0.336,
-      "match": false
-    },
-    {
-      "path": "/tmp/eval_bench_fakes_dz62er0x/eval_faceswap_09.jpg",
-      "sha256": "205c4aa30c544f5a6748fc20ea4c48896dccc2c9bac527fad3a9ccfafff5d986",
-      "ground_truth": "FAKE",
-      "predicted": "Realism",
-      "confidence": 0.9776,
-      "composite_risk_score": 0.1165,
-      "all_scores": {
-        "Deepfake": 0.0224,
-        "Realism": 0.9776
-      },
-      "spectral_anomaly": 0.1173,
+      "spectral_anomaly": 0.5367,
       "match": false
     }
   ]
