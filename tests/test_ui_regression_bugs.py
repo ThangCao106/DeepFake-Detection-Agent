@@ -1841,6 +1841,110 @@ print("FASTAPI_RUNTIME_OK")
             self.assertNotIn("/MyDrive/Thread_Data", code)
             self.assertNotIn("ghp" + "_", code)
 
+    def test_28_mlops_corpus_nonblocking_av_quota_cooldown_and_health_audit(self):
+        """
+        Regression test for MLOps Reliability Enhancements:
+          1. Strict YAML duplicate-key check passes for all 4 modified MLOps workflows.
+          2. crawl_training_corpus.yml & training_corpus_harvester.py decouple image snapshot_ready from strict_wild_quota.
+          3. scripts/audit_benchmark_health.py flags fallback/zero-AUC runs, passes healthy custom runs, and writes summary.
+          4. gpu_train_and_promote_general.yml includes KAGGLE_COOLDOWN_HOURS, kaggle_dispatch_state.json, and release-status probe.
+        """
+        import inspect
+        import json
+        import tempfile
+        from unittest.mock import patch
+        import yaml
+
+        class StrictLoader(yaml.SafeLoader):
+            pass
+
+        def _no_dup(loader, node, deep=False):
+            m = {}
+            for k, v in node.value:
+                key = loader.construct_object(k, deep=deep)
+                if key in m:
+                    raise ValueError(f"Duplicate YAML key: {key!r}")
+                m[key] = loader.construct_object(v, deep=deep)
+            return m
+
+        StrictLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _no_dup)
+
+        for wf_name in (
+            "crawl_training_corpus.yml",
+            "gpu_train_and_promote_general.yml",
+            "daily_benchmark_general.yml",
+            "daily_benchmark_human.yml",
+        ):
+            wf_path = REPO_ROOT / ".github" / "workflows" / wf_name
+            parsed = yaml.load(wf_path.read_text(encoding="utf-8"), Loader=StrictLoader)
+            self.assertIsInstance(parsed, dict)
+
+        crawl_wf = (REPO_ROOT / ".github" / "workflows" / "crawl_training_corpus.yml").read_text(encoding="utf-8")
+        self.assertIn("strict_wild_quota", crawl_wf)
+        self.assertIn("--strict-wild-quota", crawl_wf)
+
+        if str(REPO_ROOT) not in sys.path:
+            sys.path.insert(0, str(REPO_ROOT))
+        from crawler.training_corpus_harvester import harvest_training_corpus
+        from scripts.audit_benchmark_health import main as audit_main
+
+        sig = inspect.signature(harvest_training_corpus)
+        self.assertIn("strict_wild_quota", sig.parameters)
+        self.assertIs(sig.parameters["strict_wild_quota"].default, False)
+
+        # Verify audit_benchmark_health flags degraded fallback/zero-AUC vs healthy custom weights
+        with tempfile.TemporaryDirectory(prefix="mlops_health_") as td:
+            td_path = Path(td)
+            degraded_json = td_path / "degraded.json"
+            degraded_json.write_text(
+                json.dumps(
+                    {
+                        "using_custom_weights": False,
+                        "loaded_model_id": "dima806/deepfake_vs_real_image_detection",
+                        "data_provenance": "CORPUS_TEST_LOCKED",
+                        "roc_auc": 0.0,
+                        "total": 26,
+                        "confusion_matrix": {"tp": 0, "tn": 21, "fp": 5, "fn": 0},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            healthy_json = td_path / "healthy.json"
+            healthy_json.write_text(
+                json.dumps(
+                    {
+                        "using_custom_weights": True,
+                        "loaded_model_id": "ThangCao106/custom-deepfake-vit",
+                        "data_provenance": "CORPUS_TEST_LOCKED",
+                        "roc_auc": 0.92,
+                        "total": 111,
+                        "confusion_matrix": {"tp": 40, "tn": 64, "fp": 2, "fn": 5},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            summary_md = td_path / "step_summary.md"
+            with patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary_md)}, clear=False):
+                rc_warn = audit_main(["--mode", "general", "--report-path", str(degraded_json), "--production-url", ""])
+                self.assertEqual(rc_warn, 0)
+                rc_strict = audit_main(["--mode", "general", "--report-path", str(degraded_json), "--production-url", "", "--strict-non-fallback"])
+                self.assertEqual(rc_strict, 1)
+                rc_ok = audit_main(["--mode", "general", "--report-path", str(healthy_json), "--production-url", "", "--strict-non-fallback"])
+                self.assertEqual(rc_ok, 0)
+
+            summary_txt = summary_md.read_text(encoding="utf-8")
+            self.assertIn("FALLBACK_MODEL_IN_USE", summary_txt)
+            self.assertIn("ZERO_AUC_OR_MISSING_FAKES", summary_txt)
+            self.assertIn("PASS (Custom Weights + Real Corpus)", summary_txt)
+
+        gpu_wf = (REPO_ROOT / ".github" / "workflows" / "gpu_train_and_promote_general.yml").read_text(encoding="utf-8")
+        for tok in ("KAGGLE_COOLDOWN_HOURS", "kaggle_dispatch_state.json", "https://deeptrace.io.vn/api/colab/release-status"):
+            self.assertIn(tok, gpu_wf)
+
+        for b_wf in ("daily_benchmark_general.yml", "daily_benchmark_human.yml"):
+            txt = (REPO_ROOT / ".github" / "workflows" / b_wf).read_text(encoding="utf-8")
+            self.assertIn("scripts/audit_benchmark_health.py", txt)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

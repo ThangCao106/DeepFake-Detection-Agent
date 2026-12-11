@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: '0 2 * * *' # Daily at 02:00 UTC
   workflow_dispatch:
+    inputs:
+      strict_non_fallback:
+        description: 'Fail workflow if fallback model or missing custom human weights is detected?'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -47,6 +53,16 @@ jobs:
           HUMAN_VIT_HF_REPO: ThangCao106/human-deepfake-vit
         run: |
           python benchmark/eval_benchmark_human.py
+
+      - name: Audit Benchmark Health & Production Release Status
+        env:
+          STRICT_NON_FALLBACK: ${{ github.event.inputs.strict_non_fallback || vars.STRICT_BENCHMARK_NON_FALLBACK || 'false' }}
+        run: |
+          STRICT_FLAG=""
+          if [ "$STRICT_NON_FALLBACK" = "true" ]; then
+            STRICT_FLAG="--strict-non-fallback"
+          fi
+          python scripts/audit_benchmark_health.py --mode human $STRICT_FLAG
 
       - name: Commit and Push Benchmark Results
         run: |

@@ -71,6 +71,9 @@ jobs:
       dataset_version: ${{ steps.check.outputs.dataset_version }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: true
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -79,6 +82,7 @@ jobs:
         run: |
           python - <<'PY'
           import hashlib, json, os
+          from datetime import datetime, timezone
           from pathlib import Path
           s = json.loads(Path("report_colab/corpus/corpus_summary.json").read_text(encoding="utf-8"))
           base_dv = str(s.get("dataset_version") or "")
@@ -101,11 +105,35 @@ jobs:
           prev_dv = ""
           if gate_file.exists():
               prev_dv = str(json.loads(gate_file.read_text(encoding="utf-8")).get("dataset_version") or "")
+          state_file = Path("report_colab/promotion_gate/kaggle_dispatch_state.json")
+          last_dispatched_dv = ""
+          last_dispatched_utc = ""
+          if state_file.exists():
+              try:
+                  st = json.loads(state_file.read_text(encoding="utf-8"))
+                  last_dispatched_dv = str(st.get("last_dataset_version") or "")
+                  last_dispatched_utc = str(st.get("last_dispatched_utc") or "")
+              except Exception:
+                  pass
           force = os.environ.get("FORCE_RETRAIN", "false").lower() == "true"
-          should = ready and bool(dv) and (force or dv != prev_dv)
+          cooldown_hours = float(os.environ.get("KAGGLE_COOLDOWN_HOURS", "12") or "12")
+          cooldown_active = False
+          elapsed_hours = None
+          if (not force) and cooldown_hours > 0 and last_dispatched_utc:
+              try:
+                  last_dt = datetime.fromisoformat(last_dispatched_utc.replace("Z", "+00:00"))
+                  elapsed_hours = round((datetime.now(timezone.utc) - last_dt).total_seconds() / 3600.0, 2)
+                  if elapsed_hours < cooldown_hours:
+                      cooldown_active = True
+              except Exception:
+                  pass
+          already_dispatched = (dv == prev_dv) or (dv == last_dispatched_dv)
+          should = ready and bool(dv) and (force or (not already_dispatched and not cooldown_active))
           print(
               f"trigger_workflow={trigger_wf or 'manual'}, dataset_version={dv}, "
-              f"snapshot_ready={ready}, prev_promoted={prev_dv}, should_train={should}"
+              f"snapshot_ready={ready}, prev_promoted={prev_dv}, last_dispatched_dv={last_dispatched_dv}, "
+              f"last_dispatched_utc={last_dispatched_utc}, cooldown_active={cooldown_active}, "
+              f"cooldown_hours={cooldown_hours}, should_train={should}"
           )
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.write(f"dataset_version={dv}\n")
@@ -117,7 +145,8 @@ jobs:
                   sf.write(f"- **Trigger Workflow:** `{trigger_wf or 'workflow_dispatch'}`\n")
                   sf.write(f"- **Dataset Version:** `{dv}`\n")
                   sf.write(f"- **Snapshot Ready:** `{ready}`\n")
-                  sf.write(f"- **Prev Promoted:** `{prev_dv or 'none'}`\n")
+                  sf.write(f"- **Prev Promoted:** `{prev_dv or 'none'}` | **Last Dispatched:** `{last_dispatched_dv or 'none'}` (`{last_dispatched_utc or 'never'}`)\n")
+                  sf.write(f"- **Quota Cooldown ({cooldown_hours}h):** `active={cooldown_active}` (`elapsed_h={elapsed_hours}`)\n")
                   sf.write(f"- **Should Train:** `{should}`\n")
                   sf.write(f"- **ENABLE_KAGGLE_GPU_CI:** `{os.environ.get('KAGGLE_ENABLED', 'false')}`\n")
                   sf.write(f"- **ENABLE_SELF_HOSTED_GPU_CI:** `{os.environ.get('SELF_HOSTED_ENABLED', 'false')}`\n")
@@ -128,6 +157,7 @@ jobs:
           TRIGGER_WORKFLOW: ${{ github.event.workflow_run.name || '' }}
           KAGGLE_ENABLED: ${{ vars.ENABLE_KAGGLE_GPU_CI || 'false' }}
           SELF_HOSTED_ENABLED: ${{ vars.ENABLE_SELF_HOSTED_GPU_CI || 'false' }}
+          KAGGLE_COOLDOWN_HOURS: ${{ vars.KAGGLE_COOLDOWN_HOURS || '12' }}
 
   train-and-promote-kaggle-gpu:
     name: 2A. Dispatch Headless GPU Training to Kaggle (Free 30h/wk)
@@ -137,6 +167,9 @@ jobs:
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: true
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -171,6 +204,66 @@ jobs:
               echo "- **Kernel URL:** https://www.kaggle.com/code/${KAGGLE_USERNAME}/${KAGGLE_KERNEL_SLUG}"
               echo "- **Dataset Version:** \`${{ needs.verify-dataset-snapshot.outputs.dataset_version }}\`"
             } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Record Kaggle Dispatch State & Check Production Status
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DISPATCH_DV: ${{ needs.verify-dataset-snapshot.outputs.dataset_version }}
+          TRIGGER_WF: ${{ github.event.workflow_run.name || github.event_name }}
+          KERNEL_SLUG: ${{ vars.KAGGLE_KERNEL_SLUG || 'deeptrace-gpu-autotrainer' }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          state_path = Path("report_colab/promotion_gate/kaggle_dispatch_state.json")
+          state_path.parent.mkdir(parents=True, exist_ok=True)
+          now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+          payload = {
+              "last_dispatched_utc": now_utc,
+              "last_dataset_version": os.environ.get("DISPATCH_DV", ""),
+              "trigger_workflow": os.environ.get("TRIGGER_WF", ""),
+              "kernel_slug": os.environ.get("KERNEL_SLUG", "deeptrace-gpu-autotrainer"),
+          }
+          state_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+          prod_info = {}
+          try:
+              req = urllib.request.Request(
+                  "https://deeptrace.io.vn/api/colab/release-status",
+                  headers={"User-Agent": "DeepTrace-MLOps-CI/1.0"},
+              )
+              with urllib.request.urlopen(req, timeout=10) as resp:
+                  prod_info = json.loads(resp.read().decode("utf-8"))
+          except Exception as exc:
+              prod_info = {"error": str(exc)}
+
+          print("[MLOps Production Release Check]", json.dumps(prod_info, ensure_ascii=False))
+          summary_file = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
+          if summary_file:
+              with open(summary_file, "a", encoding="utf-8") as sf:
+                  sf.write("### Production Release Status (`https://deeptrace.io.vn/api/colab/release-status`)\n")
+                  sf.write(f"- **Active SHA256:** `{prod_info.get('active_model_sha256') or 'unset'}`\n")
+                  sf.write(f"- **Rollback Available:** `{prod_info.get('rollback_available', False)}`\n")
+                  if prod_info.get("error"):
+                      sf.write(f"- **Probe Note:** `{prod_info['error']}`\n")
+          PY
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f report_colab/promotion_gate/kaggle_dispatch_state.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(mlops): record Kaggle GPU dispatch state [skip ci]"
+            for attempt in 1 2 3; do
+              git fetch origin main || true
+              if git rebase -X theirs origin/main && git push origin main; then
+                echo "Recorded Kaggle dispatch state cleanly."
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
+              sleep 3
+            done
           fi
 
   train-and-promote-general:

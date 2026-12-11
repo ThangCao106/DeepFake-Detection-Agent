@@ -377,6 +377,7 @@ def harvest_training_corpus(
     hf_dataset_repo: str = "ThangCao106/deeptrace-training-corpus",
     target_videos: int = 0,
     target_wild_audios: int = 0,
+    strict_wild_quota: bool = False,
 ) -> Dict[str, Any]:
     """
     Execute unified multi-source training corpus crawl & deduplicated manifest generation.
@@ -573,9 +574,22 @@ def harvest_training_corpus(
             mf.write(json.dumps({**row, "dataset_version": dataset_version}, ensure_ascii=False) + "\n")
 
     # Verify snapshot readiness (0 missing files, both classes populated, 0 leakage)
+    # Wild AV quota is tracked independently via `wild_av_quota_met` and only blocks
+    # `snapshot_ready` when `strict_wild_quota=True` so partial Drive AV batches do not stall image training.
     missing_files = sum(1 for r in deduped_images if not resolve_manifest_path(r.get("local_path"), project_root=PROJECT_ROOT).exists())
+    if not wild_quota_met and not strict_wild_quota:
+        print(
+            f"[Corpus Harvester] ⚠️ Partial wild AV quota (videos={wild_counts.get('video', 0)}/{target_videos}, "
+            f"audios={wild_counts.get('audio', 0)}/{target_wild_audios}); keeping image snapshot_ready active."
+        )
     snapshot_readiness = {
-        "snapshot_ready": (missing_files == 0 and len(reals) >= 20 and len(fakes) >= 20 and len(test_rows) >= 10 and wild_quota_met),
+        "snapshot_ready": (
+            missing_files == 0
+            and len(reals) >= 20
+            and len(fakes) >= 20
+            and len(test_rows) >= 10
+            and (wild_quota_met if strict_wild_quota else True)
+        ),
         "missing_files": missing_files,
         "min_class_met": (len(reals) >= 20 and len(fakes) >= 20),
         "zero_leakage": (leakage_audit.get("train_test_overlap", 1) == 0 and leakage_audit.get("train_cal_overlap", 1) == 0),
@@ -707,6 +721,7 @@ def main():
     parser.add_argument("--push-hf", action="store_true")
     parser.add_argument("--sync-gdrive", action="store_true")
     parser.add_argument("--package-media", action="store_true")
+    parser.add_argument("--strict-wild-quota", action="store_true")
     args = parser.parse_args()
 
     harvest_training_corpus(
@@ -720,6 +735,7 @@ def main():
         push_hf=args.push_hf,
         sync_gdrive=args.sync_gdrive,
         package_media=args.package_media,
+        strict_wild_quota=args.strict_wild_quota,
     )
 
 

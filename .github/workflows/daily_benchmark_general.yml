@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: '30 0 * * *' # Daily at 00:30 UTC (staggered from daily_benchmark.yml)
   workflow_dispatch:
+    inputs:
+      strict_non_fallback:
+        description: 'Fail workflow if fallback model or zero-AUC/missing fakes is detected?'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -45,6 +51,16 @@ jobs:
           CUSTOM_VIT_HF_REPO: ThangCao106/custom-deepfake-vit
         run: |
           python benchmark/eval_benchmark_general.py
+
+      - name: Audit Benchmark Health & Production Release Status
+        env:
+          STRICT_NON_FALLBACK: ${{ github.event.inputs.strict_non_fallback || vars.STRICT_BENCHMARK_NON_FALLBACK || 'false' }}
+        run: |
+          STRICT_FLAG=""
+          if [ "$STRICT_NON_FALLBACK" = "true" ]; then
+            STRICT_FLAG="--strict-non-fallback"
+          fi
+          python scripts/audit_benchmark_health.py --mode general $STRICT_FLAG
 
       - name: Commit and Push Benchmark Results
         run: |

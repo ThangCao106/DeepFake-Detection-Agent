@@ -36,6 +36,11 @@ on:
         required: false
         default: true
         type: boolean
+      strict_wild_quota:
+        description: 'Fail workflow if Drive wild video/audio counts are below target?'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -87,6 +92,9 @@ jobs:
           if [ "${{ github.event.inputs.sync_gdrive || 'true' }}" = "true" ]; then
             EXTRA_FLAGS="$EXTRA_FLAGS --sync-gdrive"
           fi
+          if [ "${{ github.event.inputs.strict_wild_quota || 'false' }}" = "true" ]; then
+            EXTRA_FLAGS="$EXTRA_FLAGS --strict-wild-quota"
+          fi
           python crawler/training_corpus_harvester.py \
             --output-dir report_colab/corpus \
             --target-images "${{ github.event.inputs.target_images || '2000' }}" \
@@ -97,11 +105,20 @@ jobs:
             --package-media \
             $EXTRA_FLAGS
           python - <<'PY'
-          import json
+          import json, os
           from pathlib import Path
           s = json.loads(Path("report_colab/corpus/corpus_summary.json").read_text(encoding="utf-8"))
           sr = s.get("snapshot_readiness") or {}
-          print("Snapshot version:", s.get("dataset_version"), "| Readiness:", sr)
+          print("Snapshot version:", s.get("dataset_version"), "| image_ready:", sr.get("image_ready"), "| wild_av_quota_met:", sr.get("wild_av_quota_met"), "| snapshot_ready:", sr.get("snapshot_ready"))
+          if not sr.get("wild_av_quota_met"):
+              print("::warning::[Corpus Harvester] Partial wild video/audio quota in Drive; image corpus snapshot remains ready.")
+          summary_file = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
+          if summary_file:
+              with open(summary_file, "a", encoding="utf-8") as sf:
+                  sf.write("### Corpus Harvester Summary\n")
+                  sf.write(f"- **Dataset Version:** `{s.get('dataset_version')}`\n")
+                  sf.write(f"- **Image Ready:** `{sr.get('image_ready')}` | **Snapshot Ready:** `{sr.get('snapshot_ready')}`\n")
+                  sf.write(f"- **Wild AV Quota Met:** `{sr.get('wild_av_quota_met')}` ({s.get('wild_av_counts')})\n")
           assert sr.get("snapshot_ready") is True, f"Corpus snapshot failed readiness check: {sr}"
           PY
 
