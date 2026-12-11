@@ -1961,6 +1961,59 @@ print("FASTAPI_RUNTIME_OK")
             txt = (REPO_ROOT / ".github" / "workflows" / b_wf).read_text(encoding="utf-8")
             self.assertIn("scripts/audit_benchmark_health.py", txt)
 
+    def test_29_benchmark_hub_mlops_closed_loop_telemetry(self):
+        """
+        Regression test for /benchmark MLOps Closed-Loop Dashboard Upgrade (pure stdlib):
+          1. benchmark_hub_body.html surfaces MLOps closed-loop banner/cards + [REFERENCE / SIMULATION] provenance tags.
+          2. app.js wires renderMlopsClosedLoopPanel into loadAuditReportData cleanly.
+          3. web_ui.benchmark_aggregator.aggregate_benchmark_history('daily') exposes mlops_closed_loop telemetry
+             (4-stream audit, corpus, promotion_gate, kaggle_dispatch, production_release, feedback_review_job)
+             and populates real Vietnamese cohort sample counts from corpus_summary.json.
+        """
+        hub_body = (REPO_ROOT / "web_ui" / "templates" / "partials" / "benchmark_hub_body.html").read_text(encoding="utf-8")
+        for tok in (
+            "mlopsClosedLoopPanel",
+            "mlopsHealthBanner",
+            "mlopsProdSha",
+            "mlopsCorpusVer",
+            "mlopsGateStatus",
+            "mlopsStreamPills",
+            "REFERENCE / SIMULATION",
+        ):
+            self.assertIn(tok, hub_body)
+
+        app_js = (REPO_ROOT / "web_ui" / "static" / "js" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("function renderMlopsClosedLoopPanel(", app_js)
+        self.assertIn("renderMlopsClosedLoopPanel(data.mlops_closed_loop", app_js)
+
+        if str(REPO_ROOT) not in sys.path:
+            sys.path.insert(0, str(REPO_ROOT))
+        from web_ui.benchmark_aggregator import aggregate_benchmark_history
+
+        agg = aggregate_benchmark_history(period="daily")
+        mlops = agg.get("mlops_closed_loop") or {}
+        for key in (
+            "health_audit",
+            "corpus",
+            "promotion_gate",
+            "kaggle_dispatch",
+            "production_release",
+            "feedback_review_job",
+        ):
+            self.assertIn(key, mlops)
+
+        streams = (mlops.get("health_audit") or {}).get("streams") or {}
+        for mode in ("general", "human", "audio", "short_video"):
+            self.assertIn(mode, streams)
+
+        cohorts = agg.get("vietnamese_cohort_breakdown") or []
+        self.assertEqual(len(cohorts), 5)
+        self.assertTrue(any(int(c.get("samples") or 0) > 6 for c in cohorts))
+
+        suite10 = agg.get("commercial_suite_10") or []
+        self.assertTrue(suite10)
+        self.assertTrue(all(item.get("provenance_tag") == "LITERATURE_REFERENCE" for item in suite10))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

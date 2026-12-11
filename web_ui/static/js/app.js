@@ -2545,6 +2545,97 @@ function handleAuditDateSelect() {
     }
 }
 
+function renderMlopsClosedLoopPanel(mlops, activeParams) {
+    const panel = document.getElementById('mlopsClosedLoopPanel');
+    if (!panel || !mlops) return;
+
+    const health = mlops.health_audit || {};
+    const streams = health.streams || {};
+    const warnings = health.all_warnings || [];
+    const isHealthy = health.overall_status === 'HEALTHY';
+
+    const bannerEl = document.getElementById('mlopsHealthBanner');
+    const summaryEl = document.getElementById('mlopsHealthSummaryText');
+    const badgeEl = document.getElementById('mlopsOverallBadge');
+    const warnBox = document.getElementById('mlopsHealthWarnings');
+
+    if (bannerEl) {
+        bannerEl.style.background = isHealthy ? '#f0fdf4' : '#fef2f2';
+        bannerEl.style.borderColor = isHealthy ? '#bbf7d0' : '#fecaca';
+    }
+    if (badgeEl) {
+        badgeEl.textContent = isHealthy ? 'HEALTHY (CUSTOM)' : `DEGRADED (${warnings.length})`;
+        badgeEl.style.background = isHealthy ? '#dcfce7' : '#fee2e2';
+        badgeEl.style.color = isHealthy ? '#166534' : '#991b1b';
+        badgeEl.style.borderColor = isHealthy ? '#86efac' : '#fca5a5';
+    }
+    if (summaryEl) {
+        summaryEl.style.color = isHealthy ? '#166534' : '#991b1b';
+        summaryEl.textContent = isHealthy
+            ? 'Custom HF checkpoints & locked corpus evaluation verified across streams.'
+            : 'Fallback model or synthetic-only evaluation detected — check HF_TOKEN / Kaggle promotion before using KPIs for thesis.';
+    }
+    if (warnBox) {
+        warnBox.innerHTML = warnings.map(w =>
+            `<span style="font-size:0.72rem; font-family:'Roboto Mono',monospace; background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; padding:2px 8px; border-radius:6px;">⚠ ${escapeHtml(String(w))}</span>`
+        ).join('');
+    }
+
+    const prod = mlops.production_release || {};
+    const prodShaEl = document.getElementById('mlopsProdSha');
+    const prodMetaEl = document.getElementById('mlopsProdMeta');
+    if (prodShaEl) {
+        const sha = prod.active_model_sha256 || (activeParams && activeParams.image && activeParams.image.model_sha256) || '';
+        prodShaEl.textContent = sha ? `SHA: ${sha.slice(0, 12)}` : 'Fallback / Unpinned';
+    }
+    if (prodMetaEl) {
+        prodMetaEl.textContent = `Rev: ${(prod.hf_revision || 'none').slice(0, 10)} | Rollback: ${prod.rollback_available ? 'READY' : 'none'}`;
+    }
+
+    const corp = mlops.corpus || {};
+    const sr = corp.snapshot_readiness || {};
+    const sc = corp.split_counts || {};
+    const corpVerEl = document.getElementById('mlopsCorpusVer');
+    const corpMetaEl = document.getElementById('mlopsCorpusMeta');
+    if (corpVerEl) {
+        corpVerEl.textContent = corp.dataset_version || 'unavailable';
+    }
+    if (corpMetaEl) {
+        corpMetaEl.textContent = `ready=${!!sr.snapshot_ready} | zero_leak=${!!sr.zero_leakage} | tr=${sc.train || 0}/cal=${sc.cal_val || 0}/test=${sc.test_locked || 0}`;
+    }
+
+    const gate = mlops.promotion_gate || {};
+    const cand = gate.candidate || {};
+    const kaggle = mlops.kaggle_dispatch || {};
+    const gateEl = document.getElementById('mlopsGateStatus');
+    const kaggleMetaEl = document.getElementById('mlopsKaggleMeta');
+    if (gateEl) {
+        const aucStr = cand.roc_auc != null ? Number(cand.roc_auc).toFixed(3) : '—';
+        gateEl.textContent = `${gate.promotion_approved ? 'APPROVED' : 'HOLD'} (AUC=${aucStr})`;
+        gateEl.style.color = gate.promotion_approved ? '#166534' : '#b45309';
+    }
+    if (kaggleMetaEl) {
+        const cdStr = kaggle.cooldown_active ? `COOLDOWN (${kaggle.elapsed_hours}h/${kaggle.cooldown_hours}h)` : `READY (${kaggle.cooldown_hours || 12}h limit)`;
+        kaggleMetaEl.textContent = `Kaggle: ${kaggle.last_dispatched_utc ? kaggle.last_dispatched_utc.slice(0, 16) : 'never'} | ${cdStr}`;
+    }
+
+    const streamPillsEl = document.getElementById('mlopsStreamPills');
+    const fbMetaEl = document.getElementById('mlopsFeedbackMeta');
+    if (streamPillsEl) {
+        streamPillsEl.innerHTML = ['general', 'human', 'audio', 'short_video'].map(m => {
+            const st = streams[m] || {};
+            const ok = st.exists && (!st.warnings || st.warnings.length === 0);
+            const bg = ok ? '#dcfce7' : '#fef3c7';
+            const fg = ok ? '#166534' : '#92400e';
+            return `<span style="font-size:0.7rem; font-weight:700; font-family:'Roboto Mono',monospace; padding:2px 6px; border-radius:4px; background:${bg}; color:${fg};">${m}:${ok ? 'OK' : 'WARN'}</span>`;
+        }).join('');
+    }
+    const frj = mlops.feedback_review_job || {};
+    if (fbMetaEl) {
+        fbMetaEl.textContent = `ReviewJob: ${frj.job_id || 'none'} | pending=${frj.pending_audited || 0} | approved=${frj.approved_ready || 0}`;
+    }
+}
+
 async function loadAuditReportData(period = 'daily', targetDate = '') {
     const apiBase = getBenchmarkApiBase();
     let url = `${apiBase}/api/benchmark/aggregate_history?period=${encodeURIComponent(period)}`;
@@ -2603,6 +2694,9 @@ async function loadAuditReportData(period = 'daily', targetDate = '') {
             renderVietnameseCohortTable(data.vietnamese_cohort_breakdown);
         }
 
+        // Render MLOps Closed-Loop Health Banner & Cards
+        renderMlopsClosedLoopPanel(data.mlops_closed_loop, data.active_parameters);
+
         // Sync Active Image & Video Calibration Parameters + Short-Video 4-Platform Audit
         const activeP = data.active_parameters || {};
         const vidP = activeP.video || {};
@@ -2612,7 +2706,11 @@ async function loadAuditReportData(period = 'daily', targetDate = '') {
             const tauImg = Number(imgP.optimal_threshold_tau ?? 0.8118).toFixed(4);
             const tImg = Number(imgP.temperature_scaling_T ?? 1.6178).toFixed(4);
             const tauVid = Number(vidP.tau_video ?? 0.8118).toFixed(4);
-            benchCalibEl.textContent = `τ*=${tauImg} | T*=${tImg} | τ_vid=${tauVid}`;
+            const plattA = imgP.platt_a !== undefined ? Number(imgP.platt_a).toFixed(3) : '—';
+            const plattB = imgP.platt_b !== undefined ? Number(imgP.platt_b).toFixed(3) : '0.000';
+            const cLow = imgP.conformal_low !== undefined ? Number(imgP.conformal_low).toFixed(2) : '0.67';
+            const cHigh = imgP.conformal_high !== undefined ? Number(imgP.conformal_high).toFixed(2) : '0.90';
+            benchCalibEl.textContent = `τ*=${tauImg} | T*=${tImg} (a=${plattA},b=${plattB}) | Band=[${cLow},${cHigh}] | τ_vid=${tauVid}`;
         }
 
         const vidBadge = document.getElementById('activeVideoParamsBadge');
@@ -2621,9 +2719,10 @@ async function loadAuditReportData(period = 'daily', targetDate = '') {
         }
 
         const fbSum = data.feedback_summary || {};
+        const fbJob = fbSum.feedback_review_job || (data.mlops_closed_loop && data.mlops_closed_loop.feedback_review_job) || {};
         const fbSummaryEl = document.getElementById('feedbackAuditSummary');
         if (fbSummaryEl) {
-            fbSummaryEl.innerHTML = `<strong>Vòng Phản Hồi Trọng Số (Closed-Loop):</strong> Tổng <strong>${fbSum.total_events || 0}</strong> phản ánh (FP: <strong>${fbSum.fp_count || 0}</strong>, FN: <strong>${fbSum.fn_count || 0}</strong>) | Zero-Day Vault chờ fine-tune: <strong>${fbSum.vault_pending_count || 0}</strong> mẫu | Số lần hiệu chuẩn video: <strong>${vidP.feedback_updates_count || 0}</strong>`;
+            fbSummaryEl.innerHTML = `<strong>Vòng Phản Hồi Trọng Số (Closed-Loop):</strong> Tổng <strong>${fbSum.total_events || 0}</strong> phản ánh (FP: <strong>${fbSum.fp_count || 0}</strong>, FN: <strong>${fbSum.fn_count || 0}</strong>) | Zero-Day Vault: <strong>${fbSum.vault_pending_count || 0}</strong> | /dfagent Review: pending=<strong>${fbJob.pending_audited || 0}</strong>, approved=<strong>${fbJob.approved_ready || 0}</strong> | Hiệu chuẩn video: <strong>${vidP.feedback_updates_count || 0}</strong>`;
         }
 
         const svpBody = document.getElementById('shortVideoAuditTableBody');

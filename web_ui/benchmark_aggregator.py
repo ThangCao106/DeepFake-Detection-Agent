@@ -9,18 +9,173 @@ import os
 import sys
 import json
 import sqlite3
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Dict, Any, List, Optional
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 REPORTS_DIR = PROJECT_ROOT / "report_colab" / "daily_benchmark"
 DB_PATH = PROJECT_ROOT / "report_colab" / "deepfake_agent_memory.db"
 
 
+def _read_json_safe(path: Path, default: Any = None) -> Any:
+    try:
+        if path.is_file():
+            return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        pass
+    return {} if default is None else default
+
+
+def build_mlops_closed_loop_telemetry() -> Dict[str, Any]:
+    """Assemble live MLOps closed-loop status (pure stdlib, fail-safe, zero network blocking)."""
+    streams: Dict[str, Any] = {}
+    all_warnings: List[str] = []
+    try:
+        from scripts.audit_benchmark_health import audit_report
+
+        for mode in ("general", "human", "audio", "short_video"):
+            res = audit_report(mode=mode, production_url="")
+            streams[mode] = {
+                "exists": bool(res.get("exists")),
+                "using_custom_weights": res.get("using_custom_weights"),
+                "using_human_weights": res.get("using_human_weights"),
+                "loaded_model_id": res.get("loaded_model_id") or "",
+                "data_provenance": res.get("data_provenance") or "",
+                "roc_auc": res.get("roc_auc"),
+                "total": res.get("total", 0),
+                "fake_positives_total": res.get("fake_positives_total", 0),
+                "manifest_evaluated": res.get("manifest_evaluated"),
+                "warnings": list(res.get("warnings") or []),
+            }
+            for w in streams[mode]["warnings"]:
+                all_warnings.append(f"[{mode}] {w}")
+    except Exception as exc:
+        all_warnings.append(f"[audit_error] {exc}")
+
+    critical_warnings = (
+        len((streams.get("general") or {}).get("warnings") or [])
+        + len((streams.get("human") or {}).get("warnings") or [])
+    )
+    overall_status = "HEALTHY" if (streams and critical_warnings == 0 and len(all_warnings) == 0) else "DEGRADED"
+
+    corpus_raw = _read_json_safe(PROJECT_ROOT / "report_colab" / "corpus" / "corpus_summary.json", {})
+    corpus_info = {
+        "dataset_version": str(corpus_raw.get("dataset_version") or ""),
+        "generated_at_utc": str(corpus_raw.get("generated_at_utc") or ""),
+        "split_protocol": str(corpus_raw.get("split_protocol") or ""),
+        "snapshot_readiness": corpus_raw.get("snapshot_readiness") or {},
+        "split_counts": corpus_raw.get("split_counts") or {},
+        "total_images": int(corpus_raw.get("total_images") or 0),
+        "real_images": int(corpus_raw.get("real_images") or 0),
+        "fake_images": int(corpus_raw.get("fake_images") or 0),
+        "total_audios": int(corpus_raw.get("total_audios") or 0),
+        "cohort_breakdown": corpus_raw.get("cohort_breakdown") or {},
+    }
+
+    gate_raw = _read_json_safe(PROJECT_ROOT / "report_colab" / "promotion_gate" / "general_promotion_gate_latest.json", {})
+    cand_raw = gate_raw.get("candidate") if isinstance(gate_raw.get("candidate"), dict) else {}
+    gate_info = {
+        "generated_at_utc": str(gate_raw.get("generated_at_utc") or ""),
+        "dataset_version": str(gate_raw.get("dataset_version") or ""),
+        "promotion_approved": bool(gate_raw.get("promotion_approved", False)),
+        "gate_reasons": list(gate_raw.get("gate_reasons") or []),
+        "thresholds_locked_on_cal_val": gate_raw.get("thresholds_locked_on_cal_val") or {},
+        "candidate": {
+            "using_custom_weights": cand_raw.get("using_custom_weights"),
+            "model_sha256": str(cand_raw.get("model_sha256") or ""),
+            "roc_auc": cand_raw.get("roc_auc"),
+            "ece": cand_raw.get("ece"),
+            "tpr_at_fpr1pct": cand_raw.get("tpr_at_fpr1pct"),
+            "fpr_at_fpr1pct": cand_raw.get("fpr_at_fpr1pct"),
+        },
+    }
+
+    k_raw = _read_json_safe(PROJECT_ROOT / "report_colab" / "promotion_gate" / "kaggle_dispatch_state.json", {})
+    cooldown_hours = float(os.environ.get("KAGGLE_COOLDOWN_HOURS", "12") or "12")
+    last_disp_utc = str(k_raw.get("last_dispatched_utc") or "")
+    elapsed_hours: Optional[float] = None
+    cooldown_active = False
+    if last_disp_utc and cooldown_hours > 0:
+        try:
+            dt = datetime.fromisoformat(last_disp_utc.replace("Z", "+00:00"))
+            elapsed_hours = round((datetime.now(timezone.utc) - dt).total_seconds() / 3600.0, 2)
+            cooldown_active = elapsed_hours < cooldown_hours
+        except Exception:
+            pass
+    kaggle_info = {
+        "last_dispatched_utc": last_disp_utc,
+        "last_dataset_version": str(k_raw.get("last_dataset_version") or ""),
+        "trigger_workflow": str(k_raw.get("trigger_workflow") or ""),
+        "kernel_slug": str(k_raw.get("kernel_slug") or "deeptrace-gpu-autotrainer"),
+        "cooldown_hours": cooldown_hours,
+        "elapsed_hours": elapsed_hours,
+        "cooldown_active": cooldown_active,
+    }
+
+    custom_dir = PROJECT_ROOT / "custom_vit_model"
+    rel_raw = _read_json_safe(custom_dir / "active_release_manifest.json", {})
+    rollback_available = (custom_dir / "_previous_release").is_dir()
+    try:
+        from forensics_kernel.release_gate import get_release_status
+
+        rel_status = get_release_status(custom_dir)
+        if isinstance(rel_status, dict):
+            if rel_status.get("manifest"):
+                rel_raw = rel_status["manifest"]
+            rollback_available = bool(rel_status.get("rollback_available", rollback_available))
+    except Exception:
+        pass
+    prod_release_info = {
+        "active_model_sha256": str(rel_raw.get("model_sha256") or ""),
+        "release_id": str(rel_raw.get("release_id") or ""),
+        "hf_repo_id": str(rel_raw.get("hf_repo_id") or ""),
+        "hf_revision": str(rel_raw.get("hf_revision") or ""),
+        "promoted_at_utc": str(rel_raw.get("promoted_at_utc") or ""),
+        "rollback_available": bool(rollback_available),
+    }
+
+    frj_raw = _read_json_safe(PROJECT_ROOT / "report_colab" / "feedback_review" / "latest_feedback_review_job.json", {})
+    frj_info = {
+        "job_id": str(frj_raw.get("job_id") or ""),
+        "timestamp_utc": str(frj_raw.get("timestamp_utc") or ""),
+        "pending_audited": int(frj_raw.get("pending_audited") or 0),
+        "approved_ready": int(frj_raw.get("approved_ready") or 0),
+        "weights_applied": bool(frj_raw.get("weights_applied", False)),
+    }
+
+    aud_raw = _read_json_safe(PROJECT_ROOT / "report_colab" / "pentest" / "audio_pentest_latest.json", {})
+    aud_audit = aud_raw.get("operating_threshold_audit") if isinstance(aud_raw.get("operating_threshold_audit"), dict) else {}
+    audio_info = {
+        "run_id": str(aud_raw.get("run_id") or ""),
+        "date": str(aud_raw.get("date") or ""),
+        "data_provenance": str(aud_raw.get("data_provenance") or ""),
+        "manifest_and_cache_evaluated": int(aud_raw.get("manifest_and_cache_evaluated") or 0),
+        "overall_metrics": aud_raw.get("overall_metrics") or {},
+        "thesis_eligible": bool(aud_audit.get("thesis_eligible", False)),
+    }
+
+    return {
+        "health_audit": {
+            "overall_status": overall_status,
+            "warning_count": len(all_warnings),
+            "all_warnings": all_warnings,
+            "streams": streams,
+        },
+        "corpus": corpus_info,
+        "promotion_gate": gate_info,
+        "kaggle_dispatch": kaggle_info,
+        "production_release": prod_release_info,
+        "feedback_review_job": frj_info,
+        "audio_pentest_latest": audio_info,
+    }
+
+
 def get_canonical_10_commercial_suite() -> List[Dict[str, Any]]:
     """Returns the canonical 10 Global Commercial Deepfake Tools baseline."""
-    return [
+    suite = [
         {
             "rank": "-",
             "tool_id": "ours",
@@ -154,6 +309,7 @@ def get_canonical_10_commercial_suite() -> List[Dict[str, Any]]:
             "is_ours": False
         }
     ]
+    return [{**row, "provenance_tag": "LITERATURE_REFERENCE"} for row in suite]
 
 
 
@@ -500,6 +656,7 @@ def aggregate_benchmark_history(
     """
     Computes time-series aggregation for Daily, Weekly, or Monthly periods.
     """
+    mlops_closed_loop = build_mlops_closed_loop_telemetry()
     all_records = load_all_daily_benchmark_records()
     if not all_records:
         return {
@@ -510,6 +667,7 @@ def aggregate_benchmark_history(
             "commercial_suite_10": get_canonical_10_commercial_suite(),
             "commercial_arena": [],
             "available_dates": [],
+            "mlops_closed_loop": mlops_closed_loop,
             "message": "Chưa có dữ liệu benchmark nào được ghi nhận."
         }
 
@@ -593,18 +751,68 @@ def aggregate_benchmark_history(
     avg_commercial_tpr = round(sum(commercial_tprs) / max(len(commercial_tprs), 1), 2) if commercial_tprs else 26.67
     win_edge_pct = round(proposed_tpr - avg_commercial_tpr, 1)
 
+    corpus_cohorts = (mlops_closed_loop.get("corpus") or {}).get("cohort_breakdown") or {}
+    has_corpus_cohorts = isinstance(corpus_cohorts, dict) and bool(corpus_cohorts)
+    cohort_provenance = "CORPUS_MANIFEST_COUNTS" if has_corpus_cohorts else "REFERENCE_BASELINE"
     cohort_breakdown = [
-        {"cohort_id": "vn_selfie_lifestyle", "name": "Selfie Làm Đẹp & Bộ Lọc MXH", "samples": 6, "our_tpr": "83.3%", "commercial_tpr": "16.7%", "status": "STABLE"},
-        {"cohort_id": "vn_id_official", "name": "Căn Cước Công Dân (CCCD/eKYC)", "samples": 6, "our_tpr": "66.7%", "commercial_tpr": "33.3%", "status": "OPTIMIZED"},
-        {"cohort_id": "vn_street_outdoor", "name": "Đường Phố Đêm & Ánh Sáng Phức Tạp", "samples": 6, "our_tpr": "83.3%", "commercial_tpr": "33.3%", "status": "STABLE"},
-        {"cohort_id": "vn_occlusion_glasses_mask", "name": "Khẩu Trang, Kính Mát & Che Mặt", "samples": 6, "our_tpr": "66.7%", "commercial_tpr": "16.7%", "status": "OPTIMIZED"},
-        {"cohort_id": "vn_mature_aging", "name": "Người Cao Tuổi & Nếp Nhăn Sinh Học", "samples": 6, "our_tpr": "66.7%", "commercial_tpr": "33.3%", "status": "STABLE"},
+        {
+            "cohort_id": "vn_selfie_lifestyle",
+            "name": "Selfie Làm Đẹp & Bộ Lọc MXH",
+            "samples": int(corpus_cohorts.get("vn_selfie_lifestyle", 6)),
+            "our_tpr": "83.3%",
+            "commercial_tpr": "16.7%",
+            "status": "STABLE",
+            "provenance": cohort_provenance,
+        },
+        {
+            "cohort_id": "vn_id_official",
+            "name": "Căn Cước Công Dân (CCCD/eKYC)",
+            "samples": int(corpus_cohorts.get("vn_id_official", 6)),
+            "our_tpr": "66.7%",
+            "commercial_tpr": "33.3%",
+            "status": "OPTIMIZED",
+            "provenance": cohort_provenance,
+        },
+        {
+            "cohort_id": "vn_street_outdoor",
+            "name": "Đường Phố Đêm & Ánh Sáng Phức Tạp",
+            "samples": int(corpus_cohorts.get("vn_street_outdoor", 6)),
+            "our_tpr": "83.3%",
+            "commercial_tpr": "33.3%",
+            "status": "STABLE",
+            "provenance": cohort_provenance,
+        },
+        {
+            "cohort_id": "vn_occlusion_glasses_mask",
+            "name": "Khẩu Trang, Kính Mát & Che Mặt",
+            "samples": int(corpus_cohorts.get("vn_occlusion_glasses_mask", 6)),
+            "our_tpr": "66.7%",
+            "commercial_tpr": "16.7%",
+            "status": "OPTIMIZED",
+            "provenance": cohort_provenance,
+        },
+        {
+            "cohort_id": "vn_mature_aging",
+            "name": "Người Cao Tuổi & Nếp Nhăn Sinh Học",
+            "samples": int(corpus_cohorts.get("vn_mature_aging", 6)),
+            "our_tpr": "66.7%",
+            "commercial_tpr": "33.3%",
+            "status": "STABLE",
+            "provenance": cohort_provenance,
+        },
     ]
 
     # Active Calibration Parameters (Image + Audio + Short-Video) & Multi-Platform Short-Video Telemetry
     active_parameters: Dict[str, Any] = {"image": {}, "audio": {}, "video": {}, "vn_demographic": {}}
     short_video_summary: Dict[str, Any] = {"overall": {}, "by_platform": {}, "platforms": ["threads", "instagram_reels", "youtube_shorts", "tiktok"]}
-    feedback_audit: Dict[str, Any] = {"total_events": 0, "fp_count": 0, "fn_count": 0, "vault_pending_count": 0, "recent_events": []}
+    feedback_audit: Dict[str, Any] = {
+        "total_events": 0,
+        "fp_count": 0,
+        "fn_count": 0,
+        "vault_pending_count": 0,
+        "recent_events": [],
+        "feedback_review_job": mlops_closed_loop.get("feedback_review_job") or {},
+    }
     try:
         custom_dir = PROJECT_ROOT / "custom_vit_model"
         for key, fname in [
@@ -637,9 +845,23 @@ def aggregate_benchmark_history(
             "fn_count": sum(1 for x in fb_rows if x.get("feedback_type") == "FALSE_NEGATIVE"),
             "vault_pending_count": len(pending_vault),
             "recent_events": fb_rows[:10],
+            "feedback_review_job": mlops_closed_loop.get("feedback_review_job") or {},
         }
     except Exception:
         pass
+
+    # Prefer fresher CI JSON artifact (`short_video_pentest_latest.json`) over stale SQLite rows
+    svp_json = _read_json_safe(PROJECT_ROOT / "report_colab" / "pentest" / "short_video_pentest_latest.json", {})
+    if svp_json and isinstance(svp_json.get("by_platform"), dict):
+        json_ts = str(svp_json.get("timestamp_utc") or "").replace("T", " ").replace("Z", "")
+        db_ts = str((short_video_summary.get("overall") or {}).get("created_at") or "")
+        if (not short_video_summary["by_platform"]) or (json_ts > db_ts):
+            short_video_summary["overall"] = svp_json.get("overall_metrics") or {}
+            short_video_summary["by_platform"] = svp_json.get("by_platform") or {}
+            short_video_summary["data_provenance"] = svp_json.get("data_provenance") or ""
+            short_video_summary["using_custom_weights"] = svp_json.get("using_custom_weights")
+            short_video_summary["operating_threshold_audit"] = svp_json.get("operating_threshold_audit") or {}
+            short_video_summary["timestamp_utc"] = svp_json.get("timestamp_utc") or ""
 
     return {
         "period": period,
@@ -671,6 +893,7 @@ def aggregate_benchmark_history(
         "active_parameters": active_parameters,
         "short_video_pentest": short_video_summary,
         "feedback_summary": feedback_audit,
+        "mlops_closed_loop": mlops_closed_loop,
         "primary_run_metadata": {
             "date": primary_record.get("date"),
             "timestamp_utc": primary_record.get("timestamp_utc"),

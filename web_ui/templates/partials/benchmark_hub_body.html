@@ -21,6 +21,50 @@
                         </nav>
                     </aside>
                     <div class="benchmark-workspace" id="benchmarkWorkspace">
+                <!-- MLOps Closed-Loop Health, Corpus, Promotion Gate & Kaggle GPU Panel -->
+                <section id="mlopsClosedLoopPanel" aria-label="MLOps Closed-Loop Status"
+                    style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px 16px; margin-bottom: 18px;">
+                    <div id="mlopsHealthBanner"
+                        style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 14px; border-radius: 8px; background: #fff7ed; border: 1px solid #fed7aa; margin-bottom: 12px;">
+                        <div>
+                            <div style="font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #9a3412;">
+                                MLOps Closed-Loop Health &amp; Anti-Fallback Guard
+                            </div>
+                            <div id="mlopsHealthSummaryText" style="font-size: 0.84rem; color: #7c2d12; margin-top: 2px;">
+                                Loading live checkpoint, corpus snapshot, promotion gate, and Kaggle GPU dispatch status...
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <span id="mlopsOverallBadge"
+                                style="font-family: 'Roboto Mono', monospace; font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #ffedd5; color: #9a3412; border: 1px solid #fdba74;">CHECKING...</span>
+                            <a href="/dfagent/" data-locale-link
+                                style="font-size: 0.78rem; font-weight: 600; color: #4338ca; text-decoration: none; background: #eef2ff; padding: 4px 10px; border-radius: 6px; border: 1px solid #c7d2fe;">/dfagent Cockpit</a>
+                        </div>
+                    </div>
+                    <div id="mlopsHealthWarnings" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;"></div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;">
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px;">
+                            <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: #475569;">Production Release &amp; Rollback</div>
+                            <div id="mlopsProdSha" style="font-family: 'Roboto Mono', monospace; font-size: 0.86rem; font-weight: 700; color: #0f172a; margin: 4px 0;">—</div>
+                            <div id="mlopsProdMeta" style="font-size: 0.74rem; color: #64748b;">No pinned release manifest</div>
+                        </div>
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px;">
+                            <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: #475569;">Corpus Snapshot (Zero-Leakage)</div>
+                            <div id="mlopsCorpusVer" style="font-family: 'Roboto Mono', monospace; font-size: 0.86rem; font-weight: 700; color: #0f172a; margin: 4px 0;">—</div>
+                            <div id="mlopsCorpusMeta" style="font-size: 0.74rem; color: #64748b;">train / cal_val / test_locked</div>
+                        </div>
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px;">
+                            <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: #475569;">Promotion Gate &amp; Kaggle GPU (12h)</div>
+                            <div id="mlopsGateStatus" style="font-family: 'Roboto Mono', monospace; font-size: 0.86rem; font-weight: 700; color: #0f172a; margin: 4px 0;">—</div>
+                            <div id="mlopsKaggleMeta" style="font-size: 0.74rem; color: #64748b;">Cooldown &amp; locked-test gate</div>
+                        </div>
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px;">
+                            <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: #475569;">4-Stream Audit &amp; /dfagent Queue</div>
+                            <div id="mlopsStreamPills" style="display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0;"></div>
+                            <div id="mlopsFeedbackMeta" style="font-size: 0.74rem; color: #64748b;">Pending review triage</div>
+                        </div>
+                    </div>
+                </section>
                 <div id="telemetryPane" aria-labelledby="benchLiveTitle">
                     <h2 id="benchLiveTitle" class="benchmark-section-title" tabindex="-1"><span data-copy-vi="Theo dõi lượt chạy" data-copy-en="Live runs">Live runs</span></h2>
                     <p class="benchmark-section-desc"><span data-copy-vi="Chọn tập dữ liệu và theo dõi tiến độ, độ chính xác và nhật ký của lượt chạy." data-copy-en="Choose a dataset, then monitor progress, accuracy and run logs.">Choose a dataset, then monitor progress, accuracy and run logs.</span></p>
@@ -580,6 +624,7 @@
                             style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                             <h5 style="margin: 0; font-size: 0.95rem; color: #1e293b; font-weight: 700;">
                                 📊 Bảng Kết Quả Quét Lưới Ablation (α ∈ [0.0, 1.0] trên 1,000 Mẫu Chuẩn Hóa Phân Tầng)
+                                <span style="font-size: 0.7rem; background: #fef3c7; color: #92400e; padding: 2px 6px; border-radius: 4px; margin-left: 6px; font-weight: 700;">[REFERENCE / SIMULATION]</span>
                             </h5>
                             <span style="font-size: 0.75rem; color: #64748b;">Mã băm SHA-256 đối soát:
                                 <code>3f8c...a72d</code></span>
@@ -1244,8 +1289,7 @@
                                 🏆 Bảng Đối Chiếu 10 Công Cụ Thương Mại Toàn Cầu (Global Commercial Deepfake Suite)
                             </h5>
                             <span
-                                style="font-size: 0.75rem; background: #ede9fe; color: #4338ca; padding: 3px 8px; border-radius: 6px; font-weight: 700;">Chuẩn
-                                Công Nghiệp & Hội Nghị Q1</span>
+                                style="font-size: 0.75rem; background: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 6px; font-weight: 700;">[REFERENCE / SIMULATION] Chuẩn Công Nghiệp &amp; Hội Nghị Q1</span>
                         </div>
                         <div style="overflow-x: auto;">
                             <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left;">
