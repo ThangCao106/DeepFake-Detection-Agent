@@ -1,6 +1,6 @@
 {
-  "generated_at_utc": "2026-12-09T01:07:22Z",
-  "dataset_version": "v20261209-ae424325ae",
+  "generated_at_utc": "2026-12-11T18:57:32Z",
+  "dataset_version": "v20261211-b06c0ebc7c",
   "offline_local_only": false,
   "split_protocol": "ORIGIN_GROUPED_DISJOINT_70_15_15",
   "snapshot_readiness": {
@@ -9,7 +9,9 @@
     "min_class_met": true,
     "zero_leakage": true,
     "image_ready": true,
-    "audio_ready": true,
+    "audio_ready": false,
+    "video_ready": true,
+    "wild_av_quota_met": false,
     "relative_paths_enforced": true
   },
   "leakage_audit": {
@@ -34,6 +36,15 @@
   "fake_images": 500,
   "sbi_counterfactuals": 500,
   "total_audios": 40,
+  "wild_av_counts": {
+    "audio": 37,
+    "video": 100
+  },
+  "wild_av_targets": {
+    "audio": 50,
+    "video": 100
+  },
+  "wild_manifest_path": "report_colab/corpus/wild_av_manifest.jsonl",
   "source_breakdown": {
     "local_verified_vn_pool": 153,
     "sbi_vietnamese_counterfactual": 500
@@ -47,6 +58,6 @@
   },
   "image_manifest_path": "report_colab/corpus/training_corpus_manifest.jsonl",
   "audio_manifest_path": "report_colab/corpus/audio_corpus_manifest.jsonl",
-  "media_bundle_file": "corpus_media_snapshot_v20261209-ae424325ae.tar.gz",
-  "media_bundle_sha256": "12ae7ee8f28499fba97bc13b56764fb4313025fc2a12c6284fb81c30a1fd8446"
+  "media_bundle_file": "corpus_media_snapshot_v20261211-b06c0ebc7c.tar.gz",
+  "media_bundle_sha256": "fd20032f52afd0e275fd88dc74c0625e0420463f9e9d32fa1194abac475a1574"
 }
