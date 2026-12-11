@@ -389,11 +389,11 @@
       "sha256": "ef14afa93eba63d32072e829739d3f1f929339404a78d94e1975b3eb04530166",
       "ground_truth": "REAL",
       "predicted": "Realism",
-      "confidence": 0.9651,
-      "composite_risk_score": 0.1454,
+      "confidence": 0.965,
+      "composite_risk_score": 0.1455,
       "all_scores": {
-        "Deepfake": 0.0349,
-        "Realism": 0.9651
+        "Deepfake": 0.035,
+        "Realism": 0.965
       },
       "spectral_anomaly": 0.0,
       "match": true
