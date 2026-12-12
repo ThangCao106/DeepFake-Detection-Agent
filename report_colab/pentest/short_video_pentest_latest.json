@@ -1,6 +1,6 @@
 {
-  "run_id": "SVP-20261212_064626_c4bf1",
-  "timestamp_utc": "2026-12-12T06:46:26Z",
+  "run_id": "SVP-20261212_154902_3acdd",
+  "timestamp_utc": "2026-12-12T15:49:02Z",
   "date": "2026-12-12",
   "evaluation_mode": "EMPIRICAL_LIVE_INFERENCE",
   "data_provenance": "SYNTHETIC_SMOKE_TEST",
@@ -69,7 +69,7 @@
     "roc_auc": 1.0,
     "eer_percent": 0.0,
     "ece": 0.4655,
-    "mean_latency_ms": 2495.48,
+    "mean_latency_ms": 2494.01,
     "mean_duration_error_sec": 0.0
   },
   "by_platform": {
@@ -86,7 +86,7 @@
       "roc_auc": 1.0,
       "eer_percent": 0.0,
       "ece": 0.4673,
-      "mean_latency_ms": 2535.18,
+      "mean_latency_ms": 2487.12,
       "mean_duration_error_sec": 0.0
     },
     "instagram_reels": {
@@ -102,7 +102,7 @@
       "roc_auc": 1.0,
       "eer_percent": 0.0,
       "ece": 0.4638,
-      "mean_latency_ms": 2474.17,
+      "mean_latency_ms": 2501.42,
       "mean_duration_error_sec": 0.0
     },
     "youtube_shorts": {
@@ -118,7 +118,7 @@
       "roc_auc": 1.0,
       "eer_percent": 0.0,
       "ece": 0.4692,
-      "mean_latency_ms": 2497.47,
+      "mean_latency_ms": 2472.01,
       "mean_duration_error_sec": 0.0
     },
     "tiktok": {
@@ -134,7 +134,7 @@
       "roc_auc": 1.0,
       "eer_percent": 0.0,
       "ece": 0.4618,
-      "mean_latency_ms": 2475.12,
+      "mean_latency_ms": 2515.51,
       "mean_duration_error_sec": 0.0
     }
   },
@@ -152,7 +152,7 @@
       "roc_auc": 1.0,
       "eer_percent": 0.0,
       "ece": 0.6964,
-      "mean_latency_ms": 2504.75,
+      "mean_latency_ms": 2495.59,
       "mean_duration_error_sec": 0.0
     },
     "caption_sticker": {
@@ -168,7 +168,7 @@
       "roc_auc": 1.0,
       "eer_percent": 0.0,
       "ece": 0.4051,
-      "mean_latency_ms": 2500.95,
+      "mean_latency_ms": 2448.77,
       "mean_duration_error_sec": 0.0
     },
     "clean_baseline": {
@@ -184,7 +184,7 @@
       "roc_auc": 1.0,
       "eer_percent": 0.0,
       "ece": 0.3643,
-      "mean_latency_ms": 2498.22,
+      "mean_latency_ms": 2542.89,
       "mean_duration_error_sec": 0.0
     },
     "h264_heavy_reencode": {
@@ -200,7 +200,7 @@
       "roc_auc": 1.0,
       "eer_percent": 0.0,
       "ece": 0.3927,
-      "mean_latency_ms": 2466.56,
+      "mean_latency_ms": 2501.53,
       "mean_duration_error_sec": 0.0
     },
     "partial_splicing": {
@@ -216,7 +216,7 @@
       "roc_auc": 1.0,
       "eer_percent": 0.0,
       "ece": 0.847,
-      "mean_latency_ms": 2477.01,
+      "mean_latency_ms": 2477.73,
       "mean_duration_error_sec": 0.0
     },
     "vfr_fps_mismatch": {
@@ -232,7 +232,7 @@
       "roc_auc": 1.0,
       "eer_percent": 0.0,
       "ece": 0.3937,
-      "mean_latency_ms": 2520.81,
+      "mean_latency_ms": 2490.23,
       "mean_duration_error_sec": 0.0
     }
   },
@@ -249,13 +249,13 @@
       "correct": false,
       "risk_score": 0.2495,
       "confidence": 0.8971,
-      "latency_ms": 2545.88,
+      "latency_ms": 2481.4,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/threads_clean_baseline_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/threads_clean_baseline_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-A0130D91"
+      "certificate_id": "CERT-DT-VID-30E9895B"
     },
     {
       "sample_id": "threads_vfr_fps_mismatch_fake",
@@ -268,13 +268,13 @@
       "correct": false,
       "risk_score": 0.2629,
       "confidence": 0.8858,
-      "latency_ms": 2557.01,
+      "latency_ms": 2524.52,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/threads_vfr_fps_mismatch_fake_vfr.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/threads_vfr_fps_mismatch_fake_vfr.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-9BC2C919"
+      "certificate_id": "CERT-DT-VID-FCE92101"
     },
     {
       "sample_id": "threads_h264_heavy_reencode_fake",
@@ -287,13 +287,13 @@
       "correct": false,
       "risk_score": 0.2225,
       "confidence": 0.9182,
-      "latency_ms": 2503.85,
+      "latency_ms": 2490.14,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/threads_h264_heavy_reencode_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/threads_h264_heavy_reencode_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-9EF02CC1"
+      "certificate_id": "CERT-DT-VID-055BDB9E"
     },
     {
       "sample_id": "threads_caption_sticker_fake",
@@ -306,13 +306,13 @@
       "correct": false,
       "risk_score": 0.235,
       "confidence": 0.9087,
-      "latency_ms": 2482.28,
+      "latency_ms": 2458.28,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/threads_caption_sticker_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/threads_caption_sticker_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-CF362470"
+      "certificate_id": "CERT-DT-VID-93F82E0C"
     },
     {
       "sample_id": "threads_partial_splicing_fake",
@@ -325,13 +325,13 @@
       "correct": false,
       "risk_score": 0.163,
       "confidence": 0.9561,
-      "latency_ms": 2483.06,
+      "latency_ms": 2466.61,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/threads_partial_splicing_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/threads_partial_splicing_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-C227858C"
+      "certificate_id": "CERT-DT-VID-D87472C9"
     },
     {
       "sample_id": "threads_ai_generative_short_fake",
@@ -344,13 +344,13 @@
       "correct": false,
       "risk_score": 0.3036,
       "confidence": 0.8476,
-      "latency_ms": 2517.7,
+      "latency_ms": 2468.07,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/threads_ai_generative_short_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/threads_ai_generative_short_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-51830831"
+      "certificate_id": "CERT-DT-VID-6A17399E"
     },
     {
       "sample_id": "instagram_reels_clean_baseline_fake",
@@ -363,13 +363,13 @@
       "correct": false,
       "risk_score": 0.3043,
       "confidence": 0.8469,
-      "latency_ms": 2500.17,
+      "latency_ms": 2490.3,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/instagram_reels_clean_baseline_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/instagram_reels_clean_baseline_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-15CBD034"
+      "certificate_id": "CERT-DT-VID-BFA9FE91"
     },
     {
       "sample_id": "instagram_reels_vfr_fps_mismatch_fake",
@@ -382,13 +382,13 @@
       "correct": false,
       "risk_score": 0.2362,
       "confidence": 0.9078,
-      "latency_ms": 2539.7,
+      "latency_ms": 2539.3,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/instagram_reels_vfr_fps_mismatch_fake_vfr.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/instagram_reels_vfr_fps_mismatch_fake_vfr.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-714F506F"
+      "certificate_id": "CERT-DT-VID-FF0C93B2"
     },
     {
       "sample_id": "instagram_reels_h264_heavy_reencode_fake",
@@ -401,13 +401,13 @@
       "correct": false,
       "risk_score": 0.2242,
       "confidence": 0.9169,
-      "latency_ms": 2469.78,
+      "latency_ms": 2496.23,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/instagram_reels_h264_heavy_reencode_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/instagram_reels_h264_heavy_reencode_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-F7E6892F"
+      "certificate_id": "CERT-DT-VID-CF469B89"
     },
     {
       "sample_id": "instagram_reels_caption_sticker_fake",
@@ -420,13 +420,13 @@
       "correct": false,
       "risk_score": 0.2396,
       "confidence": 0.9051,
-      "latency_ms": 2493.96,
+      "latency_ms": 2435.61,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/instagram_reels_caption_sticker_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/instagram_reels_caption_sticker_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-C0102032"
+      "certificate_id": "CERT-DT-VID-40B73803"
     },
     {
       "sample_id": "instagram_reels_partial_splicing_fake",
@@ -439,13 +439,13 @@
       "correct": false,
       "risk_score": 0.1633,
       "confidence": 0.9559,
-      "latency_ms": 2458.61,
+      "latency_ms": 2488.97,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/instagram_reels_partial_splicing_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/instagram_reels_partial_splicing_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-15756845"
+      "certificate_id": "CERT-DT-VID-B2F4400C"
     },
     {
       "sample_id": "instagram_reels_ai_generative_short_fake",
@@ -458,13 +458,13 @@
       "correct": false,
       "risk_score": 0.3036,
       "confidence": 0.8476,
-      "latency_ms": 2500.9,
+      "latency_ms": 2492.14,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/instagram_reels_ai_generative_short_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/instagram_reels_ai_generative_short_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-70397037"
+      "certificate_id": "CERT-DT-VID-6C663FBE"
     },
     {
       "sample_id": "youtube_shorts_clean_baseline_fake",
@@ -477,13 +477,13 @@
       "correct": false,
       "risk_score": 0.2982,
       "confidence": 0.853,
-      "latency_ms": 2483.22,
+      "latency_ms": 2506.17,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/youtube_shorts_clean_baseline_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/youtube_shorts_clean_baseline_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-AEA81EC9"
+      "certificate_id": "CERT-DT-VID-7BCA8061"
     },
     {
       "sample_id": "youtube_shorts_vfr_fps_mismatch_fake",
@@ -496,13 +496,13 @@
       "correct": false,
       "risk_score": 0.2014,
       "confidence": 0.933,
-      "latency_ms": 2513.46,
+      "latency_ms": 2530.53,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/youtube_shorts_vfr_fps_mismatch_fake_vfr.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/youtube_shorts_vfr_fps_mismatch_fake_vfr.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-59AC71C9"
+      "certificate_id": "CERT-DT-VID-05C8DC15"
     },
     {
       "sample_id": "youtube_shorts_h264_heavy_reencode_fake",
@@ -515,13 +515,13 @@
       "correct": false,
       "risk_score": 0.2396,
       "confidence": 0.9051,
-      "latency_ms": 2539.21,
+      "latency_ms": 2507.34,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/youtube_shorts_h264_heavy_reencode_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/youtube_shorts_h264_heavy_reencode_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-57E6F8C6"
+      "certificate_id": "CERT-DT-VID-CCF903CB"
     },
     {
       "sample_id": "youtube_shorts_caption_sticker_fake",
@@ -534,13 +534,13 @@
       "correct": false,
       "risk_score": 0.2306,
       "confidence": 0.9121,
-      "latency_ms": 2465.4,
+      "latency_ms": 2445.29,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/youtube_shorts_caption_sticker_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/youtube_shorts_caption_sticker_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-17CC069D"
+      "certificate_id": "CERT-DT-VID-6374D7F5"
     },
     {
       "sample_id": "youtube_shorts_partial_splicing_fake",
@@ -553,13 +553,13 @@
       "correct": false,
       "risk_score": 0.1498,
       "confidence": 0.9629,
-      "latency_ms": 2487.05,
+      "latency_ms": 2464.19,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/youtube_shorts_partial_splicing_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/youtube_shorts_partial_splicing_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-1B24D422"
+      "certificate_id": "CERT-DT-VID-F818DF16"
     },
     {
       "sample_id": "youtube_shorts_ai_generative_short_fake",
@@ -572,13 +572,13 @@
       "correct": false,
       "risk_score": 0.3036,
       "confidence": 0.8476,
-      "latency_ms": 2492.59,
+      "latency_ms": 2527.93,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/youtube_shorts_ai_generative_short_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/youtube_shorts_ai_generative_short_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-4F9D8B19"
+      "certificate_id": "CERT-DT-VID-33FB63A1"
     },
     {
       "sample_id": "tiktok_clean_baseline_fake",
@@ -591,13 +591,13 @@
       "correct": false,
       "risk_score": 0.2981,
       "confidence": 0.8531,
-      "latency_ms": 2506.38,
+      "latency_ms": 2512.28,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/tiktok_clean_baseline_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/tiktok_clean_baseline_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-03EF669F"
+      "certificate_id": "CERT-DT-VID-F9458D50"
     },
     {
       "sample_id": "tiktok_vfr_fps_mismatch_fake",
@@ -610,13 +610,13 @@
       "correct": false,
       "risk_score": 0.2416,
       "confidence": 0.9035,
-      "latency_ms": 2557.77,
+      "latency_ms": 2549.04,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/tiktok_vfr_fps_mismatch_fake_vfr.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/tiktok_vfr_fps_mismatch_fake_vfr.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-4DD2BC5F"
+      "certificate_id": "CERT-DT-VID-230FBC5C"
     },
     {
       "sample_id": "tiktok_h264_heavy_reencode_fake",
@@ -629,13 +629,13 @@
       "correct": false,
       "risk_score": 0.2798,
       "confidence": 0.8706,
-      "latency_ms": 2490.12,
+      "latency_ms": 2521.0,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/tiktok_h264_heavy_reencode_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/tiktok_h264_heavy_reencode_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-59CB5C9A"
+      "certificate_id": "CERT-DT-VID-E14127EE"
     },
     {
       "sample_id": "tiktok_caption_sticker_fake",
@@ -648,13 +648,13 @@
       "correct": false,
       "risk_score": 0.227,
       "confidence": 0.9148,
-      "latency_ms": 2450.56,
+      "latency_ms": 2469.56,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/tiktok_caption_sticker_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/tiktok_caption_sticker_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-FFF50828"
+      "certificate_id": "CERT-DT-VID-8FBCCA5A"
     },
     {
       "sample_id": "tiktok_partial_splicing_fake",
@@ -667,13 +667,13 @@
       "correct": false,
       "risk_score": 0.1359,
       "confidence": 0.9695,
-      "latency_ms": 2479.32,
+      "latency_ms": 2491.16,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/tiktok_partial_splicing_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/tiktok_partial_splicing_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-1451117D"
+      "certificate_id": "CERT-DT-VID-493892CB"
     },
     {
       "sample_id": "tiktok_ai_generative_short_fake",
@@ -686,13 +686,13 @@
       "correct": false,
       "risk_score": 0.3036,
       "confidence": 0.8476,
-      "latency_ms": 2507.82,
+      "latency_ms": 2494.2,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/tiktok_ai_generative_short_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/tiktok_ai_generative_short_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-053A6DCB"
+      "certificate_id": "CERT-DT-VID-D64F09E8"
     }
   ],
   "auto_feedback_triggered": false,
@@ -710,13 +710,13 @@
       "correct": true,
       "risk_score": 0.0163,
       "confidence": 0.9996,
-      "latency_ms": 2613.86,
+      "latency_ms": 2693.12,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/threads_clean_baseline_real.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/threads_clean_baseline_real.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-135A24D1"
+      "certificate_id": "CERT-DT-VID-FAE2CB81"
     },
     {
       "sample_id": "threads_clean_baseline_fake",
@@ -729,13 +729,13 @@
       "correct": false,
       "risk_score": 0.2495,
       "confidence": 0.8971,
-      "latency_ms": 2545.88,
+      "latency_ms": 2481.4,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/threads_clean_baseline_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/threads_clean_baseline_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-A0130D91"
+      "certificate_id": "CERT-DT-VID-30E9895B"
     },
     {
       "sample_id": "threads_vfr_fps_mismatch_real",
@@ -748,13 +748,13 @@
       "correct": true,
       "risk_score": 0.019,
       "confidence": 0.9994,
-      "latency_ms": 2726.06,
+      "latency_ms": 2430.66,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/threads_vfr_fps_mismatch_real_vfr.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/threads_vfr_fps_mismatch_real_vfr.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-F9B51345"
+      "certificate_id": "CERT-DT-VID-C0F0C6C9"
     },
     {
       "sample_id": "threads_vfr_fps_mismatch_fake",
@@ -767,13 +767,13 @@
       "correct": false,
       "risk_score": 0.2629,
       "confidence": 0.8858,
-      "latency_ms": 2557.01,
+      "latency_ms": 2524.52,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/threads_vfr_fps_mismatch_fake_vfr.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/threads_vfr_fps_mismatch_fake_vfr.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-9BC2C919"
+      "certificate_id": "CERT-DT-VID-FCE92101"
     },
     {
       "sample_id": "threads_h264_heavy_reencode_real",
@@ -786,13 +786,13 @@
       "correct": true,
       "risk_score": 0.0272,
       "confidence": 0.9988,
-      "latency_ms": 2437.87,
+      "latency_ms": 2413.54,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/threads_h264_heavy_reencode_real.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/threads_h264_heavy_reencode_real.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-CC53A140"
+      "certificate_id": "CERT-DT-VID-DD10F8CE"
     },
     {
       "sample_id": "threads_h264_heavy_reencode_fake",
@@ -805,13 +805,13 @@
       "correct": false,
       "risk_score": 0.2225,
       "confidence": 0.9182,
-      "latency_ms": 2503.85,
+      "latency_ms": 2490.14,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/threads_h264_heavy_reencode_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/threads_h264_heavy_reencode_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-9EF02CC1"
+      "certificate_id": "CERT-DT-VID-055BDB9E"
     },
     {
       "sample_id": "threads_caption_sticker_real",
@@ -824,13 +824,13 @@
       "correct": true,
       "risk_score": 0.047,
       "confidence": 0.9963,
-      "latency_ms": 2484.25,
+      "latency_ms": 2444.81,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/threads_caption_sticker_real.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/threads_caption_sticker_real.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-2BB9F914"
+      "certificate_id": "CERT-DT-VID-4995D6D0"
     },
     {
       "sample_id": "threads_caption_sticker_fake",
@@ -843,13 +843,13 @@
       "correct": false,
       "risk_score": 0.235,
       "confidence": 0.9087,
-      "latency_ms": 2482.28,
+      "latency_ms": 2458.28,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/threads_caption_sticker_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/threads_caption_sticker_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-CF362470"
+      "certificate_id": "CERT-DT-VID-93F82E0C"
     },
     {
       "sample_id": "threads_partial_splicing_fake",
@@ -862,13 +862,13 @@
       "correct": false,
       "risk_score": 0.163,
       "confidence": 0.9561,
-      "latency_ms": 2483.06,
+      "latency_ms": 2466.61,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/threads_partial_splicing_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/threads_partial_splicing_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-C227858C"
+      "certificate_id": "CERT-DT-VID-D87472C9"
     },
     {
       "sample_id": "threads_ai_generative_short_fake",
@@ -881,13 +881,13 @@
       "correct": false,
       "risk_score": 0.3036,
       "confidence": 0.8476,
-      "latency_ms": 2517.7,
+      "latency_ms": 2468.07,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/threads_ai_generative_short_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/threads_ai_generative_short_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-51830831"
+      "certificate_id": "CERT-DT-VID-6A17399E"
     },
     {
       "sample_id": "instagram_reels_clean_baseline_real",
@@ -900,13 +900,13 @@
       "correct": true,
       "risk_score": 0.0159,
       "confidence": 0.9996,
-      "latency_ms": 2470.95,
+      "latency_ms": 2764.29,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/instagram_reels_clean_baseline_real.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/instagram_reels_clean_baseline_real.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-0212E280"
+      "certificate_id": "CERT-DT-VID-014994A1"
     },
     {
       "sample_id": "instagram_reels_clean_baseline_fake",
@@ -919,13 +919,13 @@
       "correct": false,
       "risk_score": 0.3043,
       "confidence": 0.8469,
-      "latency_ms": 2500.17,
+      "latency_ms": 2490.3,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/instagram_reels_clean_baseline_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/instagram_reels_clean_baseline_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-15CBD034"
+      "certificate_id": "CERT-DT-VID-BFA9FE91"
     },
     {
       "sample_id": "instagram_reels_vfr_fps_mismatch_real",
@@ -938,13 +938,13 @@
       "correct": true,
       "risk_score": 0.0218,
       "confidence": 0.9992,
-      "latency_ms": 2422.54,
+      "latency_ms": 2452.21,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/instagram_reels_vfr_fps_mismatch_real_vfr.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/instagram_reels_vfr_fps_mismatch_real_vfr.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-CB7F53A5"
+      "certificate_id": "CERT-DT-VID-AA4285BF"
     },
     {
       "sample_id": "instagram_reels_vfr_fps_mismatch_fake",
@@ -957,13 +957,13 @@
       "correct": false,
       "risk_score": 0.2362,
       "confidence": 0.9078,
-      "latency_ms": 2539.7,
+      "latency_ms": 2539.3,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/instagram_reels_vfr_fps_mismatch_fake_vfr.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/instagram_reels_vfr_fps_mismatch_fake_vfr.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-714F506F"
+      "certificate_id": "CERT-DT-VID-FF0C93B2"
     },
     {
       "sample_id": "instagram_reels_h264_heavy_reencode_real",
@@ -976,13 +976,13 @@
       "correct": true,
       "risk_score": 0.0246,
       "confidence": 0.999,
-      "latency_ms": 2428.49,
+      "latency_ms": 2414.56,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/instagram_reels_h264_heavy_reencode_real.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/instagram_reels_h264_heavy_reencode_real.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-129574AD"
+      "certificate_id": "CERT-DT-VID-6999AB53"
     },
     {
       "sample_id": "instagram_reels_h264_heavy_reencode_fake",
@@ -995,13 +995,13 @@
       "correct": false,
       "risk_score": 0.2242,
       "confidence": 0.9169,
-      "latency_ms": 2469.78,
+      "latency_ms": 2496.23,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/instagram_reels_h264_heavy_reencode_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/instagram_reels_h264_heavy_reencode_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-F7E6892F"
+      "certificate_id": "CERT-DT-VID-CF469B89"
     },
     {
       "sample_id": "instagram_reels_caption_sticker_real",
@@ -1014,13 +1014,13 @@
       "correct": true,
       "risk_score": 0.0469,
       "confidence": 0.9964,
-      "latency_ms": 2456.56,
+      "latency_ms": 2440.6,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/instagram_reels_caption_sticker_real.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/instagram_reels_caption_sticker_real.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-062221C8"
+      "certificate_id": "CERT-DT-VID-514CA42A"
     },
     {
       "sample_id": "instagram_reels_caption_sticker_fake",
@@ -1033,13 +1033,13 @@
       "correct": false,
       "risk_score": 0.2396,
       "confidence": 0.9051,
-      "latency_ms": 2493.96,
+      "latency_ms": 2435.61,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/instagram_reels_caption_sticker_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/instagram_reels_caption_sticker_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-C0102032"
+      "certificate_id": "CERT-DT-VID-40B73803"
     },
     {
       "sample_id": "instagram_reels_partial_splicing_fake",
@@ -1052,13 +1052,13 @@
       "correct": false,
       "risk_score": 0.1633,
       "confidence": 0.9559,
-      "latency_ms": 2458.61,
+      "latency_ms": 2488.97,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/instagram_reels_partial_splicing_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/instagram_reels_partial_splicing_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-15756845"
+      "certificate_id": "CERT-DT-VID-B2F4400C"
     },
     {
       "sample_id": "instagram_reels_ai_generative_short_fake",
@@ -1071,13 +1071,13 @@
       "correct": false,
       "risk_score": 0.3036,
       "confidence": 0.8476,
-      "latency_ms": 2500.9,
+      "latency_ms": 2492.14,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/instagram_reels_ai_generative_short_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/instagram_reels_ai_generative_short_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-70397037"
+      "certificate_id": "CERT-DT-VID-6C663FBE"
     },
     {
       "sample_id": "youtube_shorts_clean_baseline_real",
@@ -1090,13 +1090,13 @@
       "correct": true,
       "risk_score": 0.0166,
       "confidence": 0.9995,
-      "latency_ms": 2422.05,
+      "latency_ms": 2431.2,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/youtube_shorts_clean_baseline_real.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/youtube_shorts_clean_baseline_real.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-C7434837"
+      "certificate_id": "CERT-DT-VID-C636D171"
     },
     {
       "sample_id": "youtube_shorts_clean_baseline_fake",
@@ -1109,13 +1109,13 @@
       "correct": false,
       "risk_score": 0.2982,
       "confidence": 0.853,
-      "latency_ms": 2483.22,
+      "latency_ms": 2506.17,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/youtube_shorts_clean_baseline_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/youtube_shorts_clean_baseline_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-AEA81EC9"
+      "certificate_id": "CERT-DT-VID-7BCA8061"
     },
     {
       "sample_id": "youtube_shorts_vfr_fps_mismatch_real",
@@ -1128,13 +1128,13 @@
       "correct": true,
       "risk_score": 0.0263,
       "confidence": 0.9989,
-      "latency_ms": 2423.8,
+      "latency_ms": 2430.9,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/youtube_shorts_vfr_fps_mismatch_real_vfr.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/youtube_shorts_vfr_fps_mismatch_real_vfr.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-0329F27F"
+      "certificate_id": "CERT-DT-VID-1A2E9AE5"
     },
     {
       "sample_id": "youtube_shorts_vfr_fps_mismatch_fake",
@@ -1147,13 +1147,13 @@
       "correct": false,
       "risk_score": 0.2014,
       "confidence": 0.933,
-      "latency_ms": 2513.46,
+      "latency_ms": 2530.53,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/youtube_shorts_vfr_fps_mismatch_fake_vfr.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/youtube_shorts_vfr_fps_mismatch_fake_vfr.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-59AC71C9"
+      "certificate_id": "CERT-DT-VID-05C8DC15"
     },
     {
       "sample_id": "youtube_shorts_h264_heavy_reencode_real",
@@ -1166,13 +1166,13 @@
       "correct": true,
       "risk_score": 0.0285,
       "confidence": 0.9987,
-      "latency_ms": 2419.85,
+      "latency_ms": 2430.09,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/youtube_shorts_h264_heavy_reencode_real.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/youtube_shorts_h264_heavy_reencode_real.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-E80722C7"
+      "certificate_id": "CERT-DT-VID-85F4DEE4"
     },
     {
       "sample_id": "youtube_shorts_h264_heavy_reencode_fake",
@@ -1185,13 +1185,13 @@
       "correct": false,
       "risk_score": 0.2396,
       "confidence": 0.9051,
-      "latency_ms": 2539.21,
+      "latency_ms": 2507.34,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/youtube_shorts_h264_heavy_reencode_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/youtube_shorts_h264_heavy_reencode_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-57E6F8C6"
+      "certificate_id": "CERT-DT-VID-CCF903CB"
     },
     {
       "sample_id": "youtube_shorts_caption_sticker_real",
@@ -1204,13 +1204,13 @@
       "correct": true,
       "risk_score": 0.0435,
       "confidence": 0.9969,
-      "latency_ms": 2728.05,
+      "latency_ms": 2446.47,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/youtube_shorts_caption_sticker_real.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/youtube_shorts_caption_sticker_real.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-1D53D7B1"
+      "certificate_id": "CERT-DT-VID-C8E33F79"
     },
     {
       "sample_id": "youtube_shorts_caption_sticker_fake",
@@ -1223,13 +1223,13 @@
       "correct": false,
       "risk_score": 0.2306,
       "confidence": 0.9121,
-      "latency_ms": 2465.4,
+      "latency_ms": 2445.29,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/youtube_shorts_caption_sticker_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/youtube_shorts_caption_sticker_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-17CC069D"
+      "certificate_id": "CERT-DT-VID-6374D7F5"
     },
     {
       "sample_id": "youtube_shorts_partial_splicing_fake",
@@ -1242,13 +1242,13 @@
       "correct": false,
       "risk_score": 0.1498,
       "confidence": 0.9629,
-      "latency_ms": 2487.05,
+      "latency_ms": 2464.19,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/youtube_shorts_partial_splicing_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/youtube_shorts_partial_splicing_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-1B24D422"
+      "certificate_id": "CERT-DT-VID-F818DF16"
     },
     {
       "sample_id": "youtube_shorts_ai_generative_short_fake",
@@ -1261,13 +1261,13 @@
       "correct": false,
       "risk_score": 0.3036,
       "confidence": 0.8476,
-      "latency_ms": 2492.59,
+      "latency_ms": 2527.93,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/youtube_shorts_ai_generative_short_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/youtube_shorts_ai_generative_short_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-4F9D8B19"
+      "certificate_id": "CERT-DT-VID-33FB63A1"
     },
     {
       "sample_id": "tiktok_clean_baseline_real",
@@ -1280,13 +1280,13 @@
       "correct": true,
       "risk_score": 0.0159,
       "confidence": 0.9996,
-      "latency_ms": 2443.21,
+      "latency_ms": 2464.35,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/tiktok_clean_baseline_real.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/tiktok_clean_baseline_real.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-59B80D1B"
+      "certificate_id": "CERT-DT-VID-E998F748"
     },
     {
       "sample_id": "tiktok_clean_baseline_fake",
@@ -1299,13 +1299,13 @@
       "correct": false,
       "risk_score": 0.2981,
       "confidence": 0.8531,
-      "latency_ms": 2506.38,
+      "latency_ms": 2512.28,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/tiktok_clean_baseline_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/tiktok_clean_baseline_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-03EF669F"
+      "certificate_id": "CERT-DT-VID-F9458D50"
     },
     {
       "sample_id": "tiktok_vfr_fps_mismatch_real",
@@ -1318,13 +1318,13 @@
       "correct": true,
       "risk_score": 0.0246,
       "confidence": 0.999,
-      "latency_ms": 2426.15,
+      "latency_ms": 2464.64,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/tiktok_vfr_fps_mismatch_real_vfr.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/tiktok_vfr_fps_mismatch_real_vfr.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-6FEEB098"
+      "certificate_id": "CERT-DT-VID-FB83F046"
     },
     {
       "sample_id": "tiktok_vfr_fps_mismatch_fake",
@@ -1337,13 +1337,13 @@
       "correct": false,
       "risk_score": 0.2416,
       "confidence": 0.9035,
-      "latency_ms": 2557.77,
+      "latency_ms": 2549.04,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/tiktok_vfr_fps_mismatch_fake_vfr.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/tiktok_vfr_fps_mismatch_fake_vfr.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-4DD2BC5F"
+      "certificate_id": "CERT-DT-VID-230FBC5C"
     },
     {
       "sample_id": "tiktok_h264_heavy_reencode_real",
@@ -1356,13 +1356,13 @@
       "correct": true,
       "risk_score": 0.0277,
       "confidence": 0.9987,
-      "latency_ms": 2443.28,
+      "latency_ms": 2739.3,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/tiktok_h264_heavy_reencode_real.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/tiktok_h264_heavy_reencode_real.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-E2B2743B"
+      "certificate_id": "CERT-DT-VID-13F4AB9B"
     },
     {
       "sample_id": "tiktok_h264_heavy_reencode_fake",
@@ -1375,13 +1375,13 @@
       "correct": false,
       "risk_score": 0.2798,
       "confidence": 0.8706,
-      "latency_ms": 2490.12,
+      "latency_ms": 2521.0,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/tiktok_h264_heavy_reencode_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/tiktok_h264_heavy_reencode_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-59CB5C9A"
+      "certificate_id": "CERT-DT-VID-E14127EE"
     },
     {
       "sample_id": "tiktok_caption_sticker_real",
@@ -1394,13 +1394,13 @@
       "correct": true,
       "risk_score": 0.0357,
       "confidence": 0.9979,
-      "latency_ms": 2446.54,
+      "latency_ms": 2449.56,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/tiktok_caption_sticker_real.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/tiktok_caption_sticker_real.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-8CB3363D"
+      "certificate_id": "CERT-DT-VID-D9C5983C"
     },
     {
       "sample_id": "tiktok_caption_sticker_fake",
@@ -1413,13 +1413,13 @@
       "correct": false,
       "risk_score": 0.227,
       "confidence": 0.9148,
-      "latency_ms": 2450.56,
+      "latency_ms": 2469.56,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/tiktok_caption_sticker_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/tiktok_caption_sticker_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-FFF50828"
+      "certificate_id": "CERT-DT-VID-8FBCCA5A"
     },
     {
       "sample_id": "tiktok_partial_splicing_fake",
@@ -1432,13 +1432,13 @@
       "correct": false,
       "risk_score": 0.1359,
       "confidence": 0.9695,
-      "latency_ms": 2479.32,
+      "latency_ms": 2491.16,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/tiktok_partial_splicing_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/tiktok_partial_splicing_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-1451117D"
+      "certificate_id": "CERT-DT-VID-493892CB"
     },
     {
       "sample_id": "tiktok_ai_generative_short_fake",
@@ -1451,13 +1451,13 @@
       "correct": false,
       "risk_score": 0.3036,
       "confidence": 0.8476,
-      "latency_ms": 2507.82,
+      "latency_ms": 2494.2,
       "measured_duration_sec": 4.0,
       "expected_duration_sec": 4.0,
       "duration_error_sec": 0.0,
-      "file_path": "/tmp/short_vid_pentest_n2k8qrc6/tiktok_ai_generative_short_fake.mp4",
+      "file_path": "/tmp/short_vid_pentest_5r_y_q6h/tiktok_ai_generative_short_fake.mp4",
       "source_url": null,
-      "certificate_id": "CERT-DT-VID-053A6DCB"
+      "certificate_id": "CERT-DT-VID-D64F09E8"
     }
   ]
 }
