@@ -1,6 +1,6 @@
 {
-  "generated_at_utc": "2026-12-12T17:36:49Z",
-  "dataset_version": "v20261212-0d27b105e5",
+  "generated_at_utc": "2026-12-13T16:57:56Z",
+  "dataset_version": "v20261213-5a79c4b323",
   "offline_local_only": false,
   "split_protocol": "ORIGIN_GROUPED_DISJOINT_70_15_15",
   "snapshot_readiness": {
@@ -9,9 +9,9 @@
     "min_class_met": true,
     "zero_leakage": true,
     "image_ready": true,
-    "audio_ready": false,
+    "audio_ready": true,
     "video_ready": true,
-    "wild_av_quota_met": false,
+    "wild_av_quota_met": true,
     "relative_paths_enforced": true
   },
   "leakage_audit": {
@@ -37,7 +37,7 @@
   "sbi_counterfactuals": 500,
   "total_audios": 40,
   "wild_av_counts": {
-    "audio": 49,
+    "audio": 50,
     "video": 100
   },
   "wild_av_targets": {
@@ -58,6 +58,6 @@
   },
   "image_manifest_path": "report_colab/corpus/training_corpus_manifest.jsonl",
   "audio_manifest_path": "report_colab/corpus/audio_corpus_manifest.jsonl",
-  "media_bundle_file": "corpus_media_snapshot_v20261212-0d27b105e5.tar.gz",
-  "media_bundle_sha256": "8aa7052347140cf0c7375fc791dad11797d8c901140d706ee9b98b3f66320800"
+  "media_bundle_file": "corpus_media_snapshot_v20261213-5a79c4b323.tar.gz",
+  "media_bundle_sha256": "9ab3565ca125985883b1a40a058498ab6e10361b3291744d9aa89e41d0fe5c92"
 }
