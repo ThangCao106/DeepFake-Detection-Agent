@@ -1,6 +1,6 @@
 {
-  "last_dispatched_utc": "2026-12-12T13:08:11Z",
-  "last_dataset_version": "v20261211-b06c0ebc7c+daily-61eb8e3c",
+  "last_dispatched_utc": "2026-12-13T10:57:56Z",
+  "last_dataset_version": "v20261212-0d27b105e5+daily-5ba51d65",
   "trigger_workflow": "Daily Facebook, Instagram and Threads Crawl",
   "kernel_slug": "deeptrace-gpu-autotrainer"
 }
