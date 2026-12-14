@@ -374,7 +374,7 @@ def harvest_training_corpus(
     push_hf: bool = False,
     sync_gdrive: bool = False,
     package_media: bool = False,
-    hf_dataset_repo: str = "ThangCao106/deeptrace-training-corpus",
+    hf_dataset_repo: str = "ThangCao/deeptrace-training-corpus",
     target_videos: int = 0,
     target_wild_audios: int = 0,
     strict_wild_quota: bool = False,

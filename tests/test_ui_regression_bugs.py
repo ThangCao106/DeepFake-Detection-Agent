@@ -1445,9 +1445,9 @@ print("FASTAPI_RUNTIME_OK")
         self.assertTrue(rmod.evaluate_training_release_gate({"safety_passed": True, "using_custom_weights": True, "roc_auc": 0.88, "ece": 0.05})["approved"])
 
         # 2. Absolute-path-immune HF repo routing
-        self.assertEqual(rmod.resolve_model_hf_repo(model_dir=r"D:\work\DeepFake-Detection-Agent\custom_vit_model"), "ThangCao106/custom-deepfake-vit")
-        self.assertEqual(rmod.resolve_model_hf_repo(model_dir="/content/DeepFake-Detection-Agent/human_vit_model"), "ThangCao106/human-deepfake-vit")
-        self.assertEqual(rmod.resolve_model_hf_repo(model_type="human", model_dir="/tmp/anything"), "ThangCao106/human-deepfake-vit")
+        self.assertEqual(rmod.resolve_model_hf_repo(model_dir=r"D:\work\DeepFake-Detection-Agent\custom_vit_model"), "ThangCao/custom-deepfake-vit")
+        self.assertEqual(rmod.resolve_model_hf_repo(model_dir="/content/DeepFake-Detection-Agent/human_vit_model"), "ThangCao/human-deepfake-vit")
+        self.assertEqual(rmod.resolve_model_hf_repo(model_type="human", model_dir="/tmp/anything"), "ThangCao/human-deepfake-vit")
 
         # 3. Staging checksum + atomic promote + rollback (pure stdlib temp dir test)
         with tempfile.TemporaryDirectory(prefix="release_gate_") as td:
@@ -1623,7 +1623,8 @@ print("FASTAPI_RUNTIME_OK")
             "threads_pentest_job.yml",
         ):
             txt = (wf_dir / wf_name).read_text(encoding="utf-8")
-            self.assertNotIn("ThangCao/custom-deepfake-vit", txt, f"Found repo typo in {wf_name}")
+            self.assertNotIn("ThangCao106/custom-deepfake-vit", txt, f"Found wrong GH-namespace HF repo in {wf_name}")
+            self.assertIn("ThangCao/custom-deepfake-vit", txt, f"Missing ThangCao HF namespace in {wf_name}")
             self.assertIn("scripts/hydrate_ci_mlops_assets.py", txt, f"Missing hydrator in {wf_name}")
 
         train_gen_src = (REPO_ROOT / "colab_training" / "train_general.py").read_text(encoding="utf-8")
@@ -1970,6 +1971,13 @@ print("FASTAPI_RUNTIME_OK")
              (4-stream audit, corpus, promotion_gate, kaggle_dispatch, production_release, feedback_review_job)
              and populates real Vietnamese cohort sample counts from corpus_summary.json.
         """
+        from unittest.mock import patch
+
+        self.assertTrue((REPO_ROOT / "tools" / "test_hf_token.py").is_file())
+        hf_wf = REPO_ROOT / ".github" / "workflows" / "test_hf_token.yml"
+        self.assertTrue(hf_wf.is_file())
+        self.assertIn("tools/test_hf_token.py", hf_wf.read_text(encoding="utf-8"))
+
         hub_body = (REPO_ROOT / "web_ui" / "templates" / "partials" / "benchmark_hub_body.html").read_text(encoding="utf-8")
         for tok in (
             "mlopsClosedLoopPanel",
@@ -1990,7 +1998,8 @@ print("FASTAPI_RUNTIME_OK")
             sys.path.insert(0, str(REPO_ROOT))
         from web_ui.benchmark_aggregator import aggregate_benchmark_history
 
-        agg = aggregate_benchmark_history(period="daily")
+        with patch.dict(os.environ, {"BENCHMARK_DISABLE_REMOTE_SYNC": "1"}, clear=False):
+            agg = aggregate_benchmark_history(period="daily")
         mlops = agg.get("mlops_closed_loop") or {}
         for key in (
             "health_audit",
@@ -2001,6 +2010,7 @@ print("FASTAPI_RUNTIME_OK")
             "feedback_review_job",
         ):
             self.assertIn(key, mlops)
+        self.assertTrue((mlops.get("feedback_review_job") or {}).get("job_id"))
 
         streams = (mlops.get("health_audit") or {}).get("streams") or {}
         for mode in ("general", "human", "audio", "short_video"):

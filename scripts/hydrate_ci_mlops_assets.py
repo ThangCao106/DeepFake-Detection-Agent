@@ -22,9 +22,9 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-DEFAULT_GENERAL_REPO = "ThangCao106/custom-deepfake-vit"
-DEFAULT_HUMAN_REPO = "ThangCao106/human-deepfake-vit"
-DEFAULT_CORPUS_REPO = "ThangCao106/deeptrace-training-corpus"
+DEFAULT_GENERAL_REPO = "ThangCao/custom-deepfake-vit"
+DEFAULT_HUMAN_REPO = "ThangCao/human-deepfake-vit"
+DEFAULT_CORPUS_REPO = "ThangCao/deeptrace-training-corpus"
 
 GENERAL_MODEL_PATTERNS = [
     "model.safetensors",
@@ -186,15 +186,24 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
     if args.download_human_model:
         repo = (os.environ.get("HUMAN_VIT_HF_REPO") or DEFAULT_HUMAN_REPO).strip()
-        outcomes.append(
-            _hydrate_model_repo(
-                repo_id=repo,
+        human_res = _hydrate_model_repo(
+            repo_id=repo,
+            local_dir=PROJECT_ROOT / "human_vit_model",
+            patterns=HUMAN_MODEL_PATTERNS,
+            marker_file="weights_human.pt",
+            label="human_model",
+        )
+        fallback_repo = (os.environ.get("CUSTOM_VIT_HF_REPO") or DEFAULT_GENERAL_REPO).strip()
+        if (not human_res.get("ok")) and fallback_repo and fallback_repo != repo:
+            print(f"[hydrate] human_model: retrying from unified repo '{fallback_repo}'...")
+            human_res = _hydrate_model_repo(
+                repo_id=fallback_repo,
                 local_dir=PROJECT_ROOT / "human_vit_model",
                 patterns=HUMAN_MODEL_PATTERNS,
                 marker_file="weights_human.pt",
-                label="human_model",
+                label="human_model_unified_fallback",
             )
-        )
+        outcomes.append(human_res)
     if args.hydrate_corpus_snapshot:
         outcomes.append(hydrate_corpus_snapshot())
 

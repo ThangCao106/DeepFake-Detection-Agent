@@ -39,8 +39,8 @@ except ImportError:
 # Disable hf_transfer to avoid C/Rust extension crashes in CI
 os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "0"
 
-DEFAULT_HF_DATASET_REPO = "ThangCao106/Threads-DFBench-Vietnamese"
-DEFAULT_BASELINES_REPO = "ThangCao106/DualStream-Foundational-Manifests"
+DEFAULT_HF_DATASET_REPO = "ThangCao/Threads-DFBench-Vietnamese"
+DEFAULT_BASELINES_REPO = "ThangCao/DualStream-Foundational-Manifests"
 
 DATASET_CARD_TEMPLATE = """---
 language:

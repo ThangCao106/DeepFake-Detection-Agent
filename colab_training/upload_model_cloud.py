@@ -11,7 +11,7 @@ import argparse
 from huggingface_hub import HfApi, create_repo
 
 DEFAULT_MIN_INTERVAL_SECONDS = 900  # 15 minutes cooldown between continuous loop uploads
-DEFAULT_HF_REPO_ID = "ThangCao106/custom-deepfake-vit"
+DEFAULT_HF_REPO_ID = "ThangCao/custom-deepfake-vit"
 
 
 def _get_cache_path():

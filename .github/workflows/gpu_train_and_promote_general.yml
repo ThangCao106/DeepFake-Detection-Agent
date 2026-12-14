@@ -282,7 +282,7 @@ jobs:
       - name: Hydrate Portable Media Snapshot (if missing locally)
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          CORPUS_HF_DATASET_REPO: ThangCao106/deeptrace-training-corpus
+          CORPUS_HF_DATASET_REPO: ThangCao/deeptrace-training-corpus
         run: |
           python scripts/hydrate_ci_mlops_assets.py --hydrate-corpus-snapshot
 

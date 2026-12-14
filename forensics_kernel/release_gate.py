@@ -19,8 +19,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional, Sequence, Tuple
 
-DEFAULT_GENERAL_HF_REPO = "ThangCao106/custom-deepfake-vit"
-DEFAULT_HUMAN_HF_REPO = "ThangCao106/human-deepfake-vit"
+DEFAULT_GENERAL_HF_REPO = "ThangCao/custom-deepfake-vit"
+DEFAULT_HUMAN_HF_REPO = "ThangCao/human-deepfake-vit"
 
 _RE_GIT_SHA = re.compile(r"^[0-9a-fA-F]{7,40}$")
 _RE_SHA256 = re.compile(r"^[0-9a-fA-F]{16,64}$")

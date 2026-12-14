@@ -2084,7 +2084,7 @@ class BenchmarkJobRunner:
         # 4. Handle External Dataset Import Provenance (Hugging Face / Google Drive / Direct URL)
         import_tag = None
         if import_source == "huggingface" or (import_url and "huggingface" in import_url.lower()):
-            repo_id = import_url.strip() or "ThangCao106/Threads-DFBench-Vietnamese"
+            repo_id = import_url.strip() or "ThangCao/Threads-DFBench-Vietnamese"
             if "huggingface.co/datasets/" in repo_id:
                 repo_id = repo_id.split("huggingface.co/datasets/")[-1].split("?")[0].strip("/")
             import_tag = f"HF:{repo_id.split('/')[-1]}"

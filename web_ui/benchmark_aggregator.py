@@ -9,6 +9,8 @@ import os
 import sys
 import json
 import sqlite3
+import time
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Dict, Any, List, Optional
@@ -29,8 +31,50 @@ def _read_json_safe(path: Path, default: Any = None) -> Any:
     return {} if default is None else default
 
 
+_REMOTE_JSON_CACHE: Dict[str, Any] = {}
+_REMOTE_CACHE_TTL_SEC = 300.0
+_RAW_MAIN_BASE = "https://raw.githubusercontent.com/ThangCao106/DeepFake-Detection-Agent/main"
+
+
+def _extract_iso_ts(payload: Any) -> str:
+    if not isinstance(payload, dict):
+        return ""
+    for key in ("timestamp_utc", "generated_at_utc", "last_dispatched_utc", "date"):
+        val = str(payload.get(key) or "").strip()
+        if val:
+            return val
+    return ""
+
+
+def _read_mlops_json_fresh(rel_path: str, local_path: Path) -> Any:
+    """Return freshest MLOps JSON comparing local disk vs cached raw GitHub `main` (5-min TTL)."""
+    local_data = _read_json_safe(local_path, {})
+    if (os.environ.get("BENCHMARK_DISABLE_REMOTE_SYNC") or "").strip() == "1":
+        return local_data
+
+    now = time.monotonic()
+    cached = _REMOTE_JSON_CACHE.get(rel_path)
+    remote_data: Any = None
+    if cached and (now - cached[0]) < _REMOTE_CACHE_TTL_SEC:
+        remote_data = cached[1]
+    else:
+        url = f"{_RAW_MAIN_BASE}/{rel_path.lstrip('/')}"
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "DeepTrace-Benchmark-Sync/1.0"})
+            with urllib.request.urlopen(req, timeout=3.5) as resp:
+                remote_data = json.loads(resp.read().decode("utf-8"))
+            _REMOTE_JSON_CACHE[rel_path] = (now, remote_data)
+        except Exception:
+            _REMOTE_JSON_CACHE[rel_path] = (now - _REMOTE_CACHE_TTL_SEC + 60.0, None)
+
+    if isinstance(remote_data, dict) and remote_data:
+        if not local_data or _extract_iso_ts(remote_data) >= _extract_iso_ts(local_data):
+            return remote_data
+    return local_data
+
+
 def build_mlops_closed_loop_telemetry() -> Dict[str, Any]:
-    """Assemble live MLOps closed-loop status (pure stdlib, fail-safe, zero network blocking)."""
+    """Assemble live MLOps closed-loop status (pure stdlib, fail-safe, TTL-cached sync)."""
     streams: Dict[str, Any] = {}
     all_warnings: List[str] = []
     try:
@@ -50,10 +94,43 @@ def build_mlops_closed_loop_telemetry() -> Dict[str, Any]:
                 "manifest_evaluated": res.get("manifest_evaluated"),
                 "warnings": list(res.get("warnings") or []),
             }
-            for w in streams[mode]["warnings"]:
-                all_warnings.append(f"[{mode}] {w}")
     except Exception as exc:
         all_warnings.append(f"[audit_error] {exc}")
+
+    fresh_gen = _read_mlops_json_fresh(
+        "custom_vit_model/benchmark_results.json",
+        PROJECT_ROOT / "custom_vit_model" / "benchmark_results.json",
+    )
+    if isinstance(fresh_gen, dict) and fresh_gen:
+        cm = fresh_gen.get("confusion_matrix") if isinstance(fresh_gen.get("confusion_matrix"), dict) else {}
+        g_auc = float(fresh_gen.get("roc_auc") or 0.0)
+        g_tp = int(cm.get("tp") or 0)
+        g_fn = int(cm.get("fn") or 0)
+        g_tot = int(fresh_gen.get("total") or 0)
+        g_custom = fresh_gen.get("using_custom_weights")
+        g_model = str(fresh_gen.get("loaded_model_id") or "")
+        g_prov = str(fresh_gen.get("data_provenance") or "")
+        g_warns: List[str] = []
+        if g_custom is False:
+            g_warns.append(f"FALLBACK_MODEL_IN_USE: '{g_model or 'unknown'}' (HF custom weights unavailable or failed hydration)")
+        if g_auc <= 0.0 or (g_tp + g_fn) == 0:
+            g_warns.append(f"ZERO_AUC_OR_MISSING_FAKES: roc_auc={g_auc}, total={g_tot}, tp+fn={g_tp + g_fn}")
+        streams["general"] = {
+            "exists": True,
+            "using_custom_weights": g_custom,
+            "using_human_weights": None,
+            "loaded_model_id": g_model,
+            "data_provenance": g_prov,
+            "roc_auc": g_auc,
+            "total": g_tot,
+            "fake_positives_total": g_tp + g_fn,
+            "manifest_evaluated": None,
+            "warnings": g_warns,
+        }
+
+    for mode in ("general", "human", "audio", "short_video"):
+        for w in (streams.get(mode) or {}).get("warnings") or []:
+            all_warnings.append(f"[{mode}] {w}")
 
     critical_warnings = (
         len((streams.get("general") or {}).get("warnings") or [])
@@ -61,7 +138,10 @@ def build_mlops_closed_loop_telemetry() -> Dict[str, Any]:
     )
     overall_status = "HEALTHY" if (streams and critical_warnings == 0 and len(all_warnings) == 0) else "DEGRADED"
 
-    corpus_raw = _read_json_safe(PROJECT_ROOT / "report_colab" / "corpus" / "corpus_summary.json", {})
+    corpus_raw = _read_mlops_json_fresh(
+        "report_colab/corpus/corpus_summary.json",
+        PROJECT_ROOT / "report_colab" / "corpus" / "corpus_summary.json",
+    )
     corpus_info = {
         "dataset_version": str(corpus_raw.get("dataset_version") or ""),
         "generated_at_utc": str(corpus_raw.get("generated_at_utc") or ""),
@@ -75,7 +155,10 @@ def build_mlops_closed_loop_telemetry() -> Dict[str, Any]:
         "cohort_breakdown": corpus_raw.get("cohort_breakdown") or {},
     }
 
-    gate_raw = _read_json_safe(PROJECT_ROOT / "report_colab" / "promotion_gate" / "general_promotion_gate_latest.json", {})
+    gate_raw = _read_mlops_json_fresh(
+        "report_colab/promotion_gate/general_promotion_gate_latest.json",
+        PROJECT_ROOT / "report_colab" / "promotion_gate" / "general_promotion_gate_latest.json",
+    )
     cand_raw = gate_raw.get("candidate") if isinstance(gate_raw.get("candidate"), dict) else {}
     gate_info = {
         "generated_at_utc": str(gate_raw.get("generated_at_utc") or ""),
@@ -93,7 +176,10 @@ def build_mlops_closed_loop_telemetry() -> Dict[str, Any]:
         },
     }
 
-    k_raw = _read_json_safe(PROJECT_ROOT / "report_colab" / "promotion_gate" / "kaggle_dispatch_state.json", {})
+    k_raw = _read_mlops_json_fresh(
+        "report_colab/promotion_gate/kaggle_dispatch_state.json",
+        PROJECT_ROOT / "report_colab" / "promotion_gate" / "kaggle_dispatch_state.json",
+    )
     cooldown_hours = float(os.environ.get("KAGGLE_COOLDOWN_HOURS", "12") or "12")
     last_disp_utc = str(k_raw.get("last_dispatched_utc") or "")
     elapsed_hours: Optional[float] = None
@@ -137,16 +223,28 @@ def build_mlops_closed_loop_telemetry() -> Dict[str, Any]:
         "rollback_available": bool(rollback_available),
     }
 
-    frj_raw = _read_json_safe(PROJECT_ROOT / "report_colab" / "feedback_review" / "latest_feedback_review_job.json", {})
+    frj_raw = _read_mlops_json_fresh(
+        "report_colab/feedback_reviews/latest_feedback_review_job.json",
+        PROJECT_ROOT / "report_colab" / "feedback_reviews" / "latest_feedback_review_job.json",
+    )
+    if not frj_raw:
+        frj_raw = _read_json_safe(PROJECT_ROOT / "report_colab" / "feedback_review" / "latest_feedback_review_job.json", {})
     frj_info = {
-        "job_id": str(frj_raw.get("job_id") or ""),
+        "job_id": str(frj_raw.get("job_run_id") or frj_raw.get("job_id") or ""),
         "timestamp_utc": str(frj_raw.get("timestamp_utc") or ""),
         "pending_audited": int(frj_raw.get("pending_audited") or 0),
-        "approved_ready": int(frj_raw.get("approved_ready") or 0),
+        "approved_ready": int(
+            frj_raw.get("approved_ready_for_weights")
+            if frj_raw.get("approved_ready_for_weights") is not None
+            else (frj_raw.get("approved_ready") or 0)
+        ),
         "weights_applied": bool(frj_raw.get("weights_applied", False)),
     }
 
-    aud_raw = _read_json_safe(PROJECT_ROOT / "report_colab" / "pentest" / "audio_pentest_latest.json", {})
+    aud_raw = _read_mlops_json_fresh(
+        "report_colab/pentest/audio_pentest_latest.json",
+        PROJECT_ROOT / "report_colab" / "pentest" / "audio_pentest_latest.json",
+    )
     aud_audit = aud_raw.get("operating_threshold_audit") if isinstance(aud_raw.get("operating_threshold_audit"), dict) else {}
     audio_info = {
         "run_id": str(aud_raw.get("run_id") or ""),
@@ -851,7 +949,10 @@ def aggregate_benchmark_history(
         pass
 
     # Prefer fresher CI JSON artifact (`short_video_pentest_latest.json`) over stale SQLite rows
-    svp_json = _read_json_safe(PROJECT_ROOT / "report_colab" / "pentest" / "short_video_pentest_latest.json", {})
+    svp_json = _read_mlops_json_fresh(
+        "report_colab/pentest/short_video_pentest_latest.json",
+        PROJECT_ROOT / "report_colab" / "pentest" / "short_video_pentest_latest.json",
+    )
     if svp_json and isinstance(svp_json.get("by_platform"), dict):
         json_ts = str(svp_json.get("timestamp_utc") or "").replace("T", " ").replace("Z", "")
         db_ts = str((short_video_summary.get("overall") or {}).get("created_at") or "")
