@@ -191,6 +191,11 @@ def build_mlops_closed_loop_telemetry() -> Dict[str, Any]:
             cooldown_active = elapsed_hours < cooldown_hours
         except Exception:
             pass
+    k_sum_raw = _read_mlops_json_fresh(
+        "report_colab/promotion_gate/kaggle_run_summary_latest.json",
+        PROJECT_ROOT / "report_colab" / "promotion_gate" / "kaggle_run_summary_latest.json",
+    )
+    k_sum = k_sum_raw.get("summary") if isinstance(k_sum_raw.get("summary"), dict) else {}
     kaggle_info = {
         "last_dispatched_utc": last_disp_utc,
         "last_dataset_version": str(k_raw.get("last_dataset_version") or ""),
@@ -199,6 +204,10 @@ def build_mlops_closed_loop_telemetry() -> Dict[str, Any]:
         "cooldown_hours": cooldown_hours,
         "elapsed_hours": elapsed_hours,
         "cooldown_active": cooldown_active,
+        "last_status": str(k_sum_raw.get("kaggle_status") or ""),
+        "synced_at_utc": str(k_sum_raw.get("synced_at_utc") or ""),
+        "hf_uploaded": bool(k_sum.get("hf_uploaded", False)) if k_sum else None,
+        "callback_ok": bool(k_sum.get("callback_ok", False)) if k_sum else None,
     }
 
     custom_dir = PROJECT_ROOT / "custom_vit_model"

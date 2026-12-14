@@ -129,6 +129,7 @@ def stage_kaggle_bundle(
         "promote_production": bool((run_config or {}).get("promote_production", True)),
         "train_human": bool((run_config or {}).get("train_human", True)),
         "train_audio": bool((run_config or {}).get("train_audio", False)),
+        "train_video": bool((run_config or {}).get("train_video", False)),
         "callback_url": str((run_config or {}).get("callback_url") or "https://deeptrace.io.vn"),
     }
     src = template_path.read_text(encoding="utf-8")
@@ -250,6 +251,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--train-human", action="store_true", default=True)
     parser.add_argument("--no-human", action="store_true")
     parser.add_argument("--train-audio", action="store_true", default=False)
+    parser.add_argument("--train-video", action="store_true", default=False)
     parser.add_argument("--callback-url", type=str, default="https://deeptrace.io.vn")
     parser.add_argument("--dry-run-dir", type=str, default=None, help="Stage bundle into directory without pushing")
     parser.add_argument("--wait", action="store_true", help="Wait for Kaggle GPU execution to complete")
@@ -265,6 +267,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "promote_production": str(args.promote_production).strip().lower() not in ("0", "false", "no"),
         "train_human": bool(args.train_human and not args.no_human),
         "train_audio": bool(args.train_audio),
+        "train_video": bool(args.train_video),
         "callback_url": args.callback_url.strip(),
     }
 

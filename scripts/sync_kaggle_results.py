@@ -1,0 +1,174 @@
+# -*- coding: utf-8 -*-
+"""
+Kaggle GPU Result Collector & Post-Rollout Production Audit.
+
+Polls the configured Kaggle kernel (`kaggle kernels status` + `kaggle kernels output`),
+syncs `general_promotion_gate_latest.json` (only if valid & newer than existing) and
+`kaggle_run_summary_latest.json` back into `report_colab/promotion_gate/`, and probes
+`https://deeptrace.io.vn/api/colab/release-status` to close the Kaggle -> Git -> Server loop.
+"""
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+DEFAULT_GATE_DIR = PROJECT_ROOT / "report_colab" / "promotion_gate"
+DEFAULT_PRODUCTION_URL = "https://deeptrace.io.vn/api/colab/release-status"
+
+
+def _read_json_if_valid(path: Path) -> Dict[str, Any]:
+    try:
+        if path.is_file():
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+    except Exception:
+        pass
+    return {}
+
+
+def _probe_production_release(production_url: str, timeout_sec: float = 10.0) -> Dict[str, Any]:
+    url = (production_url or "").strip()
+    if not url:
+        return {"checked": False}
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "DeepTrace-Kaggle-Sync/1.0"})
+        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        return {
+            "checked": True,
+            "http_status": int(getattr(resp, "status", 200)),
+            "active_model_sha256": str(data.get("active_model_sha256") or ""),
+            "rollback_available": bool(data.get("rollback_available", False)),
+            "status": str(data.get("status") or ""),
+        }
+    except Exception as exc:
+        return {"checked": True, "error": str(exc)}
+
+
+def sync_kaggle_outputs_from_dir(
+    download_dir: Path,
+    gate_dir: Path = DEFAULT_GATE_DIR,
+    kernel_ref: str = "",
+    kaggle_status: str = "",
+    production_url: str = DEFAULT_PRODUCTION_URL,
+) -> Dict[str, Any]:
+    """Merge downloaded Kaggle kernel artifacts into `gate_dir` without regressing newer local gates."""
+    gate_dir.mkdir(parents=True, exist_ok=True)
+    remote_summary = _read_json_if_valid(download_dir / "kaggle_run_summary.json")
+    remote_gate = _read_json_if_valid(download_dir / "general_promotion_gate_latest.json")
+
+    local_gate_path = gate_dir / "general_promotion_gate_latest.json"
+    local_gate = _read_json_if_valid(local_gate_path)
+    gate_updated = False
+
+    if remote_gate and (remote_gate.get("dataset_version") or remote_gate.get("candidate")):
+        remote_ts = str(remote_gate.get("generated_at_utc") or "")
+        local_ts = str(local_gate.get("generated_at_utc") or "")
+        if (not local_gate) or (remote_ts and remote_ts >= local_ts):
+            local_gate_path.write_text(json.dumps(remote_gate, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            gate_updated = True
+
+    prod_info = _probe_production_release(production_url)
+    now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    out_payload = {
+        "synced_at_utc": now_utc,
+        "kernel_ref": kernel_ref,
+        "kaggle_status": kaggle_status,
+        "summary": remote_summary,
+        "gate_updated": gate_updated,
+        "production_release": prod_info,
+    }
+    latest_summary_path = gate_dir / "kaggle_run_summary_latest.json"
+    latest_summary_path.write_text(json.dumps(out_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    warnings: List[str] = []
+    if "error" in kaggle_status.lower() or "cancel" in kaggle_status.lower():
+        warnings.append(f"Kaggle kernel status reported '{kaggle_status}'.")
+    if remote_summary.get("promotion_approved") is True and prod_info.get("checked") and not prod_info.get("active_model_sha256"):
+        warnings.append("Kaggle promotion was approved, but production release-status still reports empty active_model_sha256.")
+
+    for w in warnings:
+        print(f"::warning::[Kaggle Sync] {w}", flush=True)
+
+    summary_file = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
+    if summary_file:
+        with open(summary_file, "a", encoding="utf-8") as sf:
+            sf.write("### Kaggle GPU Result Sync & Post-Rollout Audit\n")
+            sf.write(f"- **Kernel:** `{kernel_ref or 'unknown'}` | **Status:** `{kaggle_status or 'unknown'}`\n")
+            sf.write(f"- **Dataset Version:** `{remote_summary.get('dataset_version') or 'none'}` | **Promotion Approved:** `{remote_summary.get('promotion_approved')}`\n")
+            sf.write(f"- **HF Uploaded:** `{remote_summary.get('hf_uploaded')}` (rev=`{remote_summary.get('hf_revision') or 'none'}`) | **Callback OK:** `{remote_summary.get('callback_ok')}`\n")
+            sf.write(f"- **Gate Updated in Git:** `{gate_updated}` | **Live Prod SHA256:** `{prod_info.get('active_model_sha256') or 'unset'}`\n")
+            for w in warnings:
+                sf.write(f"- **Warning:** `{w}`\n")
+
+    return out_payload
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description="Collect Kaggle GPU outputs and audit production rollout")
+    parser.add_argument("--username", type=str, default=None)
+    parser.add_argument("--slug", type=str, default=os.environ.get("KAGGLE_KERNEL_SLUG") or "deeptrace-gpu-autotrainer")
+    parser.add_argument("--gate-dir", type=str, default=str(DEFAULT_GATE_DIR))
+    parser.add_argument("--production-url", type=str, default=DEFAULT_PRODUCTION_URL)
+    args = parser.parse_args(argv)
+
+    from scripts.dispatch_kaggle_gpu_train import _discover_username_via_cli, resolve_kaggle_auth
+
+    user, api_token, legacy_key = resolve_kaggle_auth(args.username)
+    if not (api_token or legacy_key):
+        print("::warning::[Kaggle Sync] Missing KAGGLE_API_TOKEN / KAGGLE_KEY; skipping remote output sync.")
+        return 0
+
+    cli_env = dict(os.environ)
+    if api_token:
+        cli_env["KAGGLE_API_TOKEN"] = api_token
+        cli_env.pop("KAGGLE_KEY", None)
+    else:
+        cli_env["KAGGLE_KEY"] = legacy_key
+
+    if not user and api_token:
+        user = _discover_username_via_cli(cli_env)
+    if not user:
+        print("::warning::[Kaggle Sync] Missing KAGGLE_USERNAME; skipping remote output sync.")
+        return 0
+    cli_env["KAGGLE_USERNAME"] = user
+
+    kernel_ref = f"{user}/{args.slug.strip().lower()}"
+    st_res = subprocess.run(["kaggle", "kernels", "status", kernel_ref], env=cli_env, capture_output=True, text=True, check=False, timeout=30)
+    kaggle_status = ((st_res.stdout or "") + " " + (st_res.stderr or "")).strip() or f"rc={st_res.returncode}"
+    print(f"[Kaggle Sync] Status({kernel_ref}): {kaggle_status}", flush=True)
+
+    with tempfile.TemporaryDirectory(prefix="kaggle_sync_out_") as td:
+        dl_dir = Path(td)
+        subprocess.run(
+            ["kaggle", "kernels", "output", kernel_ref, "-p", str(dl_dir)],
+            env=cli_env,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=90,
+        )
+        sync_kaggle_outputs_from_dir(
+            download_dir=dl_dir,
+            gate_dir=Path(args.gate_dir),
+            kernel_ref=kernel_ref,
+            kaggle_status=kaggle_status,
+            production_url=args.production_url,
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

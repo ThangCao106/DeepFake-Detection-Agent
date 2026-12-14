@@ -2,9 +2,7 @@ name: GPU Train & Promote General Vision Checkpoint (Versioned Closed-Loop)
 
 on:
   workflow_run:
-    workflows:
-      - "Scheduled Multi-Source Training Corpus Crawler (Scale-Up)"
-      - "Daily Facebook, Instagram and Threads Crawl"
+    workflows: ["Scheduled Multi-Source Training Corpus Crawler (Scale-Up)"]
     types:
       - completed
   workflow_dispatch:
@@ -197,6 +195,8 @@ jobs:
             --min-auc "${{ github.event.inputs.min_auc || '0.70' }}" \
             --max-ece "${{ github.event.inputs.max_ece || '0.15' }}" \
             --promote-production "${{ github.event.inputs.promote_production != false && 'true' || 'false' }}" \
+            --train-audio \
+            --train-video \
             $WAIT_FLAG
           if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
             {

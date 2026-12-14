@@ -2,8 +2,8 @@ name: Daily Benchmark & Commercial Tools Search
 
 on:
   schedule:
-    # Runs every day at 00:00 UTC (7:00 AM VN time)
-    - cron: '0 0 * * *'
+    # Runs every day at 04:30 UTC (11:30 AM VN time, after 4-stream benchmarks)
+    - cron: '30 4 * * *'
   workflow_dispatch: # Allows manual trigger from GitHub Actions tab
 
 permissions:

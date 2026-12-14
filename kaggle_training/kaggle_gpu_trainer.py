@@ -31,6 +31,7 @@ DEFAULT_RUN_CONFIG: Dict[str, Any] = {
     "promote_production": True,
     "train_human": True,
     "train_audio": False,
+    "train_video": False,
     "callback_url": "https://deeptrace.io.vn",
 }
 # __KAGGLE_RUN_CONFIG_END__
@@ -244,6 +245,14 @@ def main() -> int:
     if cfg.get("train_audio", False):
         _run_step([sys.executable, "colab_training/train_audio_fusionnet.py"], cwd=repo_dir, check=False)
 
+    # 5b. Optional Video Temporal Attention MIL
+    if cfg.get("train_video", False):
+        _run_step(
+            [sys.executable, "colab_training/temporal_mil_video.py", "--output-dir", "custom_vit_model", "--epochs", "20"],
+            cwd=repo_dir,
+            check=False,
+        )
+
     # 6. Evaluate Non-Fallback Promotion Gate on locked cal_val + test_locked
     gate_cmd = [
         sys.executable,
@@ -314,6 +323,14 @@ def main() -> int:
         "callback_ok": callback_ok,
     }
     summary_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    if gate_file.exists() and out_base.resolve() != gate_file.parent.resolve():
+        try:
+            (out_base / "general_promotion_gate_latest.json").write_text(
+                gate_file.read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+        except Exception as exc:
+            print(f"[kaggle_trainer] Notice copying gate report: {exc}", flush=True)
     print(f"[kaggle_trainer] Saved summary -> {summary_path}")
     return 0
 

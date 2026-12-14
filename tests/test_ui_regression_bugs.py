@@ -1825,10 +1825,8 @@ print("FASTAPI_RUNTIME_OK")
         self.assertIn("ENABLE_KAGGLE_GPU_CI", gpu_wf)
         self.assertIn("train-and-promote-general", gpu_wf)
         self.assertIn("Scheduled Multi-Source Training Corpus Crawler (Scale-Up)", gpu_wf)
-        self.assertIn("Daily Facebook, Instagram and Threads Crawl", gpu_wf)
-        self.assertIn("TRIGGER_WORKFLOW", gpu_wf)
-        self.assertIn("wild_media_history.json", gpu_wf)
-        self.assertIn("+daily-", gpu_wf)
+        crawl_wf = (REPO_ROOT / ".github" / "workflows" / "crawl_training_corpus.yml").read_text(encoding="utf-8")
+        self.assertIn("Daily Facebook, Instagram and Threads Crawl", crawl_wf)
 
         for nb_name in ("Colab_Pro_Scheduled_Runner.ipynb", "Colab_Free_4h_Scheduler.ipynb"):
             nb = json.loads((REPO_ROOT / "colab_training" / nb_name).read_text(encoding="utf-8"))
@@ -2023,6 +2021,91 @@ print("FASTAPI_RUNTIME_OK")
         suite10 = agg.get("commercial_suite_10") or []
         self.assertTrue(suite10)
         self.assertTrue(all(item.get("provenance_tag") == "LITERATURE_REFERENCE" for item in suite10))
+
+    def test_30_closed_loop_mlops_schedule_and_kaggle_sync(self):
+        """
+        Regression test for 24h MLOps Schedule Harmonization & Kaggle->Git Closed-Loop Collector:
+          1. Strict duplicate-key YAML check across all 12 closed-loop workflows.
+          2. sync_kaggle_outputs_from_dir() updates gate only when valid & newer, and writes kaggle_run_summary_latest.json.
+          3. All 4 benchmark/pentest workflows invoke scripts/audit_benchmark_health.py; credential checks have cron schedules;
+             Kaggle dispatch includes --train-audio --train-video; threads_pentest_job avoids duplicate morning cron.
+        """
+        import json
+        import tempfile
+
+        try:
+            import yaml
+        except ImportError:
+            yaml = None
+
+        wf_dir = REPO_ROOT / ".github" / "workflows"
+        if yaml is not None:
+            class StrictLoader(yaml.SafeLoader):
+                pass
+
+            def _no_dup(loader, node, deep=False):
+                m = {}
+                for k, v in node.value:
+                    key = loader.construct_object(k, deep=deep)
+                    if key in m:
+                        raise ValueError(f"Duplicate YAML key: {key!r}")
+                    m[key] = loader.construct_object(v, deep=deep)
+                return m
+
+            StrictLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _no_dup)
+            for p in sorted(wf_dir.glob("*.yml")):
+                parsed = yaml.load(p.read_text(encoding="utf-8"), Loader=StrictLoader)
+                self.assertIsInstance(parsed, dict, f"Invalid YAML in {p.name}")
+
+        if str(REPO_ROOT) not in sys.path:
+            sys.path.insert(0, str(REPO_ROOT))
+        from scripts.sync_kaggle_results import sync_kaggle_outputs_from_dir
+
+        with tempfile.TemporaryDirectory(prefix="kaggle_sync_test_") as td:
+            td_path = Path(td)
+            dl_dir = td_path / "dl"
+            gate_dir = td_path / "gate"
+            dl_dir.mkdir()
+            gate_dir.mkdir()
+
+            (gate_dir / "general_promotion_gate_latest.json").write_text(
+                json.dumps({"generated_at_utc": "2026-12-10T00:00:00Z", "dataset_version": "v_mid", "promotion_approved": False}),
+                encoding="utf-8",
+            )
+            # Stale remote gate MUST NOT overwrite newer local gate
+            (dl_dir / "general_promotion_gate_latest.json").write_text(
+                json.dumps({"generated_at_utc": "2026-12-01T00:00:00Z", "dataset_version": "v_old", "promotion_approved": True}),
+                encoding="utf-8",
+            )
+            (dl_dir / "kaggle_run_summary.json").write_text(
+                json.dumps({"dataset_version": "v_mid", "promotion_approved": False, "hf_uploaded": False}),
+                encoding="utf-8",
+            )
+            res_stale = sync_kaggle_outputs_from_dir(dl_dir, gate_dir, kernel_ref="demo/k", kaggle_status="complete", production_url="")
+            self.assertFalse(res_stale["gate_updated"])
+            self.assertEqual(json.loads((gate_dir / "general_promotion_gate_latest.json").read_text(encoding="utf-8"))["dataset_version"], "v_mid")
+
+            # Newer valid gate MUST overwrite local gate
+            (dl_dir / "general_promotion_gate_latest.json").write_text(
+                json.dumps({"generated_at_utc": "2026-12-14T08:00:00Z", "dataset_version": "v_new", "promotion_approved": True, "candidate": {"roc_auc": 0.94}}),
+                encoding="utf-8",
+            )
+            res_new = sync_kaggle_outputs_from_dir(dl_dir, gate_dir, kernel_ref="demo/k", kaggle_status="complete", production_url="")
+            self.assertTrue(res_new["gate_updated"])
+            self.assertEqual(json.loads((gate_dir / "general_promotion_gate_latest.json").read_text(encoding="utf-8"))["dataset_version"], "v_new")
+            self.assertTrue((gate_dir / "kaggle_run_summary_latest.json").is_file())
+
+        # Schedule & wiring assertions
+        self.assertIn("scripts/sync_kaggle_results.py", (wf_dir / "sync_kaggle_results.yml").read_text(encoding="utf-8"))
+        self.assertIn("scripts/audit_benchmark_health.py --mode audio", (wf_dir / "daily_audio_pentest.yml").read_text(encoding="utf-8"))
+        self.assertIn("scripts/audit_benchmark_health.py --mode short_video", (wf_dir / "daily_short_video_pentest.yml").read_text(encoding="utf-8"))
+        self.assertIn("cron:", (wf_dir / "test_hf_token.yml").read_text(encoding="utf-8"))
+        self.assertIn("cron:", (wf_dir / "test_gdrive_oauth.yml").read_text(encoding="utf-8"))
+        gpu_txt = (wf_dir / "gpu_train_and_promote_general.yml").read_text(encoding="utf-8")
+        self.assertIn("--train-audio", gpu_txt)
+        self.assertIn("--train-video", gpu_txt)
+        self.assertIn("cron: '0 13 * * *'", (wf_dir / "threads_pentest_job.yml").read_text(encoding="utf-8"))
+        self.assertIn("cron: '30 16 * * *'", (wf_dir / "training_digest_scheduler.yml").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

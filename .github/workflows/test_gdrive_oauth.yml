@@ -1,6 +1,9 @@
 name: Test Google Drive OAuth Sync (15-Sec Test)
 
 on:
+  schedule:
+    # Mon/Wed/Fri at 23:35 UTC prev day = 06:35 AM VN before daily crawlers
+    - cron: '35 23 * * 0,2,4'
   workflow_dispatch:
 
 jobs:

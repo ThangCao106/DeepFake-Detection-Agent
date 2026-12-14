@@ -1,9 +1,13 @@
 name: Scheduled Multi-Source Training Corpus Crawler (Scale-Up)
 
 on:
+  workflow_run:
+    workflows: ["Daily Facebook, Instagram and Threads Crawl"]
+    types:
+      - completed
   schedule:
-    # Run twice daily (10:00 AM & 10:00 PM UTC+7), staggered away from daily threads ingestion
-    - cron: '0 3,15 * * *'
+    # Run twice daily at 00:30 & 12:30 UTC (07:30 AM & 19:30 PM VN)
+    - cron: '30 0,12 * * *'
   workflow_dispatch:
     inputs:
       target_images:
@@ -52,6 +56,7 @@ concurrency:
 jobs:
   harvest-training-corpus:
     name: Harvest Multi-Source Training Corpus & Publish Manifests
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
 

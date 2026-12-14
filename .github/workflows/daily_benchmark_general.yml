@@ -2,7 +2,7 @@ name: Daily Benchmark Job - General Deepfake Model (24h)
 
 on:
   schedule:
-    - cron: '30 0 * * *' # Daily at 00:30 UTC (staggered from daily_benchmark.yml)
+    - cron: '30 3 * * *' # Daily at 03:30 UTC (10:30 AM VN, after Kaggle & Sync)
   workflow_dispatch:
     inputs:
       strict_non_fallback:
