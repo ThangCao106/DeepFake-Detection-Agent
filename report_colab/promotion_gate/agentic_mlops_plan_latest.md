@@ -1,8 +1,8 @@
 ### Agentic MLOps Meta-Planner Decision (`BOUNDED_HYBRID_DETERMINISTIC`)
-- **Generated UTC:** `2026-12-15T03:34:10Z` | **Plan SHA256:** `f47845a023ce`
-- **Trigger:** `workflow_dispatch` | **Dataset Version:** `v20261214-8874773f8b`
+- **Generated UTC:** `2026-12-15T10:17:30Z` | **Plan SHA256:** `13224ae24145`
+- **Trigger:** `Scheduled Multi-Source Training Corpus Crawler (Scale-Up)` | **Dataset Version:** `v20261215-8874773f8b`
 - **Should Train (after Hard Gates $\mathcal{G}$):** `True`
-- **Hard Gates:** `snapshot_ready=True`, `zero_leakage=True`, `cooldown_active=False` (`20.14h/12.0h`), `approved_feedback=0`
+- **Hard Gates:** `snapshot_ready=True`, `zero_leakage=True`, `cooldown_active=False` (`26.86h/12.0h`), `approved_feedback=0`
 - **Bounded Hyperparameters:** `epochs=5`, `batch_size=16`, `sbi_prob=0.3`, `train_human=True`, `train_audio=True`, `train_video=True`
 - **4-Stream Audit Status:** `DEGRADED` (`warnings=4`, `gate_approved=False`, `cand_auc=0.5025`)
 - **Top Priority Cohorts (Smallest First):** vn_occlusion_glasses_mask(73), vn_street_outdoor(77), vn_id_official(85)

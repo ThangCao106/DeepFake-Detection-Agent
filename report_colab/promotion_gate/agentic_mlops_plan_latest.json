@@ -1,9 +1,9 @@
 {
   "schema_version": "agentic_mlops_plan.v1",
-  "generated_at_utc": "2026-12-15T03:34:10Z",
+  "generated_at_utc": "2026-12-15T10:17:30Z",
   "autonomy_mode": "BOUNDED_HYBRID_DETERMINISTIC",
-  "trigger_workflow": "workflow_dispatch",
-  "dataset_version": "v20261214-8874773f8b",
+  "trigger_workflow": "Scheduled Multi-Source Training Corpus Crawler (Scale-Up)",
+  "dataset_version": "v20261215-8874773f8b",
   "should_train": true,
   "gate_block_reason": "",
   "hard_gates": {
@@ -15,7 +15,7 @@
     "last_dispatched_utc": "2026-12-14T07:25:43Z",
     "cooldown_active": false,
     "cooldown_hours": 12.0,
-    "elapsed_hours": 20.14,
+    "elapsed_hours": 26.86,
     "force_retrain": false,
     "pending_feedback_audited": 0,
     "approved_feedback_ready": 0,
@@ -123,5 +123,5 @@
     "Raised epochs->5 & sbi_prob->0.25 due to weak/fallback General gate (gate_approved=False, cand_auc=0.5025, gen_warnings=1).",
     "Increased sbi_prob by +0.05 (cand_ece=0.610 > 0.15) to strengthen boundary calibration."
   ],
-  "plan_sha256": "f47845a023ce16217f207a3dd267f783fac2e21d4e2709bd915b2c5f7b655f15"
+  "plan_sha256": "13224ae241450183e60fd20b10283cc18f557c3cc0339ed8097bc9957286e3fc"
 }
