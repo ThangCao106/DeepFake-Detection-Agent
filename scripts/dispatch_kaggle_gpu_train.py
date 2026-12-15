@@ -124,6 +124,7 @@ def stage_kaggle_bundle(
         "dataset_version": str((run_config or {}).get("dataset_version") or ""),
         "epochs": int((run_config or {}).get("epochs", 4)),
         "batch_size": int((run_config or {}).get("batch_size", 16)),
+        "sbi_prob": round(max(0.0, min(0.5, float((run_config or {}).get("sbi_prob", 0.15)))), 3),
         "min_auc": float((run_config or {}).get("min_auc", 0.70)),
         "max_ece": float((run_config or {}).get("max_ece", 0.15)),
         "promote_production": bool((run_config or {}).get("promote_production", True)),
@@ -245,6 +246,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--dataset-version", type=str, default="")
     parser.add_argument("--epochs", type=int, default=4)
     parser.add_argument("--batch-size", type=int, default=16)
+    parser.add_argument("--sbi-prob", type=float, default=0.15)
     parser.add_argument("--min-auc", type=float, default=0.70)
     parser.add_argument("--max-ece", type=float, default=0.15)
     parser.add_argument("--promote-production", type=str, default="true")
@@ -262,6 +264,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "dataset_version": args.dataset_version.strip(),
         "epochs": args.epochs,
         "batch_size": args.batch_size,
+        "sbi_prob": args.sbi_prob,
         "min_auc": args.min_auc,
         "max_ece": args.max_ece,
         "promote_production": str(args.promote_production).strip().lower() not in ("0", "false", "no"),

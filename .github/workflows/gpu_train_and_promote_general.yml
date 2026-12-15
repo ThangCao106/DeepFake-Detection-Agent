@@ -12,13 +12,17 @@ on:
         required: false
         default: ''
       epochs:
-        description: 'Fine-tuning epochs'
+        description: 'Fine-tuning epochs override (leave empty for Agentic Meta-Planner auto-tuning, clamped 2-6)'
         required: false
-        default: '4'
+        default: ''
       batch_size:
-        description: 'Batch size'
+        description: 'Batch size override (leave empty for Agentic Meta-Planner auto-tuning, allowed 8/16/32)'
         required: false
-        default: '16'
+        default: ''
+      sbi_prob:
+        description: 'SBI counterfactual mix prob override (leave empty for Meta-Planner auto-tuning, clamped 0.10-0.35)'
+        required: false
+        default: ''
       min_auc:
         description: 'Hard floor ROC-AUC on locked cal/test'
         required: false
@@ -67,6 +71,10 @@ jobs:
     outputs:
       should_train: ${{ steps.check.outputs.should_train }}
       dataset_version: ${{ steps.check.outputs.dataset_version }}
+      planned_epochs: ${{ steps.check.outputs.planned_epochs }}
+      planned_batch_size: ${{ steps.check.outputs.planned_batch_size }}
+      planned_sbi_prob: ${{ steps.check.outputs.planned_sbi_prob }}
+      plan_sha256: ${{ steps.check.outputs.plan_sha256 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -75,87 +83,43 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Check snapshot readiness and dataset_version deduplication
+      - name: Run Agentic Meta-Planner & Deterministic Hard Safety Gates
         id: check
         run: |
-          python - <<'PY'
-          import hashlib, json, os
-          from datetime import datetime, timezone
-          from pathlib import Path
-          s = json.loads(Path("report_colab/corpus/corpus_summary.json").read_text(encoding="utf-8"))
-          base_dv = str(s.get("dataset_version") or "")
-          input_dv = os.environ.get("INPUT_DV", "").strip()
-          trigger_wf = os.environ.get("TRIGGER_WORKFLOW", "").strip()
-          if input_dv:
-              dv = input_dv
-          elif trigger_wf == "Daily Facebook, Instagram and Threads Crawl" and base_dv:
-              wild_hist = Path("crawler/wild_media_history.json")
-              if wild_hist.is_file():
-                  wild_sha8 = hashlib.sha256(wild_hist.read_bytes()).hexdigest()[:8]
-              else:
-                  wild_sha8 = "nodata"
-              dv = f"{base_dv}+daily-{wild_sha8}"
-          else:
-              dv = base_dv
-          sr = s.get("snapshot_readiness") or {}
-          ready = bool(sr.get("snapshot_ready"))
-          gate_file = Path("report_colab/promotion_gate/general_promotion_gate_latest.json")
-          prev_dv = ""
-          if gate_file.exists():
-              prev_dv = str(json.loads(gate_file.read_text(encoding="utf-8")).get("dataset_version") or "")
-          state_file = Path("report_colab/promotion_gate/kaggle_dispatch_state.json")
-          last_dispatched_dv = ""
-          last_dispatched_utc = ""
-          if state_file.exists():
-              try:
-                  st = json.loads(state_file.read_text(encoding="utf-8"))
-                  last_dispatched_dv = str(st.get("last_dataset_version") or "")
-                  last_dispatched_utc = str(st.get("last_dispatched_utc") or "")
-              except Exception:
-                  pass
-          force = os.environ.get("FORCE_RETRAIN", "false").lower() == "true"
-          cooldown_hours = float(os.environ.get("KAGGLE_COOLDOWN_HOURS", "12") or "12")
-          cooldown_active = False
-          elapsed_hours = None
-          if (not force) and cooldown_hours > 0 and last_dispatched_utc:
-              try:
-                  last_dt = datetime.fromisoformat(last_dispatched_utc.replace("Z", "+00:00"))
-                  elapsed_hours = round((datetime.now(timezone.utc) - last_dt).total_seconds() / 3600.0, 2)
-                  if elapsed_hours < cooldown_hours:
-                      cooldown_active = True
-              except Exception:
-                  pass
-          already_dispatched = (dv == prev_dv) or (dv == last_dispatched_dv)
-          should = ready and bool(dv) and (force or (not already_dispatched and not cooldown_active))
-          print(
-              f"trigger_workflow={trigger_wf or 'manual'}, dataset_version={dv}, "
-              f"snapshot_ready={ready}, prev_promoted={prev_dv}, last_dispatched_dv={last_dispatched_dv}, "
-              f"last_dispatched_utc={last_dispatched_utc}, cooldown_active={cooldown_active}, "
-              f"cooldown_hours={cooldown_hours}, should_train={should}"
-          )
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
-              fh.write(f"dataset_version={dv}\n")
-              fh.write(f"should_train={'true' if should else 'false'}\n")
-          summary_file = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
-          if summary_file:
-              with open(summary_file, "a", encoding="utf-8") as sf:
-                  sf.write("### Dataset Snapshot & Dedup Check\n")
-                  sf.write(f"- **Trigger Workflow:** `{trigger_wf or 'workflow_dispatch'}`\n")
-                  sf.write(f"- **Dataset Version:** `{dv}`\n")
-                  sf.write(f"- **Snapshot Ready:** `{ready}`\n")
-                  sf.write(f"- **Prev Promoted:** `{prev_dv or 'none'}` | **Last Dispatched:** `{last_dispatched_dv or 'none'}` (`{last_dispatched_utc or 'never'}`)\n")
-                  sf.write(f"- **Quota Cooldown ({cooldown_hours}h):** `active={cooldown_active}` (`elapsed_h={elapsed_hours}`)\n")
-                  sf.write(f"- **Should Train:** `{should}`\n")
-                  sf.write(f"- **ENABLE_KAGGLE_GPU_CI:** `{os.environ.get('KAGGLE_ENABLED', 'false')}`\n")
-                  sf.write(f"- **ENABLE_SELF_HOSTED_GPU_CI:** `{os.environ.get('SELF_HOSTED_ENABLED', 'false')}`\n")
-          PY
+          python scripts/agentic_mlops_planner.py \
+            --input-dataset-version "$INPUT_DV" \
+            --trigger-workflow "$TRIGGER_WORKFLOW" \
+            --force-retrain "$FORCE_RETRAIN" \
+            --cooldown-hours "$KAGGLE_COOLDOWN_HOURS" \
+            --override-epochs "$OVERRIDE_EPOCHS" \
+            --override-batch-size "$OVERRIDE_BATCH_SIZE" \
+            --override-sbi-prob "$OVERRIDE_SBI_PROB"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f report_colab/promotion_gate/agentic_mlops_plan_latest.json report_colab/promotion_gate/agentic_mlops_plan_latest.md
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(agentic-mlops): record bounded meta-planner plan [skip ci]"
+            for attempt in 1 2 3; do
+              git fetch origin main || true
+              if git rebase -X theirs origin/main && git push origin main; then
+                echo "Recorded Agentic MLOps plan cleanly."
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
+              sleep 3
+            done
+          fi
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           INPUT_DV: ${{ github.event.inputs.dataset_version || '' }}
           FORCE_RETRAIN: ${{ github.event.inputs.force_retrain || 'false' }}
           TRIGGER_WORKFLOW: ${{ github.event.workflow_run.name || '' }}
           KAGGLE_ENABLED: ${{ vars.ENABLE_KAGGLE_GPU_CI || 'false' }}
           SELF_HOSTED_ENABLED: ${{ vars.ENABLE_SELF_HOSTED_GPU_CI || 'false' }}
           KAGGLE_COOLDOWN_HOURS: ${{ vars.KAGGLE_COOLDOWN_HOURS || '12' }}
+          OVERRIDE_EPOCHS: ${{ github.event.inputs.epochs || '' }}
+          OVERRIDE_BATCH_SIZE: ${{ github.event.inputs.batch_size || '' }}
+          OVERRIDE_SBI_PROB: ${{ github.event.inputs.sbi_prob || '' }}
 
   train-and-promote-kaggle-gpu:
     name: 2A. Dispatch Headless GPU Training to Kaggle (Free 30h/wk)
@@ -190,8 +154,9 @@ jobs:
           python scripts/dispatch_kaggle_gpu_train.py \
             --slug "$KAGGLE_KERNEL_SLUG" \
             --dataset-version "${{ needs.verify-dataset-snapshot.outputs.dataset_version }}" \
-            --epochs "${{ github.event.inputs.epochs || '4' }}" \
-            --batch-size "${{ github.event.inputs.batch_size || '16' }}" \
+            --epochs "${{ needs.verify-dataset-snapshot.outputs.planned_epochs }}" \
+            --batch-size "${{ needs.verify-dataset-snapshot.outputs.planned_batch_size }}" \
+            --sbi-prob "${{ needs.verify-dataset-snapshot.outputs.planned_sbi_prob }}" \
             --min-auc "${{ github.event.inputs.min_auc || '0.70' }}" \
             --max-ece "${{ github.event.inputs.max_ece || '0.15' }}" \
             --promote-production "${{ github.event.inputs.promote_production != false && 'true' || 'false' }}" \
@@ -292,13 +257,14 @@ jobs:
           COLAB_CALLBACK_SECRET: ${{ secrets.COLAB_CALLBACK_SECRET }}
         run: |
           python colab_training/train_threads_continual.py \
-            --epochs "${{ github.event.inputs.epochs || '4' }}" \
-            --batch-size "${{ github.event.inputs.batch_size || '16' }}" \
+            --epochs "${{ needs.verify-dataset-snapshot.outputs.planned_epochs }}" \
+            --batch-size "${{ needs.verify-dataset-snapshot.outputs.planned_batch_size }}" \
+            --sbi-prob "${{ needs.verify-dataset-snapshot.outputs.planned_sbi_prob }}" \
             --min-auc "${{ github.event.inputs.min_auc || '0.70' }}" \
             --max-ece "${{ github.event.inputs.max_ece || '0.15' }}"
           python colab_training/train_general.py \
-            --epochs "${{ github.event.inputs.epochs || '4' }}" \
-            --batch-size "${{ github.event.inputs.batch_size || '16' }}" \
+            --epochs "${{ needs.verify-dataset-snapshot.outputs.planned_epochs }}" \
+            --batch-size "${{ needs.verify-dataset-snapshot.outputs.planned_batch_size }}" \
             --output-dir custom_vit_model
           python benchmark/eval_general_promotion_gate.py \
             --min-auc "${{ github.event.inputs.min_auc || '0.70' }}" \

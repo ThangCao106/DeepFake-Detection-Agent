@@ -264,6 +264,33 @@ def build_mlops_closed_loop_telemetry() -> Dict[str, Any]:
         "thesis_eligible": bool(aud_audit.get("thesis_eligible", False)),
     }
 
+    plan_raw = _read_mlops_json_fresh(
+        "report_colab/promotion_gate/agentic_mlops_plan_latest.json",
+        PROJECT_ROOT / "report_colab" / "promotion_gate" / "agentic_mlops_plan_latest.json",
+    )
+    planned_cfg = plan_raw.get("planned_config") if isinstance(plan_raw.get("planned_config"), dict) else {}
+    cohorts_raw = plan_raw.get("priority_cohorts") if isinstance(plan_raw.get("priority_cohorts"), list) else []
+    rems_raw = plan_raw.get("remediation_actions") if isinstance(plan_raw.get("remediation_actions"), list) else []
+    agentic_planner_info = {
+        "available": bool(plan_raw),
+        "generated_at_utc": str(plan_raw.get("generated_at_utc") or ""),
+        "autonomy_mode": str(plan_raw.get("autonomy_mode") or "BOUNDED_HYBRID_DETERMINISTIC"),
+        "should_train": bool(plan_raw.get("should_train", False)),
+        "gate_block_reason": str(plan_raw.get("gate_block_reason") or ""),
+        "planned_config": {
+            "epochs": planned_cfg.get("epochs"),
+            "batch_size": planned_cfg.get("batch_size"),
+            "sbi_prob": planned_cfg.get("sbi_prob"),
+            "train_human": planned_cfg.get("train_human"),
+            "train_audio": planned_cfg.get("train_audio"),
+            "train_video": planned_cfg.get("train_video"),
+        },
+        "top_priority_cohort": cohorts_raw[0] if cohorts_raw else None,
+        "remediation_count": len(rems_raw),
+        "remediation_actions": rems_raw[:3],
+        "plan_sha256": str(plan_raw.get("plan_sha256") or ""),
+    }
+
     return {
         "health_audit": {
             "overall_status": overall_status,
@@ -277,6 +304,7 @@ def build_mlops_closed_loop_telemetry() -> Dict[str, Any]:
         "production_release": prod_release_info,
         "feedback_review_job": frj_info,
         "audio_pentest_latest": audio_info,
+        "agentic_planner": agentic_planner_info,
     }
 
 

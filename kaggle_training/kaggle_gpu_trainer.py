@@ -26,6 +26,7 @@ DEFAULT_RUN_CONFIG: Dict[str, Any] = {
     "dataset_version": "",
     "epochs": 4,
     "batch_size": 16,
+    "sbi_prob": 0.15,
     "min_auc": 0.70,
     "max_ece": 0.15,
     "promote_production": True,
@@ -158,8 +159,8 @@ def main() -> int:
     print("DeepTrace Headless Kaggle GPU AutoTrainer")
     print(
         f"Config: epochs={cfg.get('epochs')} | batch_size={cfg.get('batch_size')} | "
-        f"min_auc={cfg.get('min_auc')} | max_ece={cfg.get('max_ece')} | "
-        f"promote={cfg.get('promote_production')} | HF_TOKEN_set={bool(secrets.get('HF_TOKEN'))}"
+        f"sbi_prob={cfg.get('sbi_prob', 0.15)} | min_auc={cfg.get('min_auc')} | "
+        f"max_ece={cfg.get('max_ece')} | promote={cfg.get('promote_production')} | HF_TOKEN_set={bool(secrets.get('HF_TOKEN'))}"
     )
     print("=" * 76)
 
@@ -184,6 +185,7 @@ def main() -> int:
 
     epochs = str(int(cfg.get("epochs", 4)))
     batch_size = str(int(cfg.get("batch_size", 16)))
+    sbi_prob = str(round(max(0.0, min(0.5, float(cfg.get("sbi_prob", 0.15)))), 3))
     min_auc = str(float(cfg.get("min_auc", 0.70)))
     max_ece = str(float(cfg.get("max_ece", 0.15)))
     dataset_version = str(cfg.get("dataset_version") or "").strip()
@@ -197,6 +199,8 @@ def main() -> int:
             epochs,
             "--batch-size",
             batch_size,
+            "--sbi-prob",
+            sbi_prob,
             "--min-auc",
             min_auc,
             "--max-ece",

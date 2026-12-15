@@ -1,0 +1,82 @@
+% !TEX encoding = UTF-8 Unicode
+% Đoạn trích Luận án Tiến sĩ: Kiến trúc Agentic MLOps Khép kín có Ràng buộc An toàn
+% Yêu cầu các gói cơ bản: \usepackage{amsmath,amssymb,booktabs,array}
+
+\section{Kiến trúc Agentic MLOps Khép kín có Ràng buộc An toàn (Bounded-Autonomy Agentic MLOps)}
+\label{sec:agentic-mlops}
+
+Trong bài toán phát hiện giả mạo sâu (\textit{deepfake detection}) trên dữ liệu mạng xã hội Việt Nam ngoài miền (\textit{in-the-wild}), đường ống MLOps tĩnh truyền thống thường gặp bốn rủi ro hệ thống: (i) rò rỉ danh tính theo ảnh/video gốc khi tạo dữ liệu giả lập tự trộn (\textit{Self-Blended Images} -- SBI); (ii) hiệu ứng báo cáo sai lệch khi suy luận rơi về mô hình nền dự phòng (\textit{fallback}) nhưng vẫn vượt qua kiểm tra tích hợp liên tục; (iii) suy giảm độ tin cậy tại ngưỡng vận hành cố định dưới tác động nén mạng xã hội; và (iv) rủi ro tự chủ không kiểm soát nếu giao quyền cập nhật trọng số sản xuất trực tiếp cho tác nhân học máy hoặc mô hình ngôn ngữ lớn.
+
+Để khắc phục, hệ thống \textbf{DeepTrace} đề xuất kiến trúc \textbf{Agentic MLOps Khép kín có Ràng buộc An toàn} (\textit{Bounded Hybrid Deterministic-Agentic MLOps}), kết hợp chu trình tự thích nghi \textit{Cảm nhận -- Lập kế hoạch -- Thực thi -- Kiểm chứng -- Quản trị} với tầng Cổng An toàn Tất định không thể vượt qua.
+
+\subsection{Mô hình hóa Toán học}
+\label{subsec:agentic-formalization}
+
+Hệ thống Agentic MLOps được hình thức hóa bằng bộ sáu thành phần:
+\begin{equation}
+\mathcal{M}_{\text{Agentic}} = \langle \mathcal{O}, \mathcal{S}, \mathcal{M}, \Pi, \mathcal{T}, \mathcal{G} \rangle
+\end{equation}
+trong đó:
+\begin{itemize}
+    \item $\mathcal{O}$ là \textbf{Không gian Quan sát}, tổng hợp véc-tơ trạng thái $o_t$ từ: kiểm toán sức khỏe 4 luồng (\texttt{general}, \texttt{human}, \texttt{audio}, \texttt{short\_video}) kèm trạng thái trọng số tùy chỉnh và nguồn gốc dữ liệu; tóm tắt kho dữ liệu có phiên bản \texttt{corpus\_summary.json}; báo cáo cổng thăng hạng trên tập giữ kín \texttt{test\_locked}; trạng thái hạn mức GPU Kaggle và hàng đợi phản hồi chuyên gia (\texttt{/dfagent}).
+    \item $\mathcal{S} = \{\texttt{HEALTHY}, \texttt{DEGRADED}, \texttt{COOLDOWN}, \texttt{HOLD}, \texttt{PROMOTED}, \texttt{ROLLBACK\_READY}\}$ là \textbf{Không gian Trạng thái Vận hành}.
+    \item $\mathcal{M}$ là \textbf{Bộ nhớ Dùng chung \& Kho Hiện vật Phiên bản}, bao gồm nhật ký JSON/JSONL được kiểm soát phiên bản, kho trọng số trên Hugging Face Hub thuộc không gian \texttt{ThangCao/*}, bản sao lưu Google Drive và vùng đệm khôi phục nguyên tử \texttt{\_previous\_release}.
+    \item $\Pi: \mathcal{O} \to \mathcal{A}_{\text{bounded}}$ là \textbf{Chính sách Lập kế hoạch Có Ràng buộc} (hiện thực tại \texttt{scripts/agentic\_mlops\_planner.py}), ánh xạ quan sát $o_t$ thành kế hoạch hành động có cấu trúc kèm mã băm toàn vẹn \texttt{plan\_sha256} và siêu tham số bị kẹp biên cứng:
+    \begin{align}
+        \text{epochs}_t &= \operatorname{clip}\!\big(e_{\text{prop}}(o_t),\, 2,\, 6\big), \\
+        \text{batch\_size}_t &= \arg\min_{b \in \{8,\,16,\,32\}} \big|b - b_{\text{prop}}(o_t)\big|, \\
+        p^{\text{SBI}}_t &= \operatorname{clip}\!\big(p_{\text{prop}}(o_t),\, 0.10,\, 0.35\big).
+    \end{align}
+    Ngoài ra, chính sách $\Pi$ xếp hạng ưu tiên thu thập dữ liệu theo thứ tự tăng dần số lượng mẫu của 5 nhóm bối cảnh người Việt (\texttt{vn\_occlusion\_glasses\_mask}, \texttt{vn\_street\_outdoor}, \texttt{vn\_id\_official}, \texttt{vn\_mature\_aging}, \texttt{vn\_selfie\_lifestyle}) để khắc phục mất cân bằng phân bố.
+    \item $\mathcal{T}$ là \textbf{Tập Công cụ Thực thi}, bao gồm GitHub Actions, trình đẩy hạt nhân GPU tự động trên Kaggle miễn phí 30 giờ/tuần (\texttt{dispatch\_kaggle\_gpu\_train.py}), bộ huấn luyện liên tục đa luồng, bộ đồng bộ kết quả \texttt{sync\_kaggle\_results.py} và dịch vụ cập nhật/khôi phục nguyên tử tại \texttt{colab\_routes.py}.
+    \item $\mathcal{G}$ là \textbf{Tầng Cổng An toàn Tất định} gồm 6 bất biến bắt buộc $\mathcal{G}(o_t, a_t) \in \{0, 1\}$: ($\mathcal{G}_1$) tách nhóm theo danh tính/ảnh gốc 70/15/15 với \texttt{train\_test\_overlap = 0}; ($\mathcal{G}_2$) chống trùng lặp \texttt{dataset\_version} và tuân thủ cửa sổ làm nguội GPU $12$ giờ; ($\mathcal{G}_3$) cấm phát hành khi dùng mô hình dự phòng hoặc chỉ có dữ liệu kiểm thử khói tổng hợp; ($\mathcal{G}_4$) đạt ngưỡng khóa $\text{ROC-AUC} \ge 0.70$ và $\text{ECE} \le 0.15$ trên tập \texttt{test\_locked}; ($\mathcal{G}_5$) ghim mã commit Hugging Face (\texttt{hf\_revision}) kèm đối chiếu SHA-256 trước khi hoán đổi nguyên tử; và ($\mathcal{G}_6$) yêu cầu phê duyệt của con người (\textit{Human-in-the-Loop}) đối với dữ liệu phản hồi trước khi tái huấn luyện.
+\end{itemize}
+
+\subsection{Phân rã Sáu Tác nhân Chức năng và Lịch Khép kín 24 Giờ}
+\label{subsec:agentic-decomposition}
+
+\begin{table}[htbp]
+\centering
+\caption{Phân rã 6 tác nhân chức năng trong kiến trúc Agentic MLOps của DeepTrace.}
+\label{tab:agentic-roles}
+\small
+\begin{tabular}{@{}p{0.22\linewidth}p{0.31\linewidth}p{0.24\linewidth}p{0.18\linewidth}@{}}
+\toprule
+\textbf{Tác nhân} & \textbf{Mô-đun hiện thực chính} & \textbf{Đầu ra chính} & \textbf{Ràng buộc $\mathcal{G}$} \\
+\midrule
+1. Data Curator \& Leakage Guard & \texttt{training\_corpus\_harvester.py}, \texttt{daily\_pentest\_pipeline.py} & Snapshot phiên bản \texttt{vYYYYMMDD}, \texttt{corpus\_summary.json} & Chia theo gốc 70/15/15, đường dẫn tương đối \\
+2. Meta-Planner \& Orchestrator & \texttt{scripts/agentic\_mlops\_planner.py}, \texttt{gpu\_train\_and\_promote\_general.yml} & \texttt{agentic\_mlops\_plan\_latest.json}, siêu tham số kẹp biên & Kẹp biên cứng, \texttt{cooldown 12h}, bất biến $\mathcal{G}_1,\mathcal{G}_2$ \\
+3. Continual Training \& Calibration & \texttt{dispatch\_kaggle\_gpu\_train.py}, \texttt{kaggle\_gpu\_trainer.py}, \texttt{sync\_kaggle\_results.py} & Trọng số Vision/Human/Audio/Video, Platt calibration & Cách ly bí mật API, kiểm tra SHA \\
+4. Verifier \& Anti-Fallback Auditor & \texttt{eval\_general\_promotion\_gate.py}, \texttt{audit\_benchmark\_health.py} & \texttt{general\_promotion\_gate\_latest.json}, cảnh báo 4 luồng & Chặn \texttt{FALLBACK} \& \texttt{SYNTHETIC\_SMOKE\_ONLY} \\
+5. Release, Staging \& Rollback & \texttt{forensics\_kernel/release\_gate.py}, \texttt{web\_ui/routes/colab\_routes.py} & Hoán đổi nguyên tử, telemetry trên \texttt{/benchmark/} & Ghim \texttt{hf\_revision}, lưu \texttt{\_previous\_release} \\
+6. HITL Feedback \& Governance & \texttt{feedback\_review\_job.yml}, \texttt{/dfagent}, \texttt{training\_digest\_scheduler.yml} & \texttt{latest\_feedback\_review\_job.json}, báo cáo tổng hợp & Bắt buộc duyệt thủ công, ký số toàn vẹn \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Lịch vận hành khép kín 24 giờ (múi giờ UTC+7) đồng bộ giữa thu thập, huấn luyện GPU và kiểm chuẩn 4 luồng.}
+\label{tab:agentic-schedule}
+\small
+\begin{tabular}{@{}llp{0.52\linewidth}@{}}
+\toprule
+\textbf{Khung giờ (UTC+7)} & \textbf{Workflow GitHub Actions} & \textbf{Nhiệm vụ trong chu trình khép kín} \\
+\midrule
+06:30 / 06:35 (T2,4,6) & \texttt{test\_hf\_token.yml}, \texttt{test\_gdrive\_oauth.yml} & Kiểm tra sớm tính hợp lệ của \texttt{HF\_TOKEN} và \texttt{GDRIVE\_REFRESH\_TOKEN} \\
+07:00 hằng ngày & \texttt{threads\_crawler\_data\_ingestion.yml} & Thu thập mẫu mạng xã hội Việt Nam ngoài miền \\
+07:30 \& 19:30 & \texttt{crawl\_training\_corpus.yml} & Đóng gói snapshot không rò rỉ 70/15/15 và đẩy lên HF/Drive \\
+$\sim$07:40 \& 19:40 & \texttt{gpu\_train\_and\_promote\_general.yml} & Meta-Planner lập kế hoạch kẹp biên; đẩy job GPU lên Kaggle \\
+09:30 \& 21:30 & \texttt{sync\_kaggle\_results.yml} & Kéo kết quả và quyết định cổng thăng hạng từ Kaggle về Git \\
+10:30 -- 11:30 & \texttt{daily\_benchmark\_\{general,human\}.yml}, pentest AV & Kiểm chuẩn 4 luồng trên trọng số mới + Audit chống fallback \\
+20:00 hằng ngày & \texttt{threads\_pentest\_job.yml} & Kiểm thử ngoài miền ban tối (\texttt{--mode eval\_only}) \\
+Mỗi 4 giờ & \texttt{feedback\_review\_job.yml} & Phân loại sơ bộ hàng đợi phản hồi chờ người vận hành duyệt \\
+23:30 hằng ngày & \texttt{training\_digest\_scheduler.yml} & Tổng hợp nhật ký huấn luyện và trạng thái 4 luồng cuối ngày \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Giới hạn Phương pháp và Định vị Bảo vệ}
+\label{subsec:agentic-limitations}
+
+Kiến trúc đề xuất định vị rõ ranh giới giữa \textit{tự động hóa thích nghi} và \textit{cổng an toàn tất định}: mọi suy luận từ mô hình ngôn ngữ lớn (nếu bật) chỉ đóng vai trò tham vấn mô tả, tuyệt đối không làm cơ sở nới lỏng ngưỡng kiểm định hay thay thế chứng nhận pháp lý. Khi các luồng âm thanh hoặc video chưa đủ mẫu thực tế ngoài miền đã xác minh nguồn, bộ kiểm toán tự động gắn nhãn \texttt{SYNTHETIC\_SMOKE\_ONLY} nhằm tách bạch số liệu kiểm thử kỹ thuật khỏi bảng kết quả thực nghiệm chính của luận án.

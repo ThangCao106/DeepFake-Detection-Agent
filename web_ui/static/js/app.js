@@ -2634,6 +2634,26 @@ function renderMlopsClosedLoopPanel(mlops, activeParams) {
     if (fbMetaEl) {
         fbMetaEl.textContent = `ReviewJob: ${frj.job_id || 'none'} | pending=${frj.pending_audited || 0} | approved=${frj.approved_ready || 0}`;
     }
+
+    const ap = mlops.agentic_planner || {};
+    const apCfg = ap.planned_config || {};
+    const apCohort = ap.top_priority_cohort || {};
+    const apStatusEl = document.getElementById('mlopsAgenticPlanStatus');
+    const apMetaEl = document.getElementById('mlopsAgenticPlanMeta');
+    if (apStatusEl) {
+        if (!ap.available) {
+            apStatusEl.textContent = 'UNINITIALIZED';
+            apStatusEl.style.color = '#64748b';
+        } else {
+            apStatusEl.textContent = `${ap.should_train ? 'DISPATCH' : 'HOLD'} (ep=${apCfg.epochs ?? '—'}, sbi=${apCfg.sbi_prob ?? '—'})`;
+            apStatusEl.style.color = ap.should_train ? '#166534' : '#4338ca';
+        }
+    }
+    if (apMetaEl) {
+        const cohortStr = apCohort.cohort ? `${apCohort.cohort}(${apCohort.sample_count})` : 'none';
+        const shaStr = ap.plan_sha256 ? ap.plan_sha256.slice(0, 10) : 'none';
+        apMetaEl.textContent = `bs=${apCfg.batch_size ?? '—'} | focus=${cohortStr} | sha=${shaStr}`;
+    }
 }
 
 async function loadAuditReportData(period = 'daily', targetDate = '') {

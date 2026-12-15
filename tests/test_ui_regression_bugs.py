@@ -2107,6 +2107,166 @@ print("FASTAPI_RUNTIME_OK")
         self.assertIn("cron: '0 13 * * *'", (wf_dir / "threads_pentest_job.yml").read_text(encoding="utf-8"))
         self.assertIn("cron: '30 16 * * *'", (wf_dir / "training_digest_scheduler.yml").read_text(encoding="utf-8"))
 
+    def test_31_agentic_mlops_meta_planner_and_thesis_docs(self):
+        """
+        Regression test for Agentic MLOps (Huong 1 + Huong 2, 100% pure stdlib):
+          1. Academic thesis Markdown & LaTeX docs exist with formal tuple M_Agentic, 6 agents, Mermaid, & bounded limits.
+          2. scripts/agentic_mlops_planner.py strictly clamps hyperparameters, ranks smallest cohorts first,
+             enforces Hard Safety Gates (snapshot_ready / zero_leakage / 12h cooldown / HITL), and hashes plan_sha256.
+          3. --sbi-prob propagates safely through dispatch_kaggle_gpu_train.py (valid Python literal compile/exec).
+          4. gpu_train_and_promote_general.yml wires Meta-Planner, passes strict YAML parse, and /benchmark surfaces agentic_planner.
+        """
+        import importlib.util
+        import json
+        import subprocess
+        import sys
+        import tempfile
+        from datetime import datetime, timedelta, timezone
+        from pathlib import Path
+
+        # 1. Academic Thesis Docs
+        md_doc = REPO_ROOT / "docs" / "Agentic_MLOps_Architecture_Thesis_Section.md"
+        tex_doc = REPO_ROOT / "docs" / "agentic_mlops_thesis_section.tex"
+        self.assertTrue(md_doc.is_file(), "Missing Agentic_MLOps_Architecture_Thesis_Section.md")
+        self.assertTrue(tex_doc.is_file(), "Missing agentic_mlops_thesis_section.tex")
+        md_txt = md_doc.read_text(encoding="utf-8")
+        tex_txt = tex_doc.read_text(encoding="utf-8")
+        for token in (r"\mathcal{M}_{\text{Agentic}}", "Data Curator", "Meta-Planner", "flowchart LR", "Bounded"):
+            self.assertIn(token, md_txt)
+        for token in (r"\mathcal{M}_{\text{Agentic}}", r"\begin{table}", r"agentic\_mlops\_planner.py"):
+            self.assertIn(token, tex_txt)
+
+        # 2. Pure-stdlib Meta-Planner behavior
+        planner_path = REPO_ROOT / "scripts" / "agentic_mlops_planner.py"
+        self.assertTrue(planner_path.is_file())
+        spec = importlib.util.spec_from_file_location("agentic_mlops_planner_mod", str(planner_path))
+        planner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(planner)
+
+        hi = planner.clamp_hyperparams(epochs=99, batch_size=24, sbi_prob=0.90)
+        self.assertEqual(hi["epochs"], 6)
+        self.assertIn(hi["batch_size"], (8, 16, 32))
+        self.assertEqual(hi["sbi_prob"], 0.35)
+        self.assertTrue(hi["clamped_adjustments"])
+
+        lo = planner.clamp_hyperparams(epochs=0, batch_size=2, sbi_prob=-0.5)
+        self.assertEqual(lo["epochs"], 2)
+        self.assertEqual(lo["batch_size"], 8)
+        self.assertEqual(lo["sbi_prob"], 0.10)
+
+        ranked = planner.rank_priority_cohorts(
+            {"vn_selfie_lifestyle": 325, "vn_occlusion_glasses_mask": 73, "vn_street_outdoor": 77}
+        )
+        self.assertEqual(ranked[0]["cohort"], "vn_occlusion_glasses_mask")
+        self.assertEqual(ranked[-1]["cohort"], "vn_selfie_lifestyle")
+
+        with tempfile.TemporaryDirectory(prefix="agentic_planner_test_") as td:
+            root = Path(td)
+            (root / "report_colab" / "corpus").mkdir(parents=True)
+            (root / "report_colab" / "promotion_gate").mkdir(parents=True)
+            (root / "report_colab" / "feedback_reviews").mkdir(parents=True)
+
+            # A. Leaky or unready snapshot MUST block even when force_retrain=True
+            (root / "report_colab" / "corpus" / "corpus_summary.json").write_text(
+                json.dumps({
+                    "dataset_version": "v_test_1",
+                    "snapshot_readiness": {"snapshot_ready": True, "zero_leakage": False},
+                    "cohort_breakdown": {"vn_occlusion_glasses_mask": 73, "vn_selfie_lifestyle": 325},
+                }),
+                encoding="utf-8",
+            )
+            p_leaky = planner.generate_agentic_plan(root, force_retrain=True)
+            self.assertFalse(p_leaky["should_train"])
+            self.assertIn("zero_leakage=false", p_leaky["gate_block_reason"])
+            self.assertEqual(len(p_leaky["plan_sha256"]), 64)
+
+            # B. Zero-leakage ready + active cooldown -> hold unless force_retrain=True
+            now_dt = datetime(2026, 12, 15, 10, 0, 0, tzinfo=timezone.utc)
+            recent_utc = (now_dt - timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            (root / "report_colab" / "corpus" / "corpus_summary.json").write_text(
+                json.dumps({
+                    "dataset_version": "v_test_2",
+                    "snapshot_readiness": {"snapshot_ready": True, "zero_leakage": True},
+                    "cohort_breakdown": {"vn_occlusion_glasses_mask": 73, "vn_selfie_lifestyle": 325},
+                }),
+                encoding="utf-8",
+            )
+            (root / "report_colab" / "promotion_gate" / "kaggle_dispatch_state.json").write_text(
+                json.dumps({"last_dispatched_utc": recent_utc, "last_dataset_version": "v_test_0"}),
+                encoding="utf-8",
+            )
+            p_cd = planner.generate_agentic_plan(root, cooldown_hours=12.0, force_retrain=False, now_utc=now_dt)
+            self.assertFalse(p_cd["should_train"])
+            self.assertIn("QUOTA_COOLDOWN_ACTIVE", p_cd["gate_block_reason"])
+
+            # C. HITL approved feedback bumps epochs & emits INGEST_APPROVED_DFAGENT_FEEDBACK
+            (root / "report_colab" / "promotion_gate" / "general_promotion_gate_latest.json").write_text(
+                json.dumps({
+                    "dataset_version": "v_test_0",
+                    "promotion_approved": False,
+                    "candidate": {"roc_auc": 0.68, "ece": 0.21},
+                }),
+                encoding="utf-8",
+            )
+            (root / "report_colab" / "feedback_reviews" / "latest_feedback_review_job.json").write_text(
+                json.dumps({"job_run_id": "FRJ-TEST", "approved_ready_for_weights": 3}),
+                encoding="utf-8",
+            )
+            p_adapt = planner.generate_agentic_plan(root, cooldown_hours=0.0, force_retrain=False, now_utc=now_dt)
+            self.assertTrue(p_adapt["should_train"])
+            self.assertEqual(p_adapt["planned_config"]["epochs"], 6)
+            self.assertEqual(p_adapt["planned_config"]["sbi_prob"], 0.30)
+            self.assertTrue(any(r["code"] == "INGEST_APPROVED_DFAGENT_FEEDBACK" for r in p_adapt["remediation_actions"]))
+
+            # 3. Kaggle dispatcher --sbi-prob dry-run & valid Python literal compile/exec
+            dry_dir = root / "kaggle_bundle"
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(REPO_ROOT / "scripts" / "dispatch_kaggle_gpu_train.py"),
+                    "--sbi-prob",
+                    "0.25",
+                    "--dry-run-dir",
+                    str(dry_dir),
+                ],
+                cwd=str(REPO_ROOT),
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            staged_py = (dry_dir / "kaggle_gpu_trainer.py").read_text(encoding="utf-8")
+            self.assertIn('"sbi_prob": 0.25', staged_py)
+            ns = {}
+            exec(compile(staged_py, str(dry_dir / "kaggle_gpu_trainer.py"), "exec"), ns)
+            self.assertEqual(ns["DEFAULT_RUN_CONFIG"]["sbi_prob"], 0.25)
+
+        # 4. Workflow wiring + strict YAML parse (when PyYAML available)
+        wf_path = REPO_ROOT / ".github" / "workflows" / "gpu_train_and_promote_general.yml"
+        wf_txt = wf_path.read_text(encoding="utf-8")
+        for tok in ("scripts/agentic_mlops_planner.py", "planned_sbi_prob", "--sbi-prob", "agentic_mlops_plan_latest.json"):
+            self.assertIn(tok, wf_txt)
+        try:
+            import yaml  # type: ignore
+        except ImportError:
+            yaml = None
+        if yaml is not None:
+            parsed = yaml.safe_load(wf_txt)
+            self.assertIsInstance(parsed, dict)
+
+        # 5. Live plan JSON + /benchmark/ aggregator + UI wiring
+        plan_json = REPO_ROOT / "report_colab" / "promotion_gate" / "agentic_mlops_plan_latest.json"
+        self.assertTrue(plan_json.is_file())
+        if str(REPO_ROOT) not in sys.path:
+            sys.path.insert(0, str(REPO_ROOT))
+        from web_ui.benchmark_aggregator import build_mlops_closed_loop_telemetry
+
+        mlops = build_mlops_closed_loop_telemetry()
+        ap = mlops.get("agentic_planner") or {}
+        self.assertTrue(ap.get("available"))
+        self.assertEqual(len(ap.get("plan_sha256") or ""), 64)
+        self.assertIn("mlopsAgenticPlanStatus", (REPO_ROOT / "web_ui" / "templates" / "partials" / "benchmark_hub_body.html").read_text(encoding="utf-8"))
+        self.assertIn("mlopsAgenticPlanStatus", (REPO_ROOT / "web_ui" / "static" / "js" / "app.js").read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
