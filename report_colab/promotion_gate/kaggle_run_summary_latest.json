@@ -1,0 +1,16 @@
+{
+  "synced_at_utc": "2026-12-16T07:07:12Z",
+  "kernel_ref": "thangcao106/deeptrace-gpu-autotrainer",
+  "kaggle_status": "thangcao106/deeptrace-gpu-autotrainer has status \"KernelWorkerStatus.ERROR\"",
+  "download_timed_out": false,
+  "error_tail": "Traceback (most recent call last):\n  File \"/kaggle/src/script.py\", line 354, in _run_with_traceback_log\n    return int(main())\n               ~~~~^^\n  File \"/kaggle/src/script.py\", line 204, in main\n    _run_step(\n    ~~~~~~~~~^\n        [\n        ^\n    ...<14 lines>...\n        check=True,\n        ^^^^^^^^^^^\n    )\n    ^\n  File \"/kaggle/src/script.py\", line 161, in _run_step\n    raise RuntimeError(f\"Step failed (rc={res.returncode}): {' '.join(cmd)}\")\nRuntimeError: Step failed (rc=1): /usr/bin/python3 colab_training/train_threads_continual.py --epochs 5 --batch-size 16 --sbi-prob 0.3 --min-auc 0.7 --max-ece 0.15",
+  "summary": {},
+  "gate_updated": false,
+  "production_release": {
+    "checked": true,
+    "http_status": 200,
+    "active_model_sha256": "",
+    "rollback_available": false,
+    "status": "SUCCESS"
+  }
+}
