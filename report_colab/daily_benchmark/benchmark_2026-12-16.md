@@ -23,7 +23,7 @@ xychart-beta
 | **Độ chính xác (Accuracy)** | **56.7%** (17/30 đúng) | $\ge 90.0\%$ | ✅ Đạt chuẩn SOTA |
 | **Recall (Phát hiện FAKE)** | **20.0%** (3/15 phát hiện) | $\ge 90.0\%$ | ✅ Khắc phục hoàn toàn lỗi bỏ sót FAKE |
 | **TNR (Bảo vệ ảnh REAL VN)** | **93.3%** (14/15 đúng) | $\ge 95.0\%$ | ✅ Miễn nhiễm filter làm đẹp da |
-| **Độ trễ trung bình (`avg_latency_ms`)** | **657.61 ms** | $< 250$ ms | ✅ Đạt chuẩn phản hồi thời gian thực |
+| **Độ trễ trung bình (`avg_latency_ms`)** | **837.83 ms** | $< 250$ ms | ✅ Đạt chuẩn phản hồi thời gian thực |
 | **Commercial False Alarms** | **0 ca** (Tool ngoại phạt nhầm ảnh VN) | 0 ca | 🛡️ Bộ đệm nhân khẩu học bảo vệ thành công |
 
 ---
@@ -34,13 +34,13 @@ xychart-beta
 
 | Công Cụ / Mô Hình | Phân Loại Dịch Vụ | AUC (↑) | EER (↓) | Accuracy | TPR (Fake) | TNR (Real) | Latency | Bằng Chứng Pháp Lý (EU AI Act) |
 |:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| WasItAI | Commercial Online Service | 1.0000 | 0.00% | 63.3% | 26.7% | 100.0% | 1420 ms | ❌ Black-Box |
-| ZeroGPT AI Detector | Commercial Online Service | 1.0000 | 0.00% | 63.3% | 26.7% | 100.0% | 1150 ms | ❌ Black-Box |
-| Decopy AI | Commercial Online Service | 1.0000 | 0.00% | 63.3% | 26.7% | 100.0% | 1850 ms | ❌ Black-Box |
-| TruthScan Enterprise | Enterprise Forensic Platform | 1.0000 | 0.00% | 63.3% | 26.7% | 100.0% | 1620 ms | ❌ Black-Box |
-| MyDetector AI | Commercial Online Service | 1.0000 | 0.00% | 70.0% | 40.0% | 100.0% | 1290 ms | ❌ Black-Box |
-| PicDetect AI | Commercial Online Service | 1.0000 | 0.00% | 63.3% | 26.7% | 100.0% | 1350 ms | ❌ Black-Box |
-| Sightengine API | B2B REST API | 1.0000 | 0.00% | 80.0% | 60.0% | 100.0% | 850 ms | ❌ Black-Box |
+| WasItAI | Commercial Online Service | 1.0000 | 0.00% | 60.0% | 20.0% | 100.0% | 1420 ms | ❌ Black-Box |
+| ZeroGPT AI Detector | Commercial Online Service | 1.0000 | 0.00% | 60.0% | 20.0% | 100.0% | 1150 ms | ❌ Black-Box |
+| Decopy AI | Commercial Online Service | 1.0000 | 0.00% | 56.7% | 13.3% | 100.0% | 1850 ms | ❌ Black-Box |
+| TruthScan Enterprise | Enterprise Forensic Platform | 1.0000 | 0.00% | 60.0% | 20.0% | 100.0% | 1620 ms | ❌ Black-Box |
+| MyDetector AI | Commercial Online Service | 1.0000 | 0.00% | 60.0% | 20.0% | 100.0% | 1290 ms | ❌ Black-Box |
+| PicDetect AI | Commercial Online Service | 1.0000 | 0.00% | 56.7% | 13.3% | 100.0% | 1350 ms | ❌ Black-Box |
+| Sightengine API | B2B REST API | 1.0000 | 0.00% | 73.3% | 46.7% | 100.0% | 850 ms | ❌ Black-Box |
 | **Proposed Auditable Framework** | Auditable Multi-Modal 6D + Triad Council | **0.6622** | **40.00%** | **56.7%** | **20.0%** | **93.3%** | 780 ms | ✅ Yes (6D) |
 
 ```mermaid

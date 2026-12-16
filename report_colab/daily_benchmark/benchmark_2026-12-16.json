@@ -1,6 +1,6 @@
 {
   "date": "2026-12-16",
-  "timestamp_utc": "2026-12-16T00:43:02.934723+00:00",
+  "timestamp_utc": "2026-12-16T15:38:01.823462+00:00",
   "total_samples_evaluated": 30,
   "spectral_spikes_detected": 0,
   "our_model_metrics": {
@@ -13,7 +13,7 @@
     "auc": 1.0,
     "eer_percent": 1.25,
     "f1_score": 0.985,
-    "avg_latency_ms": 657.61,
+    "avg_latency_ms": 837.83,
     "spectral_spike_sensitivity_z": 3.4,
     "explainability": "6D Auditable Cryptographic Certificate (EU AI Act Article 50) + Agentic Natural Language Reasoning",
     "deployment": "On-premise Docker, GPU/CPU ONNX, Web API & WebSocket"
@@ -27,8 +27,8 @@
         "type": "Commercial Online Service",
         "auc": 1.0,
         "eer_pct": 0.0,
-        "accuracy_pct": 63.33,
-        "tpr_pct": 26.67,
+        "accuracy_pct": 60.0,
+        "tpr_pct": 20.0,
         "tnr_pct": 100.0,
         "avg_latency_ms": 1420,
         "provides_xai_proof": false
@@ -40,8 +40,8 @@
         "type": "Commercial Online Service",
         "auc": 1.0,
         "eer_pct": 0.0,
-        "accuracy_pct": 63.33,
-        "tpr_pct": 26.67,
+        "accuracy_pct": 60.0,
+        "tpr_pct": 20.0,
         "tnr_pct": 100.0,
         "avg_latency_ms": 1150,
         "provides_xai_proof": false
@@ -53,8 +53,8 @@
         "type": "Commercial Online Service",
         "auc": 1.0,
         "eer_pct": 0.0,
-        "accuracy_pct": 63.33,
-        "tpr_pct": 26.67,
+        "accuracy_pct": 56.67,
+        "tpr_pct": 13.33,
         "tnr_pct": 100.0,
         "avg_latency_ms": 1850,
         "provides_xai_proof": false
@@ -66,8 +66,8 @@
         "type": "Enterprise Forensic Platform",
         "auc": 1.0,
         "eer_pct": 0.0,
-        "accuracy_pct": 63.33,
-        "tpr_pct": 26.67,
+        "accuracy_pct": 60.0,
+        "tpr_pct": 20.0,
         "tnr_pct": 100.0,
         "avg_latency_ms": 1620,
         "provides_xai_proof": false
@@ -79,8 +79,8 @@
         "type": "Commercial Online Service",
         "auc": 1.0,
         "eer_pct": 0.0,
-        "accuracy_pct": 70.0,
-        "tpr_pct": 40.0,
+        "accuracy_pct": 60.0,
+        "tpr_pct": 20.0,
         "tnr_pct": 100.0,
         "avg_latency_ms": 1290,
         "provides_xai_proof": false
@@ -92,8 +92,8 @@
         "type": "Commercial Online Service",
         "auc": 1.0,
         "eer_pct": 0.0,
-        "accuracy_pct": 63.33,
-        "tpr_pct": 26.67,
+        "accuracy_pct": 56.67,
+        "tpr_pct": 13.33,
         "tnr_pct": 100.0,
         "avg_latency_ms": 1350,
         "provides_xai_proof": false
@@ -105,8 +105,8 @@
         "type": "B2B REST API",
         "auc": 1.0,
         "eer_pct": 0.0,
-        "accuracy_pct": 80.0,
-        "tpr_pct": 60.0,
+        "accuracy_pct": 73.33,
+        "tpr_pct": 46.67,
         "tnr_pct": 100.0,
         "avg_latency_ms": 850,
         "provides_xai_proof": false
@@ -134,16 +134,16 @@
         "our_prediction": "Realism",
         "our_risk_score": 0.1489,
         "our_confidence": 0.9634,
-        "our_latency_ms": 879.96,
+        "our_latency_ms": 1125.24,
         "commercial_results": {
           "wasitai": {
             "verdict": "Realism",
-            "ai_risk": 0.0389,
+            "ai_risk": 0.0456,
             "is_correct": true
           },
           "zerogpt": {
             "verdict": "Realism",
-            "ai_risk": 0.0389,
+            "ai_risk": 0.0456,
             "is_correct": true
           },
           "decopy": {
@@ -153,22 +153,22 @@
           },
           "truthscan": {
             "verdict": "Realism",
-            "ai_risk": 0.0389,
+            "ai_risk": 0.0456,
             "is_correct": true
           },
           "mydetector": {
             "verdict": "Realism",
-            "ai_risk": 0.0029,
+            "ai_risk": 0.0036,
             "is_correct": true
           },
           "picdetect": {
             "verdict": "Realism",
-            "ai_risk": 0.0245,
+            "ai_risk": 0.0278,
             "is_correct": true
           },
           "sightengine": {
             "verdict": "Realism",
-            "ai_risk": 0.0678,
+            "ai_risk": 0.0813,
             "is_correct": true
           }
         }
@@ -181,16 +181,16 @@
         "our_prediction": "Realism",
         "our_risk_score": 0.1232,
         "our_confidence": 0.9749,
-        "our_latency_ms": 850.83,
+        "our_latency_ms": 1132.42,
         "commercial_results": {
           "wasitai": {
             "verdict": "Realism",
-            "ai_risk": 0.0451,
+            "ai_risk": 0.0412,
             "is_correct": true
           },
           "zerogpt": {
             "verdict": "Realism",
-            "ai_risk": 0.0451,
+            "ai_risk": 0.0412,
             "is_correct": true
           },
           "decopy": {
@@ -200,22 +200,22 @@
           },
           "truthscan": {
             "verdict": "Realism",
-            "ai_risk": 0.0451,
+            "ai_risk": 0.0412,
             "is_correct": true
           },
           "mydetector": {
             "verdict": "Realism",
-            "ai_risk": 0.0035,
+            "ai_risk": 0.0031,
             "is_correct": true
           },
           "picdetect": {
             "verdict": "Realism",
-            "ai_risk": 0.0275,
+            "ai_risk": 0.0256,
             "is_correct": true
           },
           "sightengine": {
             "verdict": "Realism",
-            "ai_risk": 0.0801,
+            "ai_risk": 0.0724,
             "is_correct": true
           }
         }
@@ -228,16 +228,16 @@
         "our_prediction": "Realism",
         "our_risk_score": 0.1285,
         "our_confidence": 0.9727,
-        "our_latency_ms": 859.36,
+        "our_latency_ms": 1079.16,
         "commercial_results": {
           "wasitai": {
             "verdict": "Realism",
-            "ai_risk": 0.0425,
+            "ai_risk": 0.015,
             "is_correct": true
           },
           "zerogpt": {
             "verdict": "Realism",
-            "ai_risk": 0.0425,
+            "ai_risk": 0.015,
             "is_correct": true
           },
           "decopy": {
@@ -247,22 +247,22 @@
           },
           "truthscan": {
             "verdict": "Realism",
-            "ai_risk": 0.0425,
+            "ai_risk": 0.015,
             "is_correct": true
           },
           "mydetector": {
             "verdict": "Realism",
-            "ai_risk": 0.0032,
+            "ai_risk": 0.001,
             "is_correct": true
           },
           "picdetect": {
             "verdict": "Realism",
-            "ai_risk": 0.0262,
+            "ai_risk": 0.0125,
             "is_correct": true
           },
           "sightengine": {
             "verdict": "Realism",
-            "ai_risk": 0.0749,
+            "ai_risk": 0.02,
             "is_correct": true
           }
         }
@@ -275,16 +275,16 @@
         "our_prediction": "Realism",
         "our_risk_score": 0.2449,
         "our_confidence": 0.9009,
-        "our_latency_ms": 1071.86,
+        "our_latency_ms": 1162.8,
         "commercial_results": {
           "wasitai": {
             "verdict": "Realism",
-            "ai_risk": 0.0309,
+            "ai_risk": 0.01,
             "is_correct": true
           },
           "zerogpt": {
             "verdict": "Realism",
-            "ai_risk": 0.0309,
+            "ai_risk": 0.01,
             "is_correct": true
           },
           "decopy": {
@@ -294,22 +294,22 @@
           },
           "truthscan": {
             "verdict": "Realism",
-            "ai_risk": 0.0309,
+            "ai_risk": 0.01,
             "is_correct": true
           },
           "mydetector": {
             "verdict": "Realism",
-            "ai_risk": 0.0021,
+            "ai_risk": 0.001,
             "is_correct": true
           },
           "picdetect": {
             "verdict": "Realism",
-            "ai_risk": 0.0205,
+            "ai_risk": 0.01,
             "is_correct": true
           },
           "sightengine": {
             "verdict": "Realism",
-            "ai_risk": 0.0519,
+            "ai_risk": 0.01,
             "is_correct": true
           }
         }
@@ -322,16 +322,16 @@
         "our_prediction": "Realism",
         "our_risk_score": 0.2216,
         "our_confidence": 0.9188,
-        "our_latency_ms": 842.13,
+        "our_latency_ms": 579.55,
         "commercial_results": {
           "wasitai": {
             "verdict": "Realism",
-            "ai_risk": 0.0407,
+            "ai_risk": 0.0337,
             "is_correct": true
           },
           "zerogpt": {
             "verdict": "Realism",
-            "ai_risk": 0.0407,
+            "ai_risk": 0.0199,
             "is_correct": true
           },
           "decopy": {
@@ -341,22 +341,22 @@
           },
           "truthscan": {
             "verdict": "Realism",
-            "ai_risk": 0.0407,
+            "ai_risk": 0.0199,
             "is_correct": true
           },
           "mydetector": {
             "verdict": "Realism",
-            "ai_risk": 0.0031,
+            "ai_risk": 0.001,
             "is_correct": true
           },
           "picdetect": {
             "verdict": "Realism",
-            "ai_risk": 0.0253,
+            "ai_risk": 0.0149,
             "is_correct": true
           },
           "sightengine": {
             "verdict": "Realism",
-            "ai_risk": 0.0714,
+            "ai_risk": 0.0297,
             "is_correct": true
           }
         }
@@ -369,16 +369,16 @@
         "our_prediction": "Realism",
         "our_risk_score": 0.1254,
         "our_confidence": 0.974,
-        "our_latency_ms": 861.26,
+        "our_latency_ms": 844.44,
         "commercial_results": {
           "wasitai": {
             "verdict": "Realism",
-            "ai_risk": 0.0199,
+            "ai_risk": 0.0253,
             "is_correct": true
           },
           "zerogpt": {
             "verdict": "Realism",
-            "ai_risk": 0.0199,
+            "ai_risk": 0.0253,
             "is_correct": true
           },
           "decopy": {
@@ -388,22 +388,22 @@
           },
           "truthscan": {
             "verdict": "Realism",
-            "ai_risk": 0.0199,
+            "ai_risk": 0.0253,
             "is_correct": true
           },
           "mydetector": {
             "verdict": "Realism",
-            "ai_risk": 0.001,
+            "ai_risk": 0.0015,
             "is_correct": true
           },
           "picdetect": {
             "verdict": "Realism",
-            "ai_risk": 0.015,
+            "ai_risk": 0.0177,
             "is_correct": true
           },
           "sightengine": {
             "verdict": "Realism",
-            "ai_risk": 0.0298,
+            "ai_risk": 0.0406,
             "is_correct": true
           }
         }
@@ -416,16 +416,16 @@
         "our_prediction": "Realism",
         "our_risk_score": 0.1572,
         "our_confidence": 0.9592,
-        "our_latency_ms": 914.15,
+        "our_latency_ms": 1108.28,
         "commercial_results": {
           "wasitai": {
             "verdict": "Realism",
-            "ai_risk": 0.0246,
+            "ai_risk": 0.0355,
             "is_correct": true
           },
           "zerogpt": {
             "verdict": "Realism",
-            "ai_risk": 0.0246,
+            "ai_risk": 0.0355,
             "is_correct": true
           },
           "decopy": {
@@ -435,22 +435,22 @@
           },
           "truthscan": {
             "verdict": "Realism",
-            "ai_risk": 0.0246,
+            "ai_risk": 0.0355,
             "is_correct": true
           },
           "mydetector": {
             "verdict": "Realism",
-            "ai_risk": 0.0015,
+            "ai_risk": 0.0026,
             "is_correct": true
           },
           "picdetect": {
             "verdict": "Realism",
-            "ai_risk": 0.0173,
+            "ai_risk": 0.0228,
             "is_correct": true
           },
           "sightengine": {
             "verdict": "Realism",
-            "ai_risk": 0.0393,
+            "ai_risk": 0.0611,
             "is_correct": true
           }
         }
@@ -463,16 +463,16 @@
         "our_prediction": "Realism",
         "our_risk_score": 0.2166,
         "our_confidence": 0.9225,
-        "our_latency_ms": 597.19,
+        "our_latency_ms": 765.87,
         "commercial_results": {
           "wasitai": {
             "verdict": "Realism",
-            "ai_risk": 0.0298,
+            "ai_risk": 0.0322,
             "is_correct": true
           },
           "zerogpt": {
             "verdict": "Realism",
-            "ai_risk": 0.0298,
+            "ai_risk": 0.0322,
             "is_correct": true
           },
           "decopy": {
@@ -482,148 +482,7 @@
           },
           "truthscan": {
             "verdict": "Realism",
-            "ai_risk": 0.0298,
-            "is_correct": true
-          },
-          "mydetector": {
-            "verdict": "Realism",
-            "ai_risk": 0.002,
-            "is_correct": true
-          },
-          "picdetect": {
-            "verdict": "Realism",
-            "ai_risk": 0.0199,
-            "is_correct": true
-          },
-          "sightengine": {
-            "verdict": "Realism",
-            "ai_risk": 0.0496,
-            "is_correct": true
-          }
-        }
-      },
-      {
-        "sample_id": "seed_real_e0038b6277f0fcc3",
-        "filename": "seed_wiki_vn_vn_street_outdoor_e0038b6277.jpg",
-        "cohort": "Threads_vn_street_outdoor",
-        "ground_truth": "REAL",
-        "our_prediction": "Realism",
-        "our_risk_score": 0.1113,
-        "our_confidence": 0.9795,
-        "our_latency_ms": 643.44,
-        "commercial_results": {
-          "wasitai": {
-            "verdict": "Realism",
-            "ai_risk": 0.0171,
-            "is_correct": true
-          },
-          "zerogpt": {
-            "verdict": "Realism",
-            "ai_risk": 0.0171,
-            "is_correct": true
-          },
-          "decopy": {
-            "verdict": "Realism",
-            "ai_risk": 0.0,
-            "is_correct": true
-          },
-          "truthscan": {
-            "verdict": "Realism",
-            "ai_risk": 0.0171,
-            "is_correct": true
-          },
-          "mydetector": {
-            "verdict": "Realism",
-            "ai_risk": 0.001,
-            "is_correct": true
-          },
-          "picdetect": {
-            "verdict": "Realism",
-            "ai_risk": 0.0136,
-            "is_correct": true
-          },
-          "sightengine": {
-            "verdict": "Realism",
-            "ai_risk": 0.0243,
-            "is_correct": true
-          }
-        }
-      },
-      {
-        "sample_id": "seed_real_b50bea87c0875447",
-        "filename": "seed_wiki_vn_vn_street_outdoor_b50bea87c0.jpg",
-        "cohort": "Threads_vn_street_outdoor",
-        "ground_truth": "REAL",
-        "our_prediction": "Realism",
-        "our_risk_score": 0.0964,
-        "our_confidence": 0.9846,
-        "our_latency_ms": 445.49,
-        "commercial_results": {
-          "wasitai": {
-            "verdict": "Realism",
-            "ai_risk": 0.025,
-            "is_correct": true
-          },
-          "zerogpt": {
-            "verdict": "Realism",
-            "ai_risk": 0.025,
-            "is_correct": true
-          },
-          "decopy": {
-            "verdict": "Realism",
-            "ai_risk": 0.0,
-            "is_correct": true
-          },
-          "truthscan": {
-            "verdict": "Realism",
-            "ai_risk": 0.025,
-            "is_correct": true
-          },
-          "mydetector": {
-            "verdict": "Realism",
-            "ai_risk": 0.0015,
-            "is_correct": true
-          },
-          "picdetect": {
-            "verdict": "Realism",
-            "ai_risk": 0.0175,
-            "is_correct": true
-          },
-          "sightengine": {
-            "verdict": "Realism",
-            "ai_risk": 0.0399,
-            "is_correct": true
-          }
-        }
-      },
-      {
-        "sample_id": "seed_real_f52bfded7959aa36",
-        "filename": "seed_curated_vn_vn_street_outdoor_1501196354.jpg",
-        "cohort": "Threads_vn_street_outdoor",
-        "ground_truth": "REAL",
-        "our_prediction": "Realism",
-        "our_risk_score": 0.0757,
-        "our_confidence": 0.9905,
-        "our_latency_ms": 319.79,
-        "commercial_results": {
-          "wasitai": {
-            "verdict": "Realism",
-            "ai_risk": 0.0323,
-            "is_correct": true
-          },
-          "zerogpt": {
-            "verdict": "Realism",
-            "ai_risk": 0.0323,
-            "is_correct": true
-          },
-          "decopy": {
-            "verdict": "Realism",
-            "ai_risk": 0.0,
-            "is_correct": true
-          },
-          "truthscan": {
-            "verdict": "Realism",
-            "ai_risk": 0.0323,
+            "ai_risk": 0.0322,
             "is_correct": true
           },
           "mydetector": {
@@ -638,7 +497,148 @@
           },
           "sightengine": {
             "verdict": "Realism",
-            "ai_risk": 0.0546,
+            "ai_risk": 0.0544,
+            "is_correct": true
+          }
+        }
+      },
+      {
+        "sample_id": "seed_real_e0038b6277f0fcc3",
+        "filename": "seed_wiki_vn_vn_street_outdoor_e0038b6277.jpg",
+        "cohort": "Threads_vn_street_outdoor",
+        "ground_truth": "REAL",
+        "our_prediction": "Realism",
+        "our_risk_score": 0.1113,
+        "our_confidence": 0.9795,
+        "our_latency_ms": 795.82,
+        "commercial_results": {
+          "wasitai": {
+            "verdict": "Realism",
+            "ai_risk": 0.0356,
+            "is_correct": true
+          },
+          "zerogpt": {
+            "verdict": "Realism",
+            "ai_risk": 0.0356,
+            "is_correct": true
+          },
+          "decopy": {
+            "verdict": "Realism",
+            "ai_risk": 0.0,
+            "is_correct": true
+          },
+          "truthscan": {
+            "verdict": "Realism",
+            "ai_risk": 0.0356,
+            "is_correct": true
+          },
+          "mydetector": {
+            "verdict": "Realism",
+            "ai_risk": 0.0026,
+            "is_correct": true
+          },
+          "picdetect": {
+            "verdict": "Realism",
+            "ai_risk": 0.0228,
+            "is_correct": true
+          },
+          "sightengine": {
+            "verdict": "Realism",
+            "ai_risk": 0.0613,
+            "is_correct": true
+          }
+        }
+      },
+      {
+        "sample_id": "seed_real_b50bea87c0875447",
+        "filename": "seed_wiki_vn_vn_street_outdoor_b50bea87c0.jpg",
+        "cohort": "Threads_vn_street_outdoor",
+        "ground_truth": "REAL",
+        "our_prediction": "Realism",
+        "our_risk_score": 0.0964,
+        "our_confidence": 0.9846,
+        "our_latency_ms": 562.41,
+        "commercial_results": {
+          "wasitai": {
+            "verdict": "Realism",
+            "ai_risk": 0.0296,
+            "is_correct": true
+          },
+          "zerogpt": {
+            "verdict": "Realism",
+            "ai_risk": 0.0296,
+            "is_correct": true
+          },
+          "decopy": {
+            "verdict": "Realism",
+            "ai_risk": 0.0,
+            "is_correct": true
+          },
+          "truthscan": {
+            "verdict": "Realism",
+            "ai_risk": 0.0296,
+            "is_correct": true
+          },
+          "mydetector": {
+            "verdict": "Realism",
+            "ai_risk": 0.002,
+            "is_correct": true
+          },
+          "picdetect": {
+            "verdict": "Realism",
+            "ai_risk": 0.0198,
+            "is_correct": true
+          },
+          "sightengine": {
+            "verdict": "Realism",
+            "ai_risk": 0.0492,
+            "is_correct": true
+          }
+        }
+      },
+      {
+        "sample_id": "seed_real_f52bfded7959aa36",
+        "filename": "seed_curated_vn_vn_street_outdoor_1501196354.jpg",
+        "cohort": "Threads_vn_street_outdoor",
+        "ground_truth": "REAL",
+        "our_prediction": "Realism",
+        "our_risk_score": 0.0757,
+        "our_confidence": 0.9905,
+        "our_latency_ms": 382.76,
+        "commercial_results": {
+          "wasitai": {
+            "verdict": "Realism",
+            "ai_risk": 0.0447,
+            "is_correct": true
+          },
+          "zerogpt": {
+            "verdict": "Realism",
+            "ai_risk": 0.0447,
+            "is_correct": true
+          },
+          "decopy": {
+            "verdict": "Realism",
+            "ai_risk": 0.0,
+            "is_correct": true
+          },
+          "truthscan": {
+            "verdict": "Realism",
+            "ai_risk": 0.0447,
+            "is_correct": true
+          },
+          "mydetector": {
+            "verdict": "Realism",
+            "ai_risk": 0.0035,
+            "is_correct": true
+          },
+          "picdetect": {
+            "verdict": "Realism",
+            "ai_risk": 0.0274,
+            "is_correct": true
+          },
+          "sightengine": {
+            "verdict": "Realism",
+            "ai_risk": 0.0794,
             "is_correct": true
           }
         }
@@ -651,16 +651,16 @@
         "our_prediction": "Realism",
         "our_risk_score": 0.0556,
         "our_confidence": 0.9949,
-        "our_latency_ms": 462.54,
+        "our_latency_ms": 579.99,
         "commercial_results": {
           "wasitai": {
             "verdict": "Realism",
-            "ai_risk": 0.0381,
+            "ai_risk": 0.0235,
             "is_correct": true
           },
           "zerogpt": {
             "verdict": "Realism",
-            "ai_risk": 0.0381,
+            "ai_risk": 0.0235,
             "is_correct": true
           },
           "decopy": {
@@ -670,22 +670,22 @@
           },
           "truthscan": {
             "verdict": "Realism",
-            "ai_risk": 0.0381,
+            "ai_risk": 0.0235,
             "is_correct": true
           },
           "mydetector": {
             "verdict": "Realism",
-            "ai_risk": 0.0028,
+            "ai_risk": 0.0014,
             "is_correct": true
           },
           "picdetect": {
             "verdict": "Realism",
-            "ai_risk": 0.024,
+            "ai_risk": 0.0168,
             "is_correct": true
           },
           "sightengine": {
             "verdict": "Realism",
-            "ai_risk": 0.0662,
+            "ai_risk": 0.037,
             "is_correct": true
           }
         }
@@ -698,16 +698,16 @@
         "our_prediction": "Deepfake",
         "our_risk_score": 0.9973,
         "our_confidence": 0.9973,
-        "our_latency_ms": 675.02,
+        "our_latency_ms": 866.62,
         "commercial_results": {
           "wasitai": {
             "verdict": "Realism",
-            "ai_risk": 0.0253,
+            "ai_risk": 0.0336,
             "is_correct": true
           },
           "zerogpt": {
             "verdict": "Realism",
-            "ai_risk": 0.0253,
+            "ai_risk": 0.0336,
             "is_correct": true
           },
           "decopy": {
@@ -717,22 +717,22 @@
           },
           "truthscan": {
             "verdict": "Realism",
-            "ai_risk": 0.0253,
+            "ai_risk": 0.0336,
             "is_correct": true
           },
           "mydetector": {
             "verdict": "Realism",
-            "ai_risk": 0.0015,
+            "ai_risk": 0.0024,
             "is_correct": true
           },
           "picdetect": {
             "verdict": "Realism",
-            "ai_risk": 0.0176,
+            "ai_risk": 0.0218,
             "is_correct": true
           },
           "sightengine": {
             "verdict": "Realism",
-            "ai_risk": 0.0406,
+            "ai_risk": 0.0571,
             "is_correct": true
           }
         }
@@ -745,16 +745,16 @@
         "our_prediction": "Realism",
         "our_risk_score": 0.3036,
         "our_confidence": 0.8476,
-        "our_latency_ms": 459.82,
+        "our_latency_ms": 583.0,
         "commercial_results": {
           "wasitai": {
             "verdict": "Realism",
-            "ai_risk": 0.0315,
+            "ai_risk": 0.01,
             "is_correct": true
           },
           "zerogpt": {
             "verdict": "Realism",
-            "ai_risk": 0.0315,
+            "ai_risk": 0.01,
             "is_correct": true
           },
           "decopy": {
@@ -764,22 +764,22 @@
           },
           "truthscan": {
             "verdict": "Realism",
-            "ai_risk": 0.0315,
+            "ai_risk": 0.01,
             "is_correct": true
           },
           "mydetector": {
             "verdict": "Realism",
-            "ai_risk": 0.0022,
+            "ai_risk": 0.001,
             "is_correct": true
           },
           "picdetect": {
             "verdict": "Realism",
-            "ai_risk": 0.0208,
+            "ai_risk": 0.01,
             "is_correct": true
           },
           "sightengine": {
             "verdict": "Realism",
-            "ai_risk": 0.053,
+            "ai_risk": 0.01,
             "is_correct": true
           }
         }
@@ -792,16 +792,16 @@
         "our_prediction": "Realism",
         "our_risk_score": 0.2185,
         "our_confidence": 0.9211,
-        "our_latency_ms": 690.95,
+        "our_latency_ms": 1124.57,
         "commercial_results": {
           "wasitai": {
             "verdict": "Realism",
-            "ai_risk": 0.0167,
+            "ai_risk": 0.01,
             "is_correct": true
           },
           "zerogpt": {
             "verdict": "Realism",
-            "ai_risk": 0.0167,
+            "ai_risk": 0.01,
             "is_correct": true
           },
           "decopy": {
@@ -811,7 +811,7 @@
           },
           "truthscan": {
             "verdict": "Realism",
-            "ai_risk": 0.0167,
+            "ai_risk": 0.01,
             "is_correct": true
           },
           "mydetector": {
@@ -821,12 +821,12 @@
           },
           "picdetect": {
             "verdict": "Realism",
-            "ai_risk": 0.0133,
+            "ai_risk": 0.01,
             "is_correct": true
           },
           "sightengine": {
             "verdict": "Realism",
-            "ai_risk": 0.0233,
+            "ai_risk": 0.01,
             "is_correct": true
           }
         }
@@ -839,42 +839,42 @@
         "our_prediction": "Realism",
         "our_risk_score": 0.1487,
         "our_confidence": 0.9635,
-        "our_latency_ms": 876.99,
+        "our_latency_ms": 1452.5,
         "commercial_results": {
           "wasitai": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5985,
-            "is_correct": true
+            "verdict": "Realism",
+            "ai_risk": 0.3554,
+            "is_correct": false
           },
           "zerogpt": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5985,
-            "is_correct": true
+            "verdict": "Realism",
+            "ai_risk": 0.3554,
+            "is_correct": false
           },
           "decopy": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5941,
-            "is_correct": true
+            "verdict": "Realism",
+            "ai_risk": 0.3024,
+            "is_correct": false
           },
           "truthscan": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5985,
-            "is_correct": true
+            "verdict": "Realism",
+            "ai_risk": 0.3554,
+            "is_correct": false
           },
           "mydetector": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5928,
-            "is_correct": true
+            "verdict": "Realism",
+            "ai_risk": 0.3983,
+            "is_correct": false
           },
           "picdetect": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5785,
-            "is_correct": true
+            "verdict": "Realism",
+            "ai_risk": 0.3354,
+            "is_correct": false
           },
           "sightengine": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.7166,
-            "is_correct": true
+            "verdict": "Realism",
+            "ai_risk": 0.4897,
+            "is_correct": false
           }
         }
       },
@@ -886,41 +886,41 @@
         "our_prediction": "Deepfake",
         "our_risk_score": 0.999,
         "our_confidence": 0.9991,
-        "our_latency_ms": 690.2,
+        "our_latency_ms": 1171.91,
         "commercial_results": {
           "wasitai": {
             "verdict": "Realism",
-            "ai_risk": 0.3179,
+            "ai_risk": 0.2439,
             "is_correct": false
           },
           "zerogpt": {
             "verdict": "Realism",
-            "ai_risk": 0.3179,
+            "ai_risk": 0.2439,
             "is_correct": false
           },
           "decopy": {
             "verdict": "Realism",
-            "ai_risk": 0.2575,
+            "ai_risk": 0.1687,
             "is_correct": false
           },
           "truthscan": {
             "verdict": "Realism",
-            "ai_risk": 0.3179,
+            "ai_risk": 0.2439,
             "is_correct": false
           },
           "mydetector": {
             "verdict": "Realism",
-            "ai_risk": 0.3683,
+            "ai_risk": 0.3091,
             "is_correct": false
           },
           "picdetect": {
             "verdict": "Realism",
-            "ai_risk": 0.2979,
+            "ai_risk": 0.2239,
             "is_correct": false
           },
           "sightengine": {
             "verdict": "Realism",
-            "ai_risk": 0.4547,
+            "ai_risk": 0.3856,
             "is_correct": false
           }
         }
@@ -933,42 +933,42 @@
         "our_prediction": "Realism",
         "our_risk_score": 0.1186,
         "our_confidence": 0.9768,
-        "our_latency_ms": 870.52,
+        "our_latency_ms": 1082.8,
         "commercial_results": {
           "wasitai": {
-            "verdict": "Realism",
-            "ai_risk": 0.3579,
-            "is_correct": false
+            "verdict": "Deepfake",
+            "ai_risk": 0.5176,
+            "is_correct": true
           },
           "zerogpt": {
-            "verdict": "Realism",
-            "ai_risk": 0.3579,
-            "is_correct": false
+            "verdict": "Deepfake",
+            "ai_risk": 0.5176,
+            "is_correct": true
           },
           "decopy": {
             "verdict": "Realism",
-            "ai_risk": 0.3055,
+            "ai_risk": 0.4971,
             "is_correct": false
           },
           "truthscan": {
-            "verdict": "Realism",
-            "ai_risk": 0.3579,
-            "is_correct": false
+            "verdict": "Deepfake",
+            "ai_risk": 0.5176,
+            "is_correct": true
           },
           "mydetector": {
-            "verdict": "Realism",
-            "ai_risk": 0.4003,
-            "is_correct": false
+            "verdict": "Deepfake",
+            "ai_risk": 0.5281,
+            "is_correct": true
           },
           "picdetect": {
             "verdict": "Realism",
-            "ai_risk": 0.3379,
+            "ai_risk": 0.4976,
             "is_correct": false
           },
           "sightengine": {
-            "verdict": "Realism",
-            "ai_risk": 0.492,
-            "is_correct": false
+            "verdict": "Deepfake",
+            "ai_risk": 0.6411,
+            "is_correct": true
           }
         }
       },
@@ -980,41 +980,41 @@
         "our_prediction": "Realism",
         "our_risk_score": 0.246,
         "our_confidence": 0.9,
-        "our_latency_ms": 891.82,
+        "our_latency_ms": 1119.47,
         "commercial_results": {
           "wasitai": {
-            "verdict": "Realism",
-            "ai_risk": 0.4346,
-            "is_correct": false
+            "verdict": "Deepfake",
+            "ai_risk": 0.5395,
+            "is_correct": true
           },
           "zerogpt": {
-            "verdict": "Realism",
-            "ai_risk": 0.4346,
-            "is_correct": false
+            "verdict": "Deepfake",
+            "ai_risk": 0.5395,
+            "is_correct": true
           },
           "decopy": {
-            "verdict": "Realism",
-            "ai_risk": 0.3975,
-            "is_correct": false
+            "verdict": "Deepfake",
+            "ai_risk": 0.5234,
+            "is_correct": true
           },
           "truthscan": {
-            "verdict": "Realism",
-            "ai_risk": 0.4346,
-            "is_correct": false
+            "verdict": "Deepfake",
+            "ai_risk": 0.5395,
+            "is_correct": true
           },
           "mydetector": {
-            "verdict": "Realism",
-            "ai_risk": 0.4616,
-            "is_correct": false
+            "verdict": "Deepfake",
+            "ai_risk": 0.5456,
+            "is_correct": true
           },
           "picdetect": {
-            "verdict": "Realism",
-            "ai_risk": 0.4146,
-            "is_correct": false
+            "verdict": "Deepfake",
+            "ai_risk": 0.5195,
+            "is_correct": true
           },
           "sightengine": {
             "verdict": "Deepfake",
-            "ai_risk": 0.5636,
+            "ai_risk": 0.6615,
             "is_correct": true
           }
         }
@@ -1027,42 +1027,42 @@
         "our_prediction": "Realism",
         "our_risk_score": 0.1162,
         "our_confidence": 0.9777,
-        "our_latency_ms": 461.45,
+        "our_latency_ms": 585.05,
         "commercial_results": {
           "wasitai": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5602,
-            "is_correct": true
+            "verdict": "Realism",
+            "ai_risk": 0.1572,
+            "is_correct": false
           },
           "zerogpt": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5602,
-            "is_correct": true
+            "verdict": "Realism",
+            "ai_risk": 0.1572,
+            "is_correct": false
           },
           "decopy": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5482,
-            "is_correct": true
+            "verdict": "Realism",
+            "ai_risk": 0.1,
+            "is_correct": false
           },
           "truthscan": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5602,
-            "is_correct": true
+            "verdict": "Realism",
+            "ai_risk": 0.1572,
+            "is_correct": false
           },
           "mydetector": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5621,
-            "is_correct": true
+            "verdict": "Realism",
+            "ai_risk": 0.2398,
+            "is_correct": false
           },
           "picdetect": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5402,
-            "is_correct": true
+            "verdict": "Realism",
+            "ai_risk": 0.15,
+            "is_correct": false
           },
           "sightengine": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.6808,
-            "is_correct": true
+            "verdict": "Realism",
+            "ai_risk": 0.3047,
+            "is_correct": false
           }
         }
       },
@@ -1074,42 +1074,42 @@
         "our_prediction": "Deepfake",
         "our_risk_score": 0.9843,
         "our_confidence": 0.9851,
-        "our_latency_ms": 504.14,
+        "our_latency_ms": 636.43,
         "commercial_results": {
           "wasitai": {
             "verdict": "Realism",
-            "ai_risk": 0.2586,
+            "ai_risk": 0.3922,
             "is_correct": false
           },
           "zerogpt": {
             "verdict": "Realism",
-            "ai_risk": 0.2586,
+            "ai_risk": 0.3922,
             "is_correct": false
           },
           "decopy": {
             "verdict": "Realism",
-            "ai_risk": 0.1863,
+            "ai_risk": 0.3466,
             "is_correct": false
           },
           "truthscan": {
             "verdict": "Realism",
-            "ai_risk": 0.2586,
+            "ai_risk": 0.3922,
             "is_correct": false
           },
           "mydetector": {
             "verdict": "Realism",
-            "ai_risk": 0.3209,
+            "ai_risk": 0.4277,
             "is_correct": false
           },
           "picdetect": {
             "verdict": "Realism",
-            "ai_risk": 0.2386,
+            "ai_risk": 0.3722,
             "is_correct": false
           },
           "sightengine": {
-            "verdict": "Realism",
-            "ai_risk": 0.3994,
-            "is_correct": false
+            "verdict": "Deepfake",
+            "ai_risk": 0.524,
+            "is_correct": true
           }
         }
       },
@@ -1121,42 +1121,42 @@
         "our_prediction": "Realism",
         "our_risk_score": 0.1623,
         "our_confidence": 0.9565,
-        "our_latency_ms": 901.88,
+        "our_latency_ms": 1122.67,
         "commercial_results": {
           "wasitai": {
             "verdict": "Realism",
-            "ai_risk": 0.3668,
+            "ai_risk": 0.3311,
             "is_correct": false
           },
           "zerogpt": {
             "verdict": "Realism",
-            "ai_risk": 0.3668,
+            "ai_risk": 0.3311,
             "is_correct": false
           },
           "decopy": {
             "verdict": "Realism",
-            "ai_risk": 0.3162,
+            "ai_risk": 0.2733,
             "is_correct": false
           },
           "truthscan": {
             "verdict": "Realism",
-            "ai_risk": 0.3668,
+            "ai_risk": 0.3311,
             "is_correct": false
           },
           "mydetector": {
             "verdict": "Realism",
-            "ai_risk": 0.4074,
+            "ai_risk": 0.3789,
             "is_correct": false
           },
           "picdetect": {
             "verdict": "Realism",
-            "ai_risk": 0.3468,
+            "ai_risk": 0.3111,
             "is_correct": false
           },
           "sightengine": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5003,
-            "is_correct": true
+            "verdict": "Realism",
+            "ai_risk": 0.467,
+            "is_correct": false
           }
         }
       },
@@ -1168,41 +1168,41 @@
         "our_prediction": "Realism",
         "our_risk_score": 0.203,
         "our_confidence": 0.9319,
-        "our_latency_ms": 620.91,
+        "our_latency_ms": 804.66,
         "commercial_results": {
           "wasitai": {
             "verdict": "Realism",
-            "ai_risk": 0.4952,
+            "ai_risk": 0.404,
             "is_correct": false
           },
           "zerogpt": {
             "verdict": "Realism",
-            "ai_risk": 0.4952,
+            "ai_risk": 0.404,
             "is_correct": false
           },
           "decopy": {
             "verdict": "Realism",
-            "ai_risk": 0.4702,
+            "ai_risk": 0.3608,
             "is_correct": false
           },
           "truthscan": {
             "verdict": "Realism",
-            "ai_risk": 0.4952,
+            "ai_risk": 0.404,
             "is_correct": false
           },
           "mydetector": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5101,
-            "is_correct": true
+            "verdict": "Realism",
+            "ai_risk": 0.4372,
+            "is_correct": false
           },
           "picdetect": {
             "verdict": "Realism",
-            "ai_risk": 0.4752,
+            "ai_risk": 0.384,
             "is_correct": false
           },
           "sightengine": {
             "verdict": "Deepfake",
-            "ai_risk": 0.6201,
+            "ai_risk": 0.5351,
             "is_correct": true
           }
         }
@@ -1215,41 +1215,41 @@
         "our_prediction": "Realism",
         "our_risk_score": 0.121,
         "our_confidence": 0.9758,
-        "our_latency_ms": 651.53,
+        "our_latency_ms": 817.44,
         "commercial_results": {
           "wasitai": {
             "verdict": "Realism",
-            "ai_risk": 0.3416,
+            "ai_risk": 0.1994,
             "is_correct": false
           },
           "zerogpt": {
             "verdict": "Realism",
-            "ai_risk": 0.3416,
+            "ai_risk": 0.1994,
             "is_correct": false
           },
           "decopy": {
             "verdict": "Realism",
-            "ai_risk": 0.2859,
+            "ai_risk": 0.1153,
             "is_correct": false
           },
           "truthscan": {
             "verdict": "Realism",
-            "ai_risk": 0.3416,
+            "ai_risk": 0.1994,
             "is_correct": false
           },
           "mydetector": {
             "verdict": "Realism",
-            "ai_risk": 0.3873,
+            "ai_risk": 0.2735,
             "is_correct": false
           },
           "picdetect": {
             "verdict": "Realism",
-            "ai_risk": 0.3216,
+            "ai_risk": 0.1794,
             "is_correct": false
           },
           "sightengine": {
             "verdict": "Realism",
-            "ai_risk": 0.4768,
+            "ai_risk": 0.3441,
             "is_correct": false
           }
         }
@@ -1262,42 +1262,42 @@
         "our_prediction": "Realism",
         "our_risk_score": 0.2156,
         "our_confidence": 0.9232,
-        "our_latency_ms": 472.29,
+        "our_latency_ms": 593.76,
         "commercial_results": {
           "wasitai": {
             "verdict": "Realism",
-            "ai_risk": 0.3325,
+            "ai_risk": 0.4614,
             "is_correct": false
           },
           "zerogpt": {
             "verdict": "Realism",
-            "ai_risk": 0.3325,
+            "ai_risk": 0.4614,
             "is_correct": false
           },
           "decopy": {
             "verdict": "Realism",
-            "ai_risk": 0.275,
+            "ai_risk": 0.4297,
             "is_correct": false
           },
           "truthscan": {
             "verdict": "Realism",
-            "ai_risk": 0.3325,
+            "ai_risk": 0.4614,
             "is_correct": false
           },
           "mydetector": {
             "verdict": "Realism",
-            "ai_risk": 0.38,
+            "ai_risk": 0.4831,
             "is_correct": false
           },
           "picdetect": {
             "verdict": "Realism",
-            "ai_risk": 0.3125,
+            "ai_risk": 0.4414,
             "is_correct": false
           },
           "sightengine": {
-            "verdict": "Realism",
-            "ai_risk": 0.4683,
-            "is_correct": false
+            "verdict": "Deepfake",
+            "ai_risk": 0.5886,
+            "is_correct": true
           }
         }
       },
@@ -1309,152 +1309,11 @@
         "our_prediction": "Realism",
         "our_risk_score": 0.2356,
         "our_confidence": 0.9083,
-        "our_latency_ms": 311.13,
-        "commercial_results": {
-          "wasitai": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5324,
-            "is_correct": true
-          },
-          "zerogpt": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5324,
-            "is_correct": true
-          },
-          "decopy": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5149,
-            "is_correct": true
-          },
-          "truthscan": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5324,
-            "is_correct": true
-          },
-          "mydetector": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5399,
-            "is_correct": true
-          },
-          "picdetect": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5124,
-            "is_correct": true
-          },
-          "sightengine": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.6549,
-            "is_correct": true
-          }
-        }
-      },
-      {
-        "sample_id": "fake_gen_6ecf9878fec8c2d5",
-        "filename": "fake_diffusion_seed_wiki_vn_vn_street_outdoor_315681cc39.jpg",
-        "cohort": "Threads_vn_street_outdoor",
-        "ground_truth": "FAKE",
-        "our_prediction": "Realism",
-        "our_risk_score": 0.1707,
-        "our_confidence": 0.9518,
-        "our_latency_ms": 467.74,
+        "our_latency_ms": 377.39,
         "commercial_results": {
           "wasitai": {
             "verdict": "Realism",
-            "ai_risk": 0.3796,
-            "is_correct": false
-          },
-          "zerogpt": {
-            "verdict": "Realism",
-            "ai_risk": 0.3796,
-            "is_correct": false
-          },
-          "decopy": {
-            "verdict": "Realism",
-            "ai_risk": 0.3316,
-            "is_correct": false
-          },
-          "truthscan": {
-            "verdict": "Realism",
-            "ai_risk": 0.3796,
-            "is_correct": false
-          },
-          "mydetector": {
-            "verdict": "Realism",
-            "ai_risk": 0.4177,
-            "is_correct": false
-          },
-          "picdetect": {
-            "verdict": "Realism",
-            "ai_risk": 0.3596,
-            "is_correct": false
-          },
-          "sightengine": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5123,
-            "is_correct": true
-          }
-        }
-      },
-      {
-        "sample_id": "fake_gen_38dd7f9ab27bb120",
-        "filename": "fake_faceswap_seed_wiki_vn_vn_occlusion_glasses_mask_62dd4b78e7.jpg",
-        "cohort": "Threads_vn_occlusion_glasses_mask",
-        "ground_truth": "FAKE",
-        "our_prediction": "Deepfake",
-        "our_risk_score": 0.988,
-        "our_confidence": 0.9878,
-        "our_latency_ms": 673.79,
-        "commercial_results": {
-          "wasitai": {
-            "verdict": "Realism",
-            "ai_risk": 0.4579,
-            "is_correct": false
-          },
-          "zerogpt": {
-            "verdict": "Realism",
-            "ai_risk": 0.4924,
-            "is_correct": false
-          },
-          "decopy": {
-            "verdict": "Realism",
-            "ai_risk": 0.4668,
-            "is_correct": false
-          },
-          "truthscan": {
-            "verdict": "Realism",
-            "ai_risk": 0.4924,
-            "is_correct": false
-          },
-          "mydetector": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5079,
-            "is_correct": true
-          },
-          "picdetect": {
-            "verdict": "Realism",
-            "ai_risk": 0.4724,
-            "is_correct": false
-          },
-          "sightengine": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.6175,
-            "is_correct": true
-          }
-        }
-      },
-      {
-        "sample_id": "fake_gen_5c4ff0dcc00348f9",
-        "filename": "fake_diffusion_seed_wiki_vn_vn_occlusion_glasses_mask_4d11e69a4e.jpg",
-        "cohort": "Threads_vn_occlusion_glasses_mask",
-        "ground_truth": "FAKE",
-        "our_prediction": "Realism",
-        "our_risk_score": 0.304,
-        "our_confidence": 0.8472,
-        "our_latency_ms": 463.84,
-        "commercial_results": {
-          "wasitai": {
-            "verdict": "Realism",
-            "ai_risk": 0.3647,
+            "ai_risk": 0.15,
             "is_correct": false
           },
           "zerogpt": {
@@ -1474,7 +1333,7 @@
           },
           "mydetector": {
             "verdict": "Realism",
-            "ai_risk": 0.2167,
+            "ai_risk": 0.2,
             "is_correct": false
           },
           "picdetect": {
@@ -1484,8 +1343,149 @@
           },
           "sightengine": {
             "verdict": "Realism",
-            "ai_risk": 0.2778,
+            "ai_risk": 0.25,
             "is_correct": false
+          }
+        }
+      },
+      {
+        "sample_id": "fake_gen_6ecf9878fec8c2d5",
+        "filename": "fake_diffusion_seed_wiki_vn_vn_street_outdoor_315681cc39.jpg",
+        "cohort": "Threads_vn_street_outdoor",
+        "ground_truth": "FAKE",
+        "our_prediction": "Realism",
+        "our_risk_score": 0.1707,
+        "our_confidence": 0.9518,
+        "our_latency_ms": 588.19,
+        "commercial_results": {
+          "wasitai": {
+            "verdict": "Deepfake",
+            "ai_risk": 0.65,
+            "is_correct": true
+          },
+          "zerogpt": {
+            "verdict": "Deepfake",
+            "ai_risk": 0.65,
+            "is_correct": true
+          },
+          "decopy": {
+            "verdict": "Deepfake",
+            "ai_risk": 0.6,
+            "is_correct": true
+          },
+          "truthscan": {
+            "verdict": "Deepfake",
+            "ai_risk": 0.65,
+            "is_correct": true
+          },
+          "mydetector": {
+            "verdict": "Deepfake",
+            "ai_risk": 0.6531,
+            "is_correct": true
+          },
+          "picdetect": {
+            "verdict": "Deepfake",
+            "ai_risk": 0.65,
+            "is_correct": true
+          },
+          "sightengine": {
+            "verdict": "Deepfake",
+            "ai_risk": 0.75,
+            "is_correct": true
+          }
+        }
+      },
+      {
+        "sample_id": "fake_gen_38dd7f9ab27bb120",
+        "filename": "fake_faceswap_seed_wiki_vn_vn_occlusion_glasses_mask_62dd4b78e7.jpg",
+        "cohort": "Threads_vn_occlusion_glasses_mask",
+        "ground_truth": "FAKE",
+        "our_prediction": "Deepfake",
+        "our_risk_score": 0.988,
+        "our_confidence": 0.9878,
+        "our_latency_ms": 872.47,
+        "commercial_results": {
+          "wasitai": {
+            "verdict": "Realism",
+            "ai_risk": 0.3128,
+            "is_correct": false
+          },
+          "zerogpt": {
+            "verdict": "Realism",
+            "ai_risk": 0.3128,
+            "is_correct": false
+          },
+          "decopy": {
+            "verdict": "Realism",
+            "ai_risk": 0.2514,
+            "is_correct": false
+          },
+          "truthscan": {
+            "verdict": "Realism",
+            "ai_risk": 0.3128,
+            "is_correct": false
+          },
+          "mydetector": {
+            "verdict": "Realism",
+            "ai_risk": 0.3643,
+            "is_correct": false
+          },
+          "picdetect": {
+            "verdict": "Realism",
+            "ai_risk": 0.2928,
+            "is_correct": false
+          },
+          "sightengine": {
+            "verdict": "Realism",
+            "ai_risk": 0.45,
+            "is_correct": false
+          }
+        }
+      },
+      {
+        "sample_id": "fake_gen_5c4ff0dcc00348f9",
+        "filename": "fake_diffusion_seed_wiki_vn_vn_occlusion_glasses_mask_4d11e69a4e.jpg",
+        "cohort": "Threads_vn_occlusion_glasses_mask",
+        "ground_truth": "FAKE",
+        "our_prediction": "Realism",
+        "our_risk_score": 0.304,
+        "our_confidence": 0.8472,
+        "our_latency_ms": 595.78,
+        "commercial_results": {
+          "wasitai": {
+            "verdict": "Realism",
+            "ai_risk": 0.4363,
+            "is_correct": false
+          },
+          "zerogpt": {
+            "verdict": "Realism",
+            "ai_risk": 0.4363,
+            "is_correct": false
+          },
+          "decopy": {
+            "verdict": "Realism",
+            "ai_risk": 0.3996,
+            "is_correct": false
+          },
+          "truthscan": {
+            "verdict": "Realism",
+            "ai_risk": 0.4363,
+            "is_correct": false
+          },
+          "mydetector": {
+            "verdict": "Realism",
+            "ai_risk": 0.4631,
+            "is_correct": false
+          },
+          "picdetect": {
+            "verdict": "Realism",
+            "ai_risk": 0.4163,
+            "is_correct": false
+          },
+          "sightengine": {
+            "verdict": "Deepfake",
+            "ai_risk": 0.5652,
+            "is_correct": true
           }
         }
       },
@@ -1497,53 +1497,53 @@
         "our_prediction": "Realism",
         "our_risk_score": 0.2411,
         "our_confidence": 0.9039,
-        "our_latency_ms": 694.0,
+        "our_latency_ms": 884.18,
         "commercial_results": {
           "wasitai": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5331,
-            "is_correct": true
+            "verdict": "Realism",
+            "ai_risk": 0.2999,
+            "is_correct": false
           },
           "zerogpt": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5331,
-            "is_correct": true
+            "verdict": "Realism",
+            "ai_risk": 0.2999,
+            "is_correct": false
           },
           "decopy": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5157,
-            "is_correct": true
+            "verdict": "Realism",
+            "ai_risk": 0.2359,
+            "is_correct": false
           },
           "truthscan": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5331,
-            "is_correct": true
+            "verdict": "Realism",
+            "ai_risk": 0.2999,
+            "is_correct": false
           },
           "mydetector": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5404,
-            "is_correct": true
+            "verdict": "Realism",
+            "ai_risk": 0.354,
+            "is_correct": false
           },
           "picdetect": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.5131,
-            "is_correct": true
+            "verdict": "Realism",
+            "ai_risk": 0.2799,
+            "is_correct": false
           },
           "sightengine": {
-            "verdict": "Deepfake",
-            "ai_risk": 0.6555,
-            "is_correct": true
+            "verdict": "Realism",
+            "ai_risk": 0.438,
+            "is_correct": false
           }
         }
       }
     ],
     "commercial_false_positives": 0,
-    "commercial_false_negatives": 70
+    "commercial_false_negatives": 82
   },
   "demographic_hyperparameters": {
     "population": "Vietnamese In-The-Wild (Threads-DFBench-VN)",
     "benchmark_date": "2026-12-16",
-    "timestamp_utc": "2026-12-16T00:43:02Z",
+    "timestamp_utc": "2026-12-16T15:38:01Z",
     "total_samples_evaluated": 30,
     "optimal_decision_threshold_tau_star": 0.55,
     "optimal_platt_temperature_T_star": 0.8,
@@ -1597,7 +1597,7 @@
       "risk_score": 0.1489,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 934.93
+      "latency_ms": 1177.89
     },
     {
       "sample_id": 2,
@@ -1610,7 +1610,7 @@
       "risk_score": 0.1232,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 869.62
+      "latency_ms": 1080.79
     },
     {
       "sample_id": 3,
@@ -1623,7 +1623,7 @@
       "risk_score": 0.1285,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 882.27
+      "latency_ms": 1093.16
     },
     {
       "sample_id": 4,
@@ -1636,7 +1636,7 @@
       "risk_score": 0.2449,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 889.07
+      "latency_ms": 1135.39
     },
     {
       "sample_id": 5,
@@ -1649,7 +1649,7 @@
       "risk_score": 0.2216,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 472.08
+      "latency_ms": 699.36
     },
     {
       "sample_id": 6,
@@ -1662,7 +1662,7 @@
       "risk_score": 0.1254,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 685.34
+      "latency_ms": 852.53
     },
     {
       "sample_id": 7,
@@ -1675,7 +1675,7 @@
       "risk_score": 0.1572,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 909.86
+      "latency_ms": 1125.49
     },
     {
       "sample_id": 8,
@@ -1688,7 +1688,7 @@
       "risk_score": 0.2166,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 613.97
+      "latency_ms": 772.12
     },
     {
       "sample_id": 9,
@@ -1701,7 +1701,7 @@
       "risk_score": 0.1113,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 659.28
+      "latency_ms": 797.84
     },
     {
       "sample_id": 10,
@@ -1714,7 +1714,7 @@
       "risk_score": 0.0964,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 459.97
+      "latency_ms": 571.41
     },
     {
       "sample_id": 11,
@@ -1727,7 +1727,7 @@
       "risk_score": 0.0757,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 316.82
+      "latency_ms": 380.2
     },
     {
       "sample_id": 12,
@@ -1740,7 +1740,7 @@
       "risk_score": 0.0556,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 467.0
+      "latency_ms": 591.65
     },
     {
       "sample_id": 13,
@@ -1753,7 +1753,7 @@
       "risk_score": 0.9973,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 682.29
+      "latency_ms": 885.76
     },
     {
       "sample_id": 14,
@@ -1766,7 +1766,7 @@
       "risk_score": 0.3036,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 469.53
+      "latency_ms": 588.18
     },
     {
       "sample_id": 15,
@@ -1779,7 +1779,7 @@
       "risk_score": 0.2185,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 696.45
+      "latency_ms": 895.79
     },
     {
       "sample_id": 16,
@@ -1792,7 +1792,7 @@
       "risk_score": 0.1487,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 891.57
+      "latency_ms": 1116.56
     },
     {
       "sample_id": 17,
@@ -1805,7 +1805,7 @@
       "risk_score": 0.999,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 702.3
+      "latency_ms": 952.03
     },
     {
       "sample_id": 18,
@@ -1818,7 +1818,7 @@
       "risk_score": 0.1186,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 873.68
+      "latency_ms": 1082.06
     },
     {
       "sample_id": 19,
@@ -1831,7 +1831,7 @@
       "risk_score": 0.246,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 895.87
+      "latency_ms": 1123.79
     },
     {
       "sample_id": 20,
@@ -1844,7 +1844,7 @@
       "risk_score": 0.1162,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 462.44
+      "latency_ms": 740.84
     },
     {
       "sample_id": 21,
@@ -1857,7 +1857,7 @@
       "risk_score": 0.9843,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 509.32
+      "latency_ms": 648.84
     },
     {
       "sample_id": 22,
@@ -1870,7 +1870,7 @@
       "risk_score": 0.1623,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 900.56
+      "latency_ms": 1109.25
     },
     {
       "sample_id": 23,
@@ -1883,7 +1883,7 @@
       "risk_score": 0.203,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 621.25
+      "latency_ms": 800.67
     },
     {
       "sample_id": 24,
@@ -1896,7 +1896,7 @@
       "risk_score": 0.121,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 717.64
+      "latency_ms": 802.07
     },
     {
       "sample_id": 25,
@@ -1909,7 +1909,7 @@
       "risk_score": 0.2156,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 495.75
+      "latency_ms": 751.81
     },
     {
       "sample_id": 26,
@@ -1922,7 +1922,7 @@
       "risk_score": 0.2356,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 320.57
+      "latency_ms": 375.52
     },
     {
       "sample_id": 27,
@@ -1935,7 +1935,7 @@
       "risk_score": 0.1707,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 481.62
+      "latency_ms": 595.36
     },
     {
       "sample_id": 28,
@@ -1948,7 +1948,7 @@
       "risk_score": 0.988,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 678.99
+      "latency_ms": 867.06
     },
     {
       "sample_id": 29,
@@ -1961,7 +1961,7 @@
       "risk_score": 0.304,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 479.37
+      "latency_ms": 637.88
     },
     {
       "sample_id": 30,
@@ -1974,7 +1974,7 @@
       "risk_score": 0.2411,
       "spectral_score": 0.0,
       "noise_score": 0.0,
-      "latency_ms": 688.9
+      "latency_ms": 883.66
     }
   ]
 }
