@@ -107,6 +107,14 @@ jobs:
               cd "$TARGET_DIR"
             fi
 
+            # Clean any stray shadowing directory (e.g. web_ui/app) & stale __pycache__ without touching .env/models/uploads
+            if [ -d "web_ui/app" ]; then
+              echo "⚠️ Removing stray shadowing directory web_ui/app..."
+              rm -rf web_ui/app
+            fi
+            find web_ui -maxdepth 3 -name "__pycache__" -type d -exec rm -rf {} + 2>/dev/null || true
+            ls -la web_ui/app.py
+
             # Verify docker-compose.yml exists
             if [ ! -f "docker-compose.yml" ]; then
               echo "❌ Error: docker-compose.yml missing in $TARGET_DIR after clone/pull!"
@@ -217,16 +225,23 @@ jobs:
             echo "🧹 Cleaning up dangling Docker images..."
             docker image prune -f
 
-            # Perform Healthcheck
+            # Perform Healthcheck (retry up to ~45s while ViT/CV models warm up)
             echo "🏥 Verifying service deployment health..."
-            sleep 10
-            if curl -s -f http://localhost:5000/api/status > /dev/null; then
+            WEB_READY=0
+            for attempt in 1 2 3 4 5 6 7 8 9; do
+              if curl -s -f http://localhost:5000/api/status > /dev/null; then
+                WEB_READY=1
+                break
+              fi
+              sleep 5
+            done
+            if [ "$WEB_READY" -eq 1 ]; then
               echo "✅ Web UI Deployment Successful! Service running on http://localhost:5000"
               curl -s http://localhost:5000/api/benchmark/modality_params | head -c 300 || true
               echo ""
             else
-              echo "⚠️ Warning: Web UI healthcheck endpoint did not respond immediately, checking logs..."
-              docker logs deepfake_detection_web --tail 20
+              echo "⚠️ Warning: Web UI healthcheck endpoint did not respond after 45s, checking logs..."
+              docker logs deepfake_detection_web --tail 40
             fi
 
             if curl -s -f http://localhost:5010/api/benchmark/ping > /dev/null; then

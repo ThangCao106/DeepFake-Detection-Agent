@@ -2306,6 +2306,61 @@ print("FASTAPI_RUNTIME_OK")
         self.assertIn("mlopsAgenticPlanStatus", (REPO_ROOT / "web_ui" / "templates" / "partials" / "benchmark_hub_body.html").read_text(encoding="utf-8"))
         self.assertIn("mlopsAgenticPlanStatus", (REPO_ROOT / "web_ui" / "static" / "js" / "app.js").read_text(encoding="utf-8"))
 
+    def test_32_docker_web_entrypoint_shadowing_resilience(self):
+        """
+        Regression test for Docker web boot AttributeError (`module 'web_ui.app' has no attribute 'app'`):
+          1. web_ui/__init__.py exists so web_ui is a real package (not PEP 420 namespace).
+          2. app.py falls back to explicit spec_from_file_location('web_ui.app', web_ui/app.py) if
+             a stray directory (e.g. web_ui/app/__init__.py) shadows `web_ui.app`.
+          3. .github/workflows/deploy.yml cleans stray web_ui/app and stale __pycache__ before docker build.
+        """
+        import shutil
+        import subprocess
+        import tempfile
+        from pathlib import Path
+
+        self.assertTrue((REPO_ROOT / "web_ui" / "__init__.py").is_file(), "Missing web_ui/__init__.py")
+        app_entry_src = (REPO_ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn("_load_web_ui_app", app_entry_src)
+        self.assertIn("spec_from_file_location", app_entry_src)
+
+        with tempfile.TemporaryDirectory(prefix="shadow_app_test_") as td:
+            root = Path(td)
+            shutil.copy2(REPO_ROOT / "app.py", root / "app.py")
+            (root / "web_ui").mkdir()
+            shutil.copy2(REPO_ROOT / "web_ui" / "__init__.py", root / "web_ui" / "__init__.py")
+            (root / "web_ui" / "app.py").write_text(
+                "app = 'REAL_FLASK_APP'\nsocketio = 'REAL_SOCKETIO'\n",
+                encoding="utf-8",
+            )
+            # Simulate hostile shadowing package `web_ui/app/__init__.py`
+            (root / "web_ui" / "app").mkdir()
+            (root / "web_ui" / "app" / "__init__.py").write_text("# shadowing package\n", encoding="utf-8")
+
+            res = subprocess.run(
+                [
+                    sys.executable,
+                    "-c",
+                    "import app; assert app.app == 'REAL_FLASK_APP' and app.socketio == 'REAL_SOCKETIO'; print('SHADOW_SAFE_OK')",
+                ],
+                cwd=str(root),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 0, f"Shadowing test failed: stdout={res.stdout!r}, stderr={res.stderr!r}")
+            self.assertIn("SHADOW_SAFE_OK", res.stdout)
+
+        deploy_txt = (REPO_ROOT / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
+        self.assertIn("rm -rf web_ui/app", deploy_txt)
+        self.assertIn("__pycache__", deploy_txt)
+        try:
+            import yaml  # type: ignore
+        except ImportError:
+            yaml = None
+        if yaml is not None:
+            self.assertIsInstance(yaml.safe_load(deploy_txt), dict)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
