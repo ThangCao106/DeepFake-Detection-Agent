@@ -56,6 +56,14 @@ jobs:
             fi
             REPO_URL="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
 
+            run_sudo() {
+              if [ "$(id -u)" -eq 0 ]; then
+                "$@"
+              else
+                printf '%s\n' "$SERVER_PASS" | sudo -S -p '' "$@"
+              fi
+            }
+
             echo "=========================================="
             echo "🚀 Starting Deployment to Server..."
             echo "=========================================="
@@ -64,6 +72,17 @@ jobs:
             if ! command -v docker &> /dev/null; then
               echo "❌ Error: Docker is not installed on server."
               exit 1
+            fi
+
+            echo "💾 Checking VPS disk capacity before deploy..."
+            df -h "$TARGET_DIR" / 2>/dev/null || df -h / || true
+            docker image prune -f >/dev/null 2>&1 || true
+            AVAIL_KB=$(df -Pk "$TARGET_DIR" / 2>/dev/null | awk 'NR==2 {print $4}')
+            if [ -n "$AVAIL_KB" ] && [ "$AVAIL_KB" -lt 4000000 ]; then
+              echo "⚠️ Low disk space (${AVAIL_KB} KB < 4GB); pruning unused Docker build cache & old images (preserving volumes)..."
+              docker builder prune -af || true
+              docker image prune -af || true
+              df -h "$TARGET_DIR" / 2>/dev/null || df -h / || true
             fi
 
             # Check Container Status & Ports 5000 / 8787 Availability
@@ -94,11 +113,14 @@ jobs:
             # Clone or Pull Repository using GITHUB_TOKEN for authentication
             if [ -d "$TARGET_DIR/.git" ]; then
               echo "🔄 Pulling latest code from origin/main..."
+              CURRENT_USER="$(id -un)"
+              CURRENT_GROUP="$(id -gn)"
+              run_sudo chown -R "${CURRENT_USER}:${CURRENT_GROUP}" "$TARGET_DIR/.git" "$TARGET_DIR/web_ui" "$TARGET_DIR/app.py" "$TARGET_DIR/docker-compose.yml" 2>/dev/null || true
+              run_sudo rm -f "$TARGET_DIR/.git/config.lock" "$TARGET_DIR/.git/index.lock" "$TARGET_DIR/.git/HEAD.lock" 2>/dev/null || true
               cd "$TARGET_DIR" || exit 1
               git remote set-url origin "$REPO_URL" || exit 1
               git fetch --all || exit 1
               git reset --hard origin/main || exit 1
-              git pull origin main || exit 1
             else
               echo "📦 Cleaning incomplete directory and cloning fresh repository..."
               rm -rf "$TARGET_DIR"
@@ -106,7 +128,9 @@ jobs:
               git clone "$REPO_URL" "$TARGET_DIR" || exit 1
               cd "$TARGET_DIR" || exit 1
             fi
+            [ -s app.py ] && [ -s web_ui/app.py ] || { echo "❌ Empty/missing app.py or web_ui/app.py!"; ls -la app.py web_ui/app.py; exit 1; }
             echo "📌 Deployed dir: $(pwd) | commit: $(git rev-parse --short HEAD)"
+            wc -c app.py web_ui/app.py
             ls -la app.py web_ui/app.py
 
             # Clean any stray shadowing directory (e.g. web_ui/app) & stale __pycache__ without touching .env/models/uploads
@@ -227,10 +251,10 @@ jobs:
             echo "🧹 Cleaning up dangling Docker images..."
             docker image prune -f
 
-            # Perform Healthcheck (retry up to ~45s while ViT/CV models warm up)
+            # Perform Healthcheck (retry up to ~90s while ViT/CV models warm up)
             echo "🏥 Verifying service deployment health..."
             WEB_READY=0
-            for attempt in 1 2 3 4 5 6 7 8 9; do
+            for attempt in $(seq 1 18); do
               if curl -s -f http://localhost:5000/api/status > /dev/null; then
                 WEB_READY=1
                 break
@@ -242,7 +266,7 @@ jobs:
               curl -s http://localhost:5000/api/benchmark/modality_params | head -c 300 || true
               echo ""
             else
-              echo "❌ Error: Web UI healthcheck endpoint did not respond after 45s!"
+              echo "❌ Error: Web UI healthcheck endpoint did not respond after 90s!"
               docker ps -a
               docker logs deepfake_detection_web --tail 60
               exit 1
@@ -266,13 +290,6 @@ jobs:
             # Sync /etc/nginx/sites-available/chatbot-dev.dtpsoft.vn.conf if drifted
             NGINX_SRC="$(pwd)/hosting/nginx/chatbot-dev.dtpsoft.vn.conf"
             NGINX_DEST="/etc/nginx/sites-available/chatbot-dev.dtpsoft.vn.conf"
-            run_sudo() {
-              if [ "$(id -u)" -eq 0 ]; then
-                "$@"
-              else
-                printf '%s\n' "$SERVER_PASS" | sudo -S -p '' "$@"
-              fi
-            }
             if [ -f "$NGINX_SRC" ] && command -v nginx &> /dev/null; then
               if ! run_sudo test -f "$NGINX_DEST" || ! run_sudo cmp -s "$NGINX_SRC" "$NGINX_DEST"; then
                 echo "🌐 Syncing updated hosting/nginx/chatbot-dev.dtpsoft.vn.conf -> $NGINX_DEST..."
