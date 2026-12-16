@@ -2059,7 +2059,13 @@ print("FASTAPI_RUNTIME_OK")
 
         if str(REPO_ROOT) not in sys.path:
             sys.path.insert(0, str(REPO_ROOT))
-        from scripts.sync_kaggle_results import sync_kaggle_outputs_from_dir
+        from scripts.sync_kaggle_results import main as sync_kaggle_main, sync_kaggle_outputs_from_dir
+        from unittest.mock import MagicMock, patch
+        import subprocess
+
+        # Assert Kaggle trainer clones repo into /tmp (never /kaggle/working) to avoid output bloat/timeout
+        trainer_txt = (REPO_ROOT / "kaggle_training" / "kaggle_gpu_trainer.py").read_text(encoding="utf-8")
+        self.assertIn('work_base = Path("/tmp")', trainer_txt)
 
         with tempfile.TemporaryDirectory(prefix="kaggle_sync_test_") as td:
             td_path = Path(td)
@@ -2094,6 +2100,39 @@ print("FASTAPI_RUNTIME_OK")
             self.assertTrue(res_new["gate_updated"])
             self.assertEqual(json.loads((gate_dir / "general_promotion_gate_latest.json").read_text(encoding="utf-8"))["dataset_version"], "v_new")
             self.assertTrue((gate_dir / "kaggle_run_summary_latest.json").is_file())
+
+            # Timeout + ERROR status + partial traceback log MUST NOT crash sync_kaggle_results.main()
+            (dl_dir / "kaggle_error_traceback.log").write_text("RuntimeError: sample boom\n", encoding="utf-8")
+            res_err = sync_kaggle_outputs_from_dir(
+                dl_dir,
+                gate_dir,
+                kernel_ref="demo/k",
+                kaggle_status='demo/k has status "KernelWorkerStatus.ERROR"',
+                production_url="",
+                download_timed_out=True,
+            )
+            self.assertTrue(res_err["download_timed_out"])
+            self.assertIn("RuntimeError: sample boom", res_err["error_tail"])
+
+            def _fake_run(cmd, **kwargs):
+                if cmd[:3] == ["kaggle", "kernels", "status"]:
+                    m = MagicMock()
+                    m.returncode = 0
+                    m.stdout = 'demo/k has status "KernelWorkerStatus.ERROR"'
+                    m.stderr = ""
+                    return m
+                raise subprocess.TimeoutExpired(cmd=cmd, timeout=90)
+
+            with patch.dict(
+                os.environ,
+                {"KAGGLE_USERNAME": "demo_user", "KAGGLE_API_TOKEN": "KGAT_demo", "KAGGLE_KEY": ""},
+                clear=False,
+            ), patch("subprocess.run", side_effect=_fake_run):
+                rc = sync_kaggle_main(["--gate-dir", str(gate_dir), "--production-url", ""])
+            self.assertEqual(rc, 0)
+            saved_latest = json.loads((gate_dir / "kaggle_run_summary_latest.json").read_text(encoding="utf-8"))
+            self.assertTrue(saved_latest["download_timed_out"])
+            self.assertIn("KernelWorkerStatus.ERROR", saved_latest["kaggle_status"])
 
         # Schedule & wiring assertions
         self.assertIn("scripts/sync_kaggle_results.py", (wf_dir / "sync_kaggle_results.yml").read_text(encoding="utf-8"))

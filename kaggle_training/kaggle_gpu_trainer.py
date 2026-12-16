@@ -13,6 +13,7 @@ Designed to run unattended via `kaggle kernels push`:
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import traceback
@@ -75,7 +76,7 @@ def resolve_kaggle_secrets() -> Dict[str, str]:
 
 
 def ensure_repo_workspace() -> Path:
-    """Resolve existing repo root or clone fresh inside `/kaggle/working/` without relying on `__file__`."""
+    """Resolve existing repo root or clone fresh inside `/tmp` (never `/kaggle/working`) to avoid Kaggle output bloat."""
     file_ref = globals().get("__file__")
     if file_ref:
         local_candidate = Path(file_ref).resolve().parent.parent
@@ -86,7 +87,16 @@ def ensure_repo_workspace() -> Path:
     if (cwd_candidate / "colab_training" / "train_threads_continual.py").exists():
         return cwd_candidate
 
-    work_base = Path("/kaggle/working") if Path("/kaggle/working").exists() else cwd_candidate
+    kaggle_working = Path("/kaggle/working")
+    if kaggle_working.exists():
+        # Purge any legacy clone in /kaggle/working so Kaggle never zips gigabytes / >500 files into output.
+        legacy_clone = kaggle_working / "DeepFake-Detection-Agent"
+        if legacy_clone.exists():
+            shutil.rmtree(legacy_clone, ignore_errors=True)
+        work_base = Path("/tmp")
+    else:
+        work_base = cwd_candidate
+
     repo_dir = work_base / "DeepFake-Detection-Agent"
     git_env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
     if not repo_dir.exists():
