@@ -115,7 +115,7 @@ jobs:
               echo "🔄 Pulling latest code from origin/main..."
               CURRENT_USER="$(id -un)"
               CURRENT_GROUP="$(id -gn)"
-              run_sudo chown -R "${CURRENT_USER}:${CURRENT_GROUP}" "$TARGET_DIR/.git" "$TARGET_DIR/web_ui" "$TARGET_DIR/app.py" "$TARGET_DIR/docker-compose.yml" 2>/dev/null || true
+              run_sudo chown -R "${CURRENT_USER}:${CURRENT_GROUP}" "$TARGET_DIR" 2>/dev/null || true
               run_sudo rm -f "$TARGET_DIR/.git/config.lock" "$TARGET_DIR/.git/index.lock" "$TARGET_DIR/.git/HEAD.lock" 2>/dev/null || true
               cd "$TARGET_DIR" || exit 1
               git remote set-url origin "$REPO_URL" || exit 1
