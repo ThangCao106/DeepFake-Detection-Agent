@@ -1,16 +1,16 @@
 {
-  "job_run_id": "FRJ-20261216033718",
-  "timestamp_utc": "2026-12-16T03:37:18Z",
+  "job_run_id": "FRJ-20261216151420",
+  "timestamp_utc": "2026-12-16T15:14:20Z",
   "trigger_source": "github_actions_review_job",
   "approval_gate_enforced": true,
   "remote_api_base": "https://deeptrace.io.vn",
   "remote_queue_reachable": true,
   "remote_queue_stats": {
-    "human_pending": 0,
+    "auto_pentest_total": 2777,
     "human_approved": 0,
     "human_dismissed": 0,
-    "human_total": 0,
-    "auto_pentest_total": 2777
+    "human_pending": 0,
+    "human_total": 0
   },
   "pending_audited": 0,
   "recommended_approve": 0,
