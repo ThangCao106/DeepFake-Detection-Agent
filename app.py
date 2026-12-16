@@ -18,10 +18,12 @@ if web_ui_dir not in sys.path:
 
 def _load_web_ui_app():
     """Load `web_ui/app.py` safely even if a stray directory or namespace shadows `web_ui.app`."""
+    import_exc = None
     try:
         import web_ui  # noqa: F401
         import web_ui.app as web_app
-    except Exception:
+    except Exception as exc:
+        import_exc = exc
         web_app = None
 
     if web_app is not None and hasattr(web_app, "app") and hasattr(web_app, "socketio"):
@@ -31,7 +33,7 @@ def _load_web_ui_app():
     resolved_path = getattr(web_app, "__path__", None) if web_app is not None else None
     print(
         f"[app.py] WARNING: 'web_ui.app' resolved without .app "
-        f"(file={resolved_file!r}, path={resolved_path!r}); loading explicit web_ui/app.py",
+        f"(exc={import_exc!r}, file={resolved_file!r}, path={resolved_path!r}); loading explicit web_ui/app.py",
         file=sys.stderr,
         flush=True,
     )

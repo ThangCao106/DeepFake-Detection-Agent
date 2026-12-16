@@ -94,18 +94,20 @@ jobs:
             # Clone or Pull Repository using GITHUB_TOKEN for authentication
             if [ -d "$TARGET_DIR/.git" ]; then
               echo "🔄 Pulling latest code from origin/main..."
-              cd "$TARGET_DIR"
-              git remote set-url origin "$REPO_URL"
-              git fetch --all
-              git reset --hard origin/main
-              git pull origin main
+              cd "$TARGET_DIR" || exit 1
+              git remote set-url origin "$REPO_URL" || exit 1
+              git fetch --all || exit 1
+              git reset --hard origin/main || exit 1
+              git pull origin main || exit 1
             else
               echo "📦 Cleaning incomplete directory and cloning fresh repository..."
               rm -rf "$TARGET_DIR"
               mkdir -p "$TARGET_DIR"
-              git clone "$REPO_URL" "$TARGET_DIR"
-              cd "$TARGET_DIR"
+              git clone "$REPO_URL" "$TARGET_DIR" || exit 1
+              cd "$TARGET_DIR" || exit 1
             fi
+            echo "📌 Deployed dir: $(pwd) | commit: $(git rev-parse --short HEAD)"
+            ls -la app.py web_ui/app.py
 
             # Clean any stray shadowing directory (e.g. web_ui/app) & stale __pycache__ without touching .env/models/uploads
             if [ -d "web_ui/app" ]; then
@@ -210,12 +212,12 @@ jobs:
             echo "🐳 Building Docker images (reusing layer cache) & launching containers..."
             if docker compose version &> /dev/null; then
               docker compose down --remove-orphans || true
-              docker compose build
-              docker compose up -d --force-recreate
+              docker compose build || exit 1
+              docker compose up -d --force-recreate || exit 1
             elif command -v docker-compose &> /dev/null; then
               docker-compose down --remove-orphans || true
-              docker-compose build
-              docker-compose up -d --force-recreate
+              docker-compose build || exit 1
+              docker-compose up -d --force-recreate || exit 1
             else
               echo "❌ Error: Neither 'docker compose' nor 'docker-compose' command found."
               exit 1
@@ -240,8 +242,10 @@ jobs:
               curl -s http://localhost:5000/api/benchmark/modality_params | head -c 300 || true
               echo ""
             else
-              echo "⚠️ Warning: Web UI healthcheck endpoint did not respond after 45s, checking logs..."
-              docker logs deepfake_detection_web --tail 40
+              echo "❌ Error: Web UI healthcheck endpoint did not respond after 45s!"
+              docker ps -a
+              docker logs deepfake_detection_web --tail 60
+              exit 1
             fi
 
             if curl -s -f http://localhost:5010/api/benchmark/ping > /dev/null; then

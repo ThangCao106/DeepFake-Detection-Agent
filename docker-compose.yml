@@ -27,6 +27,7 @@ services:
       # Persistent storage for benchmark runs, live logs & generated reports
       - ./runs/benchmarks:/app/runs/benchmarks
       # Live hot-reload/sync for application code, trained checkpoints & calibration weights
+      - ./app.py:/app/app.py
       - ./web_ui:/app/web_ui
       - ./benchmark:/app/benchmark
       - ./agents:/app/agents

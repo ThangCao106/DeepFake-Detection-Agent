@@ -2354,12 +2354,16 @@ print("FASTAPI_RUNTIME_OK")
         deploy_txt = (REPO_ROOT / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
         self.assertIn("rm -rf web_ui/app", deploy_txt)
         self.assertIn("__pycache__", deploy_txt)
+        self.assertIn("docker compose build || exit 1", deploy_txt)
+        compose_txt = (REPO_ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+        self.assertIn("./app.py:/app/app.py", compose_txt)
         try:
             import yaml  # type: ignore
         except ImportError:
             yaml = None
         if yaml is not None:
             self.assertIsInstance(yaml.safe_load(deploy_txt), dict)
+            self.assertIsInstance(yaml.safe_load(compose_txt), dict)
 
 
 if __name__ == "__main__":
