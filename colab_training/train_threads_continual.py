@@ -396,7 +396,7 @@ def stage_active_training_samples(
 
 
 def load_benchmark_hard_negatives(benchmark_dir=None):
-    """Extract misclassified benchmark samples (match == False) whose files exist on disk."""
+    """Extract misclassified benchmark samples (match == False), never leaking CORPUS_TEST_LOCKED."""
     if not benchmark_dir:
         benchmark_dir = PROJECT_ROOT / "custom_vit_model"
     res_file = Path(benchmark_dir) / "benchmark_results.json"
@@ -405,6 +405,10 @@ def load_benchmark_hard_negatives(benchmark_dir=None):
         try:
             with open(res_file, "r", encoding="utf-8") as f:
                 data = json.load(f)
+                prov = str(data.get("data_provenance") or "").strip().upper()
+                if prov in ("CORPUS_TEST_LOCKED", "LOCKED_TEST"):
+                    print(f"[Hard Negative Mining] Skipping {res_file.name} (data_provenance={prov}) to enforce zero test_locked leakage.")
+                    return []
                 for idx, p in enumerate(data.get("predictions", [])):
                     pth = p.get("path")
                     if not p.get("match", True) and pth and os.path.exists(pth):
@@ -560,14 +564,41 @@ def find_all_manifests(target_dir):
     return all_records
 
 
+def _is_local_checkpoint_collapsed(local_custom: Path) -> bool:
+    """Return True if local checkpoint calibration/gate metrics are collapsed (ROC-AUC < 0.60)."""
+    for path, extractor in (
+        (local_custom / "calibration_params.json", lambda d: d.get("auc_score")),
+        (
+            PROJECT_ROOT / "report_colab" / "promotion_gate" / "general_promotion_gate_latest.json",
+            lambda d: (d.get("candidate") or {}).get("roc_auc"),
+        ),
+    ):
+        if path.is_file():
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+                auc_val = extractor(data)
+                if auc_val is not None and float(auc_val) < 0.60:
+                    return True
+            except Exception:
+                pass
+    return False
+
+
 def _load_vit_backbone_resilient(base_model: str, device: str, backbone_family: str = "vit"):
-    """Load ViT/Foundation processor & model with token=False fallback."""
+    """Load ViT/Foundation processor & model with token=False fallback (skipping collapsed local ckpts)."""
+    local_custom = PROJECT_ROOT / "custom_vit_model"
+    local_usable = (
+        backbone_family == "vit"
+        and (local_custom / "model.safetensors").exists()
+        and (local_custom / "config.json").exists()
+        and not _is_local_checkpoint_collapsed(local_custom)
+    )
+    if (local_custom / "model.safetensors").exists() and not local_usable and backbone_family == "vit":
+        print(f"[Model Loader] Skipping collapsed local checkpoint ({local_custom}); warm-starting from '{base_model}'.")
+
     try:
         from colab_training.foundation_backbones import load_foundation_backbone_resilient
-        local_custom = PROJECT_ROOT / "custom_vit_model"
-        explicit = base_model
-        if backbone_family == "vit" and (local_custom / "model.safetensors").exists() and (local_custom / "config.json").exists():
-            explicit = str(local_custom)
+        explicit = str(local_custom) if local_usable else base_model
         proc, mod, is_cls, repo_used = load_foundation_backbone_resilient(
             backbone_family=backbone_family,
             explicit_model_id=explicit if backbone_family == "vit" else None,
@@ -576,8 +607,7 @@ def _load_vit_backbone_resilient(base_model: str, device: str, backbone_family: 
         return proc, mod, True
     except Exception:
         from transformers import AutoImageProcessor, AutoModelForImageClassification
-        local_custom = PROJECT_ROOT / "custom_vit_model"
-        if (local_custom / "model.safetensors").exists() and (local_custom / "config.json").exists():
+        if local_usable:
             base_model = str(local_custom)
 
         env_tok = (os.environ.get("HF_TOKEN") or "").strip() or None
@@ -671,10 +701,11 @@ def _calibrate_platt_and_youden(
 
 
 class _ModelEMA:
-    """Lightweight Exponential Moving Average over trainable parameters."""
+    """Lightweight Exponential Moving Average over trainable parameters with warmup schedule."""
 
-    def __init__(self, model: nn.Module, decay: float = 0.999):
+    def __init__(self, model: nn.Module, decay: float = 0.95):
         self.decay = float(decay)
+        self.num_updates = 0
         self.shadow: Dict[str, torch.Tensor] = {
             n: p.detach().clone()
             for n, p in model.named_parameters()
@@ -682,7 +713,8 @@ class _ModelEMA:
         }
 
     def update(self, model: nn.Module) -> None:
-        d = self.decay
+        self.num_updates += 1
+        d = min(self.decay, (1.0 + self.num_updates) / (10.0 + self.num_updates))
         with torch.no_grad():
             for n, p in model.named_parameters():
                 if p.requires_grad and n in self.shadow:
@@ -696,6 +728,57 @@ class _ModelEMA:
                     backup[n] = p.detach().clone()
                     p.copy_(self.shadow[n])
         return backup
+
+
+def _snapshot_trainable(model: nn.Module) -> Dict[str, torch.Tensor]:
+    return {n: p.detach().cpu().clone() for n, p in model.named_parameters() if p.requires_grad}
+
+
+def _restore_trainable(model: nn.Module, snap: Dict[str, torch.Tensor]) -> None:
+    if not snap:
+        return
+    with torch.no_grad():
+        for n, p in model.named_parameters():
+            if p.requires_grad and n in snap:
+                p.copy_(snap[n].to(device=p.device, dtype=p.dtype))
+
+
+def _forward_vit_safe(model: nn.Module, pixel_values: torch.Tensor, is_hf_vit: bool, want_hidden: bool = False):
+    """Unified forward supporting HF ViT, PeftModel (requires keyword pixel_values), FoundationWrapper & ResNet."""
+    is_custom_wrapper = "FoundationDeepfakeClassifier" in type(model).__name__
+    if is_hf_vit and not is_custom_wrapper:
+        try:
+            return model(pixel_values=pixel_values, output_hidden_states=want_hidden)
+        except TypeError:
+            try:
+                return model(pixel_values=pixel_values)
+            except TypeError:
+                return model(pixel_values)
+    try:
+        return model(pixel_values)
+    except TypeError:
+        return model(pixel_values=pixel_values)
+
+
+def _eval_loader_auc(model: nn.Module, loader, device: str, fake_idx: int, is_hf_vit: bool) -> float:
+    was_training = model.training
+    model.eval()
+    y_true, y_scores = [], []
+    with torch.no_grad():
+        for batch in loader:
+            pv, lbl = batch[0].to(device), batch[1].to(device)
+            outputs = _forward_vit_safe(model, pv, is_hf_vit=is_hf_vit, want_hidden=False)
+            logits = outputs.logits if hasattr(outputs, "logits") else outputs
+            probs = torch.softmax(logits, dim=-1)[:, fake_idx]
+            y_true.extend([1 if int(v) == fake_idx else 0 for v in lbl.cpu().tolist()])
+            y_scores.extend(probs.cpu().tolist())
+    model.train(was_training)
+    pos_s = [s for y, s in zip(y_true, y_scores) if y == 1]
+    neg_s = [s for y, s in zip(y_true, y_scores) if y == 0]
+    if not pos_s or not neg_s:
+        return 0.5
+    pairs = sum(1.0 for p in pos_s for n in neg_s if p > n) + 0.5 * sum(1.0 for p in pos_s for n in neg_s if p == n)
+    return float(pairs / (len(pos_s) * len(neg_s)))
 
 
 def run_threads_continual_training(
@@ -714,7 +797,7 @@ def run_threads_continual_training(
     peft_method="dora",
     lora_r=16,
     lora_alpha=32,
-    loraplus_ratio=16.0,
+    loraplus_ratio=4.0,
     use_ewc=True,
     ewc_lambda=50.0,
     use_augment=True,
@@ -843,6 +926,13 @@ def run_threads_continual_training(
         test_records = [r for r in grouped if r["split"] == "cal_val"]
         locked_held_out = [r for r in grouped if r["split"] == "test_locked"]
 
+    held_origins = {r.get("origin_id") for r in (test_records + locked_held_out) if r.get("origin_id")}
+    if held_origins:
+        before_n = len(base_train)
+        base_train = [r for r in base_train if r.get("origin_id") not in held_origins]
+        if len(base_train) != before_n:
+            print(f"[Dataset Guard] Filtered {before_n - len(base_train)} train records sharing origin_id with cal_val/test_locked.")
+
     assert_zero_origin_leakage(base_train, test_records, locked_held_out)
 
     reals = [r for r in base_train + test_records if int(r.get("label", 0)) == 0]
@@ -891,6 +981,8 @@ def run_threads_continual_training(
         from colab_training.foundation_backbones import apply_effort_orthogonal_subspace
         model = apply_effort_orthogonal_subspace(model, rank=lora_r)
 
+    model = model.to(device)
+
     if fake_idx == 0:
         def _align_records(recs):
             aligned = []
@@ -905,13 +997,26 @@ def run_threads_continual_training(
         train_ds_recs = train_records
         test_ds_recs = test_records
 
+    n_real_tr = sum(1 for r in train_ds_recs if int(r.get("label", 0)) == real_idx)
+    n_fake_tr = sum(1 for r in train_ds_recs if int(r.get("label", 0)) == fake_idx)
+    effective_sbi_prob = float(sbi_prob)
+    if n_fake_tr >= 2 * max(1, n_real_tr) and effective_sbi_prob > 0.10:
+        print(
+            f"[Class Balance] Fake/Real ratio already {n_fake_tr}/{n_real_tr}; "
+            f"capping on-the-fly sbi_prob {effective_sbi_prob:.2f} -> 0.10 to preserve authentic portraits."
+        )
+        effective_sbi_prob = 0.10
+
+    alpha_pos = round(max(0.25, min(0.75, n_real_tr / max(1, n_real_tr + n_fake_tr))), 4)
+    alpha_neg = round(1.0 - alpha_pos, 4)
+
     search_dirs = [Path("/content/train_cache/staged")] + candidate_roots
     train_ds = ThreadsDriveDataset(
         train_ds_recs,
         base_search_dirs=search_dirs,
         processor=processor,
         augment=use_augment,
-        sbi_prob=sbi_prob,
+        sbi_prob=effective_sbi_prob,
         fake_label_value=fake_idx,
         real_label_value=real_idx,
     )
@@ -925,7 +1030,7 @@ def run_threads_continual_training(
         real_label_value=real_idx,
     )
 
-    num_workers = 2 if (device == "cuda" and sys.platform.startswith("linux")) else 0
+    num_workers = 0
     train_loader = DataLoader(
         train_ds,
         batch_size=min(batch_size, max(1, len(train_ds))),
@@ -946,7 +1051,13 @@ def run_threads_continual_training(
         param_groups = [{"params": [p for p in model.parameters() if p.requires_grad], "lr": lr, "weight_decay": 0.01}]
     optimizer = torch.optim.AdamW(param_groups)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max(1, epochs))
-    criterion = AsymmetricFocalLoss(fake_idx=fake_idx, gamma_pos=1.5, gamma_neg=2.5, alpha_pos=0.65, alpha_neg=0.35)
+    criterion = AsymmetricFocalLoss(
+        fake_idx=fake_idx,
+        gamma_pos=1.5,
+        gamma_neg=2.0,
+        alpha_pos=alpha_pos,
+        alpha_neg=alpha_neg,
+    )
     supcon_fn = SupConLoss(temperature=0.1) if use_supcon else None
     dro_tracker = GroupDROTracker() if use_group_dro else None
 
@@ -962,7 +1073,7 @@ def run_threads_continual_training(
 
     use_amp = (device == "cuda")
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp) if hasattr(torch, "amp") else None
-    ema = _ModelEMA(model, decay=0.999)
+    ema = _ModelEMA(model, decay=0.95)
 
     try:
         from tqdm.auto import tqdm
@@ -971,6 +1082,8 @@ def run_threads_continual_training(
 
     model.train()
     history = []
+    best_val_auc = -1.0
+    best_raw_snap: Dict[str, torch.Tensor] = {}
     for ep in range(epochs):
         ep_loss, correct, total = 0.0, 0, 0
         cohort_loss_acc: Dict[str, List[float]] = {}
@@ -982,11 +1095,9 @@ def run_threads_continual_training(
             s_weights = dro_tracker.sample_weights(list(cohorts)).to(device) if dro_tracker else None
 
             optimizer.zero_grad()
-            with torch.autocast(device_type="cuda", enabled=use_amp) if hasattr(torch, "autocast") else torch.no_grad():
-                pass
             if use_amp and hasattr(torch, "autocast"):
                 with torch.autocast(device_type="cuda"):
-                    outputs = model(pixel_values, output_hidden_states=bool(supcon_fn)) if is_hf_vit and "FoundationDeepfakeClassifier" not in type(model).__name__ else model(pixel_values)
+                    outputs = _forward_vit_safe(model, pixel_values, is_hf_vit=is_hf_vit, want_hidden=bool(supcon_fn))
                     logits = outputs.logits if hasattr(outputs, "logits") else outputs
                     loss = criterion(logits, labels, sample_weights=s_weights)
                     if supcon_fn is not None and hasattr(outputs, "hidden_states") and outputs.hidden_states:
@@ -1005,10 +1116,7 @@ def run_threads_continual_training(
                 scaler.step(optimizer)
                 scaler.update()
             else:
-                try:
-                    outputs = model(pixel_values, output_hidden_states=bool(supcon_fn)) if is_hf_vit and hasattr(model, "config") and "FoundationDeepfakeClassifier" not in type(model).__name__ else model(pixel_values)
-                except TypeError:
-                    outputs = model(pixel_values)
+                outputs = _forward_vit_safe(model, pixel_values, is_hf_vit=is_hf_vit, want_hidden=bool(supcon_fn))
                 logits = outputs.logits if hasattr(outputs, "logits") else outputs
                 loss = criterion(logits, labels, sample_weights=s_weights)
                 if supcon_fn is not None and hasattr(outputs, "hidden_states") and outputs.hidden_states:
@@ -1040,11 +1148,21 @@ def run_threads_continual_training(
         scheduler.step()
         acc = correct / max(1, total)
         avg_loss = ep_loss / max(1, total)
-        history.append({"epoch": ep + 1, "loss": round(avg_loss, 4), "accuracy": round(acc * 100, 2)})
-        print(f"  ✔ Epoch [{ep + 1}/{epochs}] — Loss: {avg_loss:.4f} | Train Acc: {acc * 100:.2f}%")
+        ep_val_auc = _eval_loader_auc(model, test_loader, device, fake_idx=fake_idx, is_hf_vit=is_hf_vit)
+        if ep_val_auc >= best_val_auc:
+            best_val_auc = ep_val_auc
+            best_raw_snap = _snapshot_trainable(model)
+        history.append({"epoch": ep + 1, "loss": round(avg_loss, 4), "accuracy": round(acc * 100, 2), "val_auc": round(ep_val_auc, 4)})
+        print(f"  ✔ Epoch [{ep + 1}/{epochs}] — Loss: {avg_loss:.4f} | Train Acc: {acc * 100:.2f}% | Cal/Val AUC: {ep_val_auc:.4f}")
 
-    # Apply EMA weights for OOD evaluation and export
+    # Compare EMA weights vs best raw epoch snapshot on cal_val and keep whichever scores higher
     ema.apply_to(model)
+    ema_val_auc = _eval_loader_auc(model, test_loader, device, fake_idx=fake_idx, is_hf_vit=is_hf_vit)
+    if best_raw_snap and best_val_auc > ema_val_auc:
+        print(f"[Checkpoint Select] Using best raw epoch weights (val_auc={best_val_auc:.4f} > EMA {ema_val_auc:.4f}).")
+        _restore_trainable(model, best_raw_snap)
+    else:
+        print(f"[Checkpoint Select] Using EMA weights (val_auc={ema_val_auc:.4f} >= best raw {best_val_auc:.4f}).")
 
     model.eval()
     test_correct, test_total = 0, 0
@@ -1052,7 +1170,7 @@ def run_threads_continual_training(
     with torch.no_grad():
         for batch in test_loader:
             pixel_values, labels = batch[0].to(device), batch[1].to(device)
-            outputs = model(pixel_values)
+            outputs = _forward_vit_safe(model, pixel_values, is_hf_vit=is_hf_vit, want_hidden=False)
             logits = outputs.logits if hasattr(outputs, "logits") else outputs
             probs = torch.softmax(logits, dim=-1)
             fake_probs = probs[:, fake_idx]

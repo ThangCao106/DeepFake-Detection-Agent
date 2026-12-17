@@ -11,6 +11,7 @@ Designed to run unattended via `kaggle kernels push`:
   6. Promotes pinned checkpoints to Hugging Face Hub + triggers `deeptrace.io.vn/api/colab/callback` ONLY if approved.
 """
 
+from collections import deque
 import json
 import os
 import shutil
@@ -156,10 +157,29 @@ def _ensure_corpus_media_ready(repo_dir: Path) -> None:
 
 def _run_step(cmd: List[str], cwd: Path, check: bool = True) -> int:
     print(f"[kaggle_trainer] >>> {' '.join(cmd)}", flush=True)
-    res = subprocess.run(cmd, cwd=str(cwd), check=False)
-    if check and res.returncode != 0:
-        raise RuntimeError(f"Step failed (rc={res.returncode}): {' '.join(cmd)}")
-    return int(res.returncode)
+    tail_buf: deque = deque(maxlen=80)
+    proc = subprocess.Popen(
+        cmd,
+        cwd=str(cwd),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        bufsize=1,
+    )
+    if proc.stdout is not None:
+        for line in proc.stdout:
+            print(line, end="", flush=True)
+            tail_buf.append(line.rstrip("\r\n"))
+        proc.stdout.close()
+    rc = int(proc.wait())
+    if check and rc != 0:
+        tail_txt = "\n".join(list(tail_buf)[-60:])
+        raise RuntimeError(
+            f"Step failed (rc={rc}): {' '.join(cmd)}\n--- child output tail ---\n{tail_txt}"
+        )
+    return rc
 
 
 def main() -> int:
