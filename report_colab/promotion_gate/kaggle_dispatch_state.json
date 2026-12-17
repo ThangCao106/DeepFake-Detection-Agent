@@ -1,6 +1,6 @@
 {
-  "last_dispatched_utc": "2026-12-16T21:22:31Z",
-  "last_dataset_version": "v20261216-d49ec55ecd",
+  "last_dispatched_utc": "2026-12-17T18:03:22Z",
+  "last_dataset_version": "v20261217-524e316366",
   "trigger_workflow": "Scheduled Multi-Source Training Corpus Crawler (Scale-Up)",
   "kernel_slug": "deeptrace-gpu-autotrainer"
 }
