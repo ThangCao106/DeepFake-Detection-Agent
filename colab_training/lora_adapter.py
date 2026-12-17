@@ -48,13 +48,15 @@ class NativeLoRALinear(nn.Module):
 
         in_features = base_layer.in_features
         out_features = base_layer.out_features
+        dev = base_layer.weight.device
+        dtype = base_layer.weight.dtype
 
         self.base_layer.weight.requires_grad = False
         if self.base_layer.bias is not None:
             self.base_layer.bias.requires_grad = False
 
-        self.lora_A = nn.Parameter(torch.zeros(r, in_features))
-        self.lora_B = nn.Parameter(torch.zeros(out_features, r))
+        self.lora_A = nn.Parameter(torch.zeros(r, in_features, device=dev, dtype=dtype))
+        self.lora_B = nn.Parameter(torch.zeros(out_features, r, device=dev, dtype=dtype))
         self.dropout = nn.Dropout(p=lora_dropout) if lora_dropout > 0.0 else nn.Identity()
 
         nn.init.kaiming_uniform_(self.lora_A, a=math.sqrt(5))
@@ -95,16 +97,18 @@ class NativeDoRALinear(nn.Module):
 
         in_features = base_layer.in_features
         out_features = base_layer.out_features
+        dev = base_layer.weight.device
+        dtype = base_layer.weight.dtype
 
         self.base_layer.weight.requires_grad = False
         if self.base_layer.bias is not None:
             self.base_layer.bias.requires_grad = False
 
-        self.lora_A = nn.Parameter(torch.zeros(r, in_features))
-        self.lora_B = nn.Parameter(torch.zeros(out_features, r))
+        self.lora_A = nn.Parameter(torch.zeros(r, in_features, device=dev, dtype=dtype))
+        self.lora_B = nn.Parameter(torch.zeros(out_features, r, device=dev, dtype=dtype))
         with torch.no_grad():
             row_norms = self.base_layer.weight.data.norm(p=2, dim=1, keepdim=True).clamp(min=1e-6)
-        self.magnitude = nn.Parameter(row_norms.clone())
+        self.magnitude = nn.Parameter(row_norms.clone().to(device=dev, dtype=dtype))
         self.dropout = nn.Dropout(p=lora_dropout) if lora_dropout > 0.0 else nn.Identity()
 
         nn.init.kaiming_uniform_(self.lora_A, a=math.sqrt(5))
@@ -178,6 +182,11 @@ def apply_lora_to_vit(
     if target_module_keywords is None:
         target_module_keywords = list(DEFAULT_VIT_TARGET_KEYWORDS)
 
+    try:
+        model_device = next(model.parameters()).device
+    except StopIteration:
+        model_device = torch.device("cpu")
+
     # 1. Try Hugging Face PEFT if available and preferred
     if PEFT_AVAILABLE and prefer_peft and hasattr(model, "config"):
         try:
@@ -207,7 +216,9 @@ def apply_lora_to_vit(
             if use_dora:
                 cfg_kwargs["use_dora"] = True
             lora_config = LoraConfig(**cfg_kwargs)
-            peft_model = get_peft_model(model, lora_config)
+            peft_model = get_peft_model(model, lora_config).to(model_device)
+            if not any(p.requires_grad for p in peft_model.parameters()):
+                raise RuntimeError("PEFT model initialized with zero trainable parameters.")
             print(f"[{'DoRA' if use_dora else 'LoRA'} Adapter] Successfully initialized via HuggingFace PEFT:")
             peft_model.print_trainable_parameters()
             return peft_model
@@ -235,6 +246,7 @@ def apply_lora_to_vit(
                     setattr(module, child_name, wrapped)
                     replaced_count += 1
 
+    model = model.to(model_device)
     total, trainable, ratio = count_parameters(model)
     print(f"[{label} Adapter] Injected {replaced_count} layers.")
     print(f"[{label} Adapter] Trainable Params: {trainable:,} / {total:,} ({ratio:.2f}%) | VRAM footprint minimized.")
@@ -250,15 +262,19 @@ def build_loraplus_param_groups(
     """
     LoRA+ (Hayou et al., ICML 2024) differential learning rates:
       - Group A (lora_A & standard weights): base `lr`
-      - Group B (lora_B, magnitude, classifier): `lr * loraplus_lr_ratio`
+      - Group B (lora_B & magnitude): `lr * min(4.0, loraplus_lr_ratio)`
+      - Classifier / head group: `lr * min(2.0, loraplus_lr_ratio)` (prevents head logit collapse)
     """
     group_a: List[nn.Parameter] = []
     group_b: List[nn.Parameter] = []
+    group_head: List[nn.Parameter] = []
     for name, param in model.named_parameters():
         if not param.requires_grad:
             continue
         lname = name.lower()
-        if "lora_b" in lname or "magnitude" in lname or "classifier" in lname or ".head." in lname:
+        if "classifier" in lname or ".head." in lname or lname.startswith("head."):
+            group_head.append(param)
+        elif "lora_b" in lname or "magnitude" in lname:
             group_b.append(param)
         else:
             group_a.append(param)
@@ -267,9 +283,17 @@ def build_loraplus_param_groups(
     if group_a:
         groups.append({"params": group_a, "lr": float(lr), "weight_decay": float(weight_decay)})
     if group_b:
+        eff_b_ratio = min(4.0, float(max(1.0, loraplus_lr_ratio)))
         groups.append({
             "params": group_b,
-            "lr": float(lr) * float(max(1.0, loraplus_lr_ratio)),
+            "lr": float(lr) * eff_b_ratio,
+            "weight_decay": float(weight_decay),
+        })
+    if group_head:
+        eff_head_ratio = min(2.0, float(max(1.0, loraplus_lr_ratio)))
+        groups.append({
+            "params": group_head,
+            "lr": float(lr) * eff_head_ratio,
             "weight_decay": float(weight_decay),
         })
     return groups

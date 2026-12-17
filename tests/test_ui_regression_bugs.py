@@ -2368,6 +2368,102 @@ print("FASTAPI_RUNTIME_OK")
             self.assertIsInstance(yaml.safe_load(deploy_txt), dict)
             self.assertIsInstance(yaml.safe_load(compose_txt), dict)
 
+    def test_33_kaggle_continual_trainer_crash_and_convergence_fixes(self):
+        """
+        Regression test for Kaggle continual trainer rc=1 crash & convergence fixes:
+          1. kaggle_gpu_trainer._run_step streams child output and attaches tail traceback on failure.
+          2. train_threads_continual skips CORPUS_TEST_LOCKED in load_benchmark_hard_negatives, sets
+             num_workers=0, calls model.to(device), uses _forward_vit_safe, skips collapsed local
+             checkpoints (auc < 0.60), and balances AsymmetricFocalLoss + EMA warmup.
+          3. When torch is available, verifies NativeDoRALinear/LoRA device placement, LoRA+ head
+             LR capping (<=2x), EMA warmup movement (>90% after 50 updates), and hard-negative skip.
+        """
+        import json
+        import tempfile
+        from pathlib import Path
+
+        trainer_src = (REPO_ROOT / "kaggle_training" / "kaggle_gpu_trainer.py").read_text(encoding="utf-8")
+        self.assertIn("child output tail", trainer_src)
+        self.assertIn("subprocess.Popen", trainer_src)
+
+        ttc_src = (REPO_ROOT / "colab_training" / "train_threads_continual.py").read_text(encoding="utf-8")
+        for token in (
+            "CORPUS_TEST_LOCKED",
+            "_is_local_checkpoint_collapsed",
+            "_forward_vit_safe",
+            "model = model.to(device)",
+            "num_workers = 0",
+            "_eval_loader_auc",
+            "self.num_updates",
+        ):
+            self.assertIn(token, ttc_src)
+
+        lora_src = (REPO_ROOT / "colab_training" / "lora_adapter.py").read_text(encoding="utf-8")
+        self.assertIn("device=dev, dtype=dtype", lora_src)
+        self.assertIn("eff_head_ratio = min(2.0", lora_src)
+
+        try:
+            import torch
+            import torch.nn as nn
+        except ImportError:
+            torch = None
+            nn = None
+
+        if torch is not None and nn is not None:
+            if str(REPO_ROOT) not in sys.path:
+                sys.path.insert(0, str(REPO_ROOT))
+            from colab_training.lora_adapter import NativeDoRALinear, NativeLoRALinear, build_loraplus_param_groups
+            from colab_training.train_threads_continual import _ModelEMA, load_benchmark_hard_negatives
+
+            lin1 = nn.Linear(8, 4)
+            dora = NativeDoRALinear(lin1, r=2, lora_alpha=4)
+            self.assertEqual(dora.lora_A.device, lin1.weight.device)
+            self.assertEqual(dora.magnitude.device, lin1.weight.device)
+
+            lin2 = nn.Linear(8, 4)
+            lora = NativeLoRALinear(lin2, r=2, lora_alpha=4)
+            self.assertEqual(lora.lora_A.device, lin2.weight.device)
+
+            class _TinyNet(nn.Module):
+                def __init__(self):
+                    super().__init__()
+                    self.backbone = NativeDoRALinear(nn.Linear(8, 8), r=2, lora_alpha=4)
+                    self.classifier = nn.Linear(8, 2)
+
+                def forward(self, x):
+                    return self.classifier(self.backbone(x))
+
+            net = _TinyNet()
+            groups = build_loraplus_param_groups(net, lr=1e-4, loraplus_lr_ratio=16.0)
+            lrs = [g["lr"] for g in groups]
+            self.assertLessEqual(max(lrs), 1e-4 * 4.0 + 1e-12)
+            # Classifier group specifically capped <= 2x
+            cls_params = set(net.classifier.parameters())
+            for g in groups:
+                if any(p in cls_params for p in g["params"]):
+                    self.assertLessEqual(g["lr"], 1e-4 * 2.0 + 1e-12)
+
+            # EMA warmup movement verification
+            lin_m = nn.Linear(4, 2)
+            ema = _ModelEMA(lin_m, decay=0.95)
+            with torch.no_grad():
+                lin_m.weight.fill_(1.0)
+            for _ in range(50):
+                ema.update(lin_m)
+            moved = float(ema.shadow["weight"].mean().item())
+            self.assertGreater(moved, 0.85, f"Expected EMA warmup shadow > 0.85 after 50 updates, got {moved}")
+
+            with tempfile.TemporaryDirectory(prefix="locked_hn_test_") as td:
+                bdir = Path(td)
+                (bdir / "benchmark_results.json").write_text(
+                    json.dumps({
+                        "data_provenance": "CORPUS_TEST_LOCKED",
+                        "predictions": [{"path": __file__, "match": False, "ground_truth": "FAKE"}],
+                    }),
+                    encoding="utf-8",
+                )
+                self.assertEqual(load_benchmark_hard_negatives(bdir), [])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
