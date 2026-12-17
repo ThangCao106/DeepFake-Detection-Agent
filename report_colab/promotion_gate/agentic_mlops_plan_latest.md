@@ -1,8 +1,8 @@
 ### Agentic MLOps Meta-Planner Decision (`BOUNDED_HYBRID_DETERMINISTIC`)
-- **Generated UTC:** `2026-12-16T21:21:55Z` | **Plan SHA256:** `9bb01be041bd`
-- **Trigger:** `Scheduled Multi-Source Training Corpus Crawler (Scale-Up)` | **Dataset Version:** `v20261216-d49ec55ecd`
-- **Should Train (after Hard Gates $\mathcal{G}$):** `True`
-- **Hard Gates:** `snapshot_ready=True`, `zero_leakage=True`, `cooldown_active=False` (`15.25h/12.0h`), `approved_feedback=0`
+- **Generated UTC:** `2026-12-17T04:13:17Z` | **Plan SHA256:** `9653db625fdf`
+- **Trigger:** `Scheduled Multi-Source Training Corpus Crawler (Scale-Up)` | **Dataset Version:** `v20261217-524e316366`
+- **Should Train (after Hard Gates $\mathcal{G}$):** `False` (`QUOTA_COOLDOWN_ACTIVE:6.85h<12.0h`)
+- **Hard Gates:** `snapshot_ready=True`, `zero_leakage=True`, `cooldown_active=True` (`6.85h/12.0h`), `approved_feedback=0`
 - **Bounded Hyperparameters:** `epochs=5`, `batch_size=16`, `sbi_prob=0.3`, `train_human=True`, `train_audio=True`, `train_video=True`
 - **4-Stream Audit Status:** `DEGRADED` (`warnings=3`, `gate_approved=False`, `cand_auc=0.5025`)
 - **Top Priority Cohorts (Smallest First):** vn_occlusion_glasses_mask(73), vn_street_outdoor(77), vn_id_official(85)
@@ -14,3 +14,4 @@
   - `[HIGH] HUMAN_FALLBACK_HUMAN_HEAD`: FALLBACK_HUMAN_HEAD: using_human_weights=false
   - `[MEDIUM] AUDIO_SYNTHETIC_SMOKE_ONLY`: SYNTHETIC_SMOKE_ONLY: data_provenance=SYNTHETIC_SMOKE_TEST, manifest_evaluated=0
   - `[MEDIUM] SHORT_VIDEO_SYNTHETIC_SMOKE_ONLY`: SYNTHETIC_SMOKE_ONLY: data_provenance=SYNTHETIC_SMOKE_TEST, manifest_evaluated=0
+  - `[INFO] COOLDOWN_ACTIVE`: Kaggle GPU quota guard holding dispatch (6.85h elapsed < 12.0h).

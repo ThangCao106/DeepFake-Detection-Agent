@@ -1,21 +1,21 @@
 {
   "schema_version": "agentic_mlops_plan.v1",
-  "generated_at_utc": "2026-12-16T21:21:55Z",
+  "generated_at_utc": "2026-12-17T04:13:17Z",
   "autonomy_mode": "BOUNDED_HYBRID_DETERMINISTIC",
   "trigger_workflow": "Scheduled Multi-Source Training Corpus Crawler (Scale-Up)",
-  "dataset_version": "v20261216-d49ec55ecd",
-  "should_train": true,
-  "gate_block_reason": "",
+  "dataset_version": "v20261217-524e316366",
+  "should_train": false,
+  "gate_block_reason": "QUOTA_COOLDOWN_ACTIVE:6.85h<12.0h",
   "hard_gates": {
     "snapshot_ready": true,
     "zero_leakage": true,
     "already_dispatched": false,
     "prev_promoted_dataset_version": "v20261130-4d40eefd47",
-    "last_dispatched_dataset_version": "v20261216-f808bbeacf",
-    "last_dispatched_utc": "2026-12-16T06:06:40Z",
-    "cooldown_active": false,
+    "last_dispatched_dataset_version": "v20261216-d49ec55ecd",
+    "last_dispatched_utc": "2026-12-16T21:22:31Z",
+    "cooldown_active": true,
     "cooldown_hours": 12.0,
-    "elapsed_hours": 15.25,
+    "elapsed_hours": 6.85,
     "force_retrain": false,
     "pending_feedback_audited": 0,
     "approved_feedback_ready": 0,
@@ -112,11 +112,16 @@
       "priority": "MEDIUM",
       "code": "SHORT_VIDEO_SYNTHETIC_SMOKE_ONLY",
       "detail": "SYNTHETIC_SMOKE_ONLY: data_provenance=SYNTHETIC_SMOKE_TEST, manifest_evaluated=0"
+    },
+    {
+      "priority": "INFO",
+      "code": "COOLDOWN_ACTIVE",
+      "detail": "Kaggle GPU quota guard holding dispatch (6.85h elapsed < 12.0h)."
     }
   ],
   "decision_reasons": [
     "Raised epochs->5 & sbi_prob->0.25 due to weak/fallback General gate (gate_approved=False, cand_auc=0.5025, gen_warnings=0).",
     "Increased sbi_prob by +0.05 (cand_ece=0.610 > 0.15) to strengthen boundary calibration."
   ],
-  "plan_sha256": "9bb01be041bdb8614590b7e7b917ab7b34515066bb8f9e85f9937d55f3d18bd8"
+  "plan_sha256": "9653db625fdf35da9852efcacf02149ed87f7ecb599db79b36c01a9ef03a2439"
 }
