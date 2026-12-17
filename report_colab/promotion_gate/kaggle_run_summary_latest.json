@@ -1,11 +1,57 @@
 {
-  "synced_at_utc": "2026-12-17T08:45:20Z",
+  "synced_at_utc": "2026-12-17T19:13:27Z",
   "kernel_ref": "thangcao106/deeptrace-gpu-autotrainer",
-  "kaggle_status": "thangcao106/deeptrace-gpu-autotrainer has status \"KernelWorkerStatus.ERROR\"",
+  "kaggle_status": "thangcao106/deeptrace-gpu-autotrainer has status \"KernelWorkerStatus.COMPLETE\"",
   "download_timed_out": false,
-  "error_tail": "Traceback (most recent call last):\n  File \"/kaggle/src/script.py\", line 354, in _run_with_traceback_log\n    return int(main())\n               ~~~~^^\n  File \"/kaggle/src/script.py\", line 204, in main\n    _run_step(\n    ~~~~~~~~~^\n        [\n        ^\n    ...<14 lines>...\n        check=True,\n        ^^^^^^^^^^^\n    )\n    ^\n  File \"/kaggle/src/script.py\", line 161, in _run_step\n    raise RuntimeError(f\"Step failed (rc={res.returncode}): {' '.join(cmd)}\")\nRuntimeError: Step failed (rc=1): /usr/bin/python3 colab_training/train_threads_continual.py --epochs 5 --batch-size 16 --sbi-prob 0.3 --min-auc 0.7 --max-ece 0.15",
-  "summary": {},
-  "gate_updated": false,
+  "error_tail": "",
+  "summary": {
+    "dataset_version": "v20261217-524e316366",
+    "promotion_approved": false,
+    "gate_reasons": [
+      "safety_passed_not_true",
+      "fallback_model_weights_used",
+      "auc_below_min:0.4964<0.7000",
+      "ece_above_max:0.6724>0.1500",
+      "missing_valid_model_sha256"
+    ],
+    "candidate": {
+      "using_custom_weights": false,
+      "loaded_model_id": "dima806/deepfake_vs_real_image_detection",
+      "model_sha256": "fallback:dima806/deepfake_vs_real_image_detection",
+      "model_sha256_full": "",
+      "n": 111,
+      "pos_n": 85,
+      "neg_n": 26,
+      "roc_auc": 0.4964,
+      "roc_auc_ci95": [
+        0.3679,
+        0.6186
+      ],
+      "ece": 0.6724,
+      "tau_fpr1pct": 0.3794,
+      "tpr_at_fpr1pct": 0.0706,
+      "tpr_at_fpr1pct_wilson95": [
+        0.0328,
+        0.1456
+      ],
+      "realized_fpr_at_fpr1pct": 0.0385,
+      "realized_fpr_wilson95": [
+        0.0068,
+        0.1889
+      ],
+      "tau_youden": 0.3,
+      "youden_tpr": 0.0706,
+      "youden_fpr": 0.0769,
+      "balanced_accuracy": 0.4968,
+      "vn_authentic_n": 26,
+      "vn_authentic_fp": 2,
+      "vn_authentic_fp_rate": 0.0769
+    },
+    "hf_uploaded": false,
+    "hf_revision": "",
+    "callback_ok": false
+  },
+  "gate_updated": true,
   "production_release": {
     "checked": true,
     "http_status": 200,
