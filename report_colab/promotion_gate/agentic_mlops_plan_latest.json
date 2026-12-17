@@ -1,11 +1,11 @@
 {
   "schema_version": "agentic_mlops_plan.v1",
-  "generated_at_utc": "2026-12-17T04:13:17Z",
+  "generated_at_utc": "2026-12-17T06:23:56Z",
   "autonomy_mode": "BOUNDED_HYBRID_DETERMINISTIC",
   "trigger_workflow": "Scheduled Multi-Source Training Corpus Crawler (Scale-Up)",
   "dataset_version": "v20261217-524e316366",
   "should_train": false,
-  "gate_block_reason": "QUOTA_COOLDOWN_ACTIVE:6.85h<12.0h",
+  "gate_block_reason": "QUOTA_COOLDOWN_ACTIVE:9.02h<12.0h",
   "hard_gates": {
     "snapshot_ready": true,
     "zero_leakage": true,
@@ -15,7 +15,7 @@
     "last_dispatched_utc": "2026-12-16T21:22:31Z",
     "cooldown_active": true,
     "cooldown_hours": 12.0,
-    "elapsed_hours": 6.85,
+    "elapsed_hours": 9.02,
     "force_retrain": false,
     "pending_feedback_audited": 0,
     "approved_feedback_ready": 0,
@@ -116,12 +116,12 @@
     {
       "priority": "INFO",
       "code": "COOLDOWN_ACTIVE",
-      "detail": "Kaggle GPU quota guard holding dispatch (6.85h elapsed < 12.0h)."
+      "detail": "Kaggle GPU quota guard holding dispatch (9.02h elapsed < 12.0h)."
     }
   ],
   "decision_reasons": [
     "Raised epochs->5 & sbi_prob->0.25 due to weak/fallback General gate (gate_approved=False, cand_auc=0.5025, gen_warnings=0).",
     "Increased sbi_prob by +0.05 (cand_ece=0.610 > 0.15) to strengthen boundary calibration."
   ],
-  "plan_sha256": "9653db625fdf35da9852efcacf02149ed87f7ecb599db79b36c01a9ef03a2439"
+  "plan_sha256": "3705d670875a8bf37129a023f860077a2c39e7a272bef279fe8d9e1892c00cd4"
 }
