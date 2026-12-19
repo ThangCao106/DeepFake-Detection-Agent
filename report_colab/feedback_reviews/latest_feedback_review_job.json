@@ -1,6 +1,6 @@
 {
-  "job_run_id": "FRJ-20261219135829",
-  "timestamp_utc": "2026-12-19T13:58:29Z",
+  "job_run_id": "FRJ-20261219194030",
+  "timestamp_utc": "2026-12-19T19:40:30Z",
   "trigger_source": "github_actions_review_job",
   "approval_gate_enforced": true,
   "remote_api_base": "https://deeptrace.io.vn",
