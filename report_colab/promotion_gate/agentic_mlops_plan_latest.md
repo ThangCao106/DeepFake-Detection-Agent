@@ -1,16 +1,16 @@
 ### Agentic MLOps Meta-Planner Decision (`BOUNDED_HYBRID_DETERMINISTIC`)
-- **Generated UTC:** `2026-12-19T17:17:40Z` | **Plan SHA256:** `6e6c94b3df86`
-- **Trigger:** `Scheduled Multi-Source Training Corpus Crawler (Scale-Up)` | **Dataset Version:** `v20261219-757509fcec`
-- **Should Train (after Hard Gates $\mathcal{G}$):** `True`
-- **Hard Gates:** `snapshot_ready=True`, `zero_leakage=True`, `cooldown_active=False` (`23.45h/12.0h`), `approved_feedback=0`
-- **Bounded Hyperparameters:** `epochs=5`, `batch_size=16`, `sbi_prob=0.3`, `train_human=True`, `train_audio=True`, `train_video=True`
-- **4-Stream Audit Status:** `DEGRADED` (`warnings=3`, `gate_approved=False`, `cand_auc=0.4964`)
+- **Generated UTC:** `2026-12-20T03:07:39Z` | **Plan SHA256:** `302b3104d5b3`
+- **Trigger:** `Scheduled Multi-Source Training Corpus Crawler (Scale-Up)` | **Dataset Version:** `v20261220-aeb1d423da`
+- **Should Train (after Hard Gates $\mathcal{G}$):** `False` (`QUOTA_COOLDOWN_ACTIVE:9.82h<12.0h`)
+- **Hard Gates:** `snapshot_ready=True`, `zero_leakage=True`, `cooldown_active=True` (`9.82h/12.0h`), `approved_feedback=0`
+- **Bounded Hyperparameters:** `epochs=4`, `batch_size=16`, `sbi_prob=0.15`, `train_human=True`, `train_audio=True`, `train_video=True`
+- **4-Stream Audit Status:** `DEGRADED` (`warnings=3`, `gate_approved=True`, `cand_auc=0.7403`)
 - **Top Priority Cohorts (Smallest First):** vn_occlusion_glasses_mask(73), vn_street_outdoor(77), vn_id_official(85)
 - **Decision Rationale:**
-  - Raised epochs->5 & sbi_prob->0.25 due to weak/fallback General gate (gate_approved=False, cand_auc=0.4964, gen_warnings=0).
-  - Increased sbi_prob by +0.05 (cand_ece=0.672 > 0.15) to strengthen boundary calibration.
+  - Nominal baseline hyperparameters selected (epochs=4, batch_size=16, sbi_prob=0.15).
 - **Remediation Queue:**
   - `[MEDIUM] UNDERREPRESENTED_COHORT`: Prioritize cohort 'vn_occlusion_glasses_mask' (73 samples, 11.18% of corpus) in next crawl.
   - `[HIGH] HUMAN_FALLBACK_HUMAN_HEAD`: FALLBACK_HUMAN_HEAD: using_human_weights=false
   - `[MEDIUM] AUDIO_SYNTHETIC_SMOKE_ONLY`: SYNTHETIC_SMOKE_ONLY: data_provenance=SYNTHETIC_SMOKE_TEST, manifest_evaluated=0
   - `[MEDIUM] SHORT_VIDEO_SYNTHETIC_SMOKE_ONLY`: SYNTHETIC_SMOKE_ONLY: data_provenance=SYNTHETIC_SMOKE_TEST, manifest_evaluated=0
+  - `[INFO] COOLDOWN_ACTIVE`: Kaggle GPU quota guard holding dispatch (9.82h elapsed < 12.0h).
