@@ -1,8 +1,8 @@
 [
   {
-    "sample_id": "seed_real_0bd3b189288c939d",
-    "filename": "seed_wiki_vn_vn_id_official_0bd3b18928.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_wiki_vn_vn_id_official_0bd3b18928.jpg",
+    "sample_id": "seed_real_bba8562efc6a9bec",
+    "filename": "seed_wiki_vn_vn_id_official_bba8562efc.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_wiki_vn_vn_id_official_bba8562efc.jpg",
     "dataset_source": "Threads_vn_id_official",
     "cohort_name": "CCCD / Ảnh thẻ công dân (Official ID)",
     "ground_truth": "REAL",
@@ -11,9 +11,9 @@
     "source_origin": "VERIFIED_VIETNAMESE_SEED_POOL"
   },
   {
-    "sample_id": "seed_real_0b87cd9ee06b3867",
-    "filename": "seed_wiki_vn_vn_id_official_0b87cd9ee0.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_wiki_vn_vn_id_official_0b87cd9ee0.jpg",
+    "sample_id": "seed_real_9182f82d8069f486",
+    "filename": "seed_curated_vn_vn_id_official_1529626455.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_curated_vn_vn_id_official_1529626455.jpg",
     "dataset_source": "Threads_vn_id_official",
     "cohort_name": "CCCD / Ảnh thẻ công dân (Official ID)",
     "ground_truth": "REAL",
@@ -22,9 +22,9 @@
     "source_origin": "VERIFIED_VIETNAMESE_SEED_POOL"
   },
   {
-    "sample_id": "seed_real_2fec25c53d941854",
-    "filename": "seed_wiki_vn_vn_id_official_2fec25c53d.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_wiki_vn_vn_id_official_2fec25c53d.jpg",
+    "sample_id": "seed_real_8cb6508e0d454fb9",
+    "filename": "seed_wiki_vn_vn_id_official_8cb6508e0d.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_wiki_vn_vn_id_official_8cb6508e0d.jpg",
     "dataset_source": "Threads_vn_id_official",
     "cohort_name": "CCCD / Ảnh thẻ công dân (Official ID)",
     "ground_truth": "REAL",
@@ -33,9 +33,9 @@
     "source_origin": "VERIFIED_VIETNAMESE_SEED_POOL"
   },
   {
-    "sample_id": "seed_real_55d91e03c5cb2f47",
-    "filename": "seed_wiki_vn_vn_id_official_55d91e03c5.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_wiki_vn_vn_id_official_55d91e03c5.jpg",
+    "sample_id": "seed_real_0b290c69894c6779",
+    "filename": "seed_wiki_vn_vn_id_official_0b290c6989.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_wiki_vn_vn_id_official_0b290c6989.jpg",
     "dataset_source": "Threads_vn_id_official",
     "cohort_name": "CCCD / Ảnh thẻ công dân (Official ID)",
     "ground_truth": "REAL",
@@ -44,9 +44,9 @@
     "source_origin": "VERIFIED_VIETNAMESE_SEED_POOL"
   },
   {
-    "sample_id": "seed_real_341b3f805048af2a",
-    "filename": "seed_vn_vault_vn_selfie_lifestyle_341b3f805048.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_vn_vault_vn_selfie_lifestyle_341b3f805048.jpg",
+    "sample_id": "seed_real_9395b92d0a50e60e",
+    "filename": "seed_vn_real_vn_vn_selfie_lifestyle_9395b92d0a50.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_vn_real_vn_vn_selfie_lifestyle_9395b92d0a50.jpg",
     "dataset_source": "Threads_vn_selfie_lifestyle",
     "cohort_name": "Selfie đời sống & Filter làm đẹp (Lifestyle Selfie)",
     "ground_truth": "REAL",
@@ -55,9 +55,9 @@
     "source_origin": "VERIFIED_VIETNAMESE_SEED_POOL"
   },
   {
-    "sample_id": "seed_real_6b45c36a297520ef",
-    "filename": "seed_vn_real_vn_vn_selfie_lifestyle_6b45c36a2975.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_vn_real_vn_vn_selfie_lifestyle_6b45c36a2975.jpg",
+    "sample_id": "seed_real_b08e1c5c8ff09cbf",
+    "filename": "seed_vn_real_vn_vn_selfie_lifestyle_b08e1c5c8ff0.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_vn_real_vn_vn_selfie_lifestyle_b08e1c5c8ff0.jpg",
     "dataset_source": "Threads_vn_selfie_lifestyle",
     "cohort_name": "Selfie đời sống & Filter làm đẹp (Lifestyle Selfie)",
     "ground_truth": "REAL",
@@ -66,9 +66,9 @@
     "source_origin": "VERIFIED_VIETNAMESE_SEED_POOL"
   },
   {
-    "sample_id": "seed_real_0c26af58d7b03467",
-    "filename": "seed_vn_vault_vn_selfie_lifestyle_0c26af58d7b0.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_vn_vault_vn_selfie_lifestyle_0c26af58d7b0.jpg",
+    "sample_id": "seed_real_64460f1328d12a27",
+    "filename": "seed_curated_vn_vn_selfie_lifestyle_1534528741.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_curated_vn_vn_selfie_lifestyle_1534528741.jpg",
     "dataset_source": "Threads_vn_selfie_lifestyle",
     "cohort_name": "Selfie đời sống & Filter làm đẹp (Lifestyle Selfie)",
     "ground_truth": "REAL",
@@ -77,9 +77,9 @@
     "source_origin": "VERIFIED_VIETNAMESE_SEED_POOL"
   },
   {
-    "sample_id": "seed_real_606d2ed35156b120",
-    "filename": "seed_vn_real_vn_vn_selfie_lifestyle_606d2ed35156.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_vn_real_vn_vn_selfie_lifestyle_606d2ed35156.jpg",
+    "sample_id": "seed_real_8654b68c462d2935",
+    "filename": "seed_vn_real_vn_vn_selfie_lifestyle_8654b68c462d.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_vn_real_vn_vn_selfie_lifestyle_8654b68c462d.jpg",
     "dataset_source": "Threads_vn_selfie_lifestyle",
     "cohort_name": "Selfie đời sống & Filter làm đẹp (Lifestyle Selfie)",
     "ground_truth": "REAL",
@@ -88,9 +88,9 @@
     "source_origin": "VERIFIED_VIETNAMESE_SEED_POOL"
   },
   {
-    "sample_id": "seed_real_76fef347747829b5",
-    "filename": "seed_curated_vn_vn_street_outdoor_1524504388.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_curated_vn_vn_street_outdoor_1524504388.jpg",
+    "sample_id": "seed_real_b3841cf576a7fcac",
+    "filename": "seed_wiki_vn_vn_street_outdoor_b3841cf576.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_wiki_vn_vn_street_outdoor_b3841cf576.jpg",
     "dataset_source": "Threads_vn_street_outdoor",
     "cohort_name": "Đường phố ngoại cảnh & Chợ đêm (Street & Outdoor)",
     "ground_truth": "REAL",
@@ -99,9 +99,9 @@
     "source_origin": "VERIFIED_VIETNAMESE_SEED_POOL"
   },
   {
-    "sample_id": "seed_real_f52bfded7959aa36",
-    "filename": "seed_curated_vn_vn_street_outdoor_1501196354.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_curated_vn_vn_street_outdoor_1501196354.jpg",
+    "sample_id": "seed_real_ec45d261deb4f17e",
+    "filename": "seed_wiki_vn_vn_street_outdoor_ec45d261de.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_wiki_vn_vn_street_outdoor_ec45d261de.jpg",
     "dataset_source": "Threads_vn_street_outdoor",
     "cohort_name": "Đường phố ngoại cảnh & Chợ đêm (Street & Outdoor)",
     "ground_truth": "REAL",
@@ -110,9 +110,9 @@
     "source_origin": "VERIFIED_VIETNAMESE_SEED_POOL"
   },
   {
-    "sample_id": "seed_real_b50bea87c0875447",
-    "filename": "seed_wiki_vn_vn_street_outdoor_b50bea87c0.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_wiki_vn_vn_street_outdoor_b50bea87c0.jpg",
+    "sample_id": "seed_real_a1519d0e8cb1b681",
+    "filename": "seed_wiki_vn_vn_street_outdoor_a1519d0e8c.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_wiki_vn_vn_street_outdoor_a1519d0e8c.jpg",
     "dataset_source": "Threads_vn_street_outdoor",
     "cohort_name": "Đường phố ngoại cảnh & Chợ đêm (Street & Outdoor)",
     "ground_truth": "REAL",
@@ -121,9 +121,9 @@
     "source_origin": "VERIFIED_VIETNAMESE_SEED_POOL"
   },
   {
-    "sample_id": "seed_real_ac43c8aafe0116e4",
-    "filename": "seed_wiki_vn_vn_street_outdoor_ac43c8aafe.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_wiki_vn_vn_street_outdoor_ac43c8aafe.jpg",
+    "sample_id": "seed_real_e4e32fa9b7570cfd",
+    "filename": "seed_curated_vn_vn_street_outdoor_1492562080.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_curated_vn_vn_street_outdoor_1492562080.jpg",
     "dataset_source": "Threads_vn_street_outdoor",
     "cohort_name": "Đường phố ngoại cảnh & Chợ đêm (Street & Outdoor)",
     "ground_truth": "REAL",
@@ -132,20 +132,9 @@
     "source_origin": "VERIFIED_VIETNAMESE_SEED_POOL"
   },
   {
-    "sample_id": "seed_real_fb9e045affcde2cb",
-    "filename": "seed_curated_vn_vn_occlusion_glasses_mask_1522075469.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_curated_vn_vn_occlusion_glasses_mask_1522075469.jpg",
-    "dataset_source": "Threads_vn_occlusion_glasses_mask",
-    "cohort_name": "Che khuất khẩu trang & Kính râm (Occluded Face)",
-    "ground_truth": "REAL",
-    "ground_truth_label": 0,
-    "modality": "image",
-    "source_origin": "VERIFIED_VIETNAMESE_SEED_POOL"
-  },
-  {
-    "sample_id": "seed_real_c53f3b4ae41c345b",
-    "filename": "seed_wiki_vn_vn_occlusion_glasses_mask_c53f3b4ae4.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_wiki_vn_vn_occlusion_glasses_mask_c53f3b4ae4.jpg",
+    "sample_id": "seed_real_62dd4b78e7a317a6",
+    "filename": "seed_wiki_vn_vn_occlusion_glasses_mask_62dd4b78e7.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_wiki_vn_vn_occlusion_glasses_mask_62dd4b78e7.jpg",
     "dataset_source": "Threads_vn_occlusion_glasses_mask",
     "cohort_name": "Che khuất khẩu trang & Kính râm (Occluded Face)",
     "ground_truth": "REAL",
@@ -165,9 +154,20 @@
     "source_origin": "VERIFIED_VIETNAMESE_SEED_POOL"
   },
   {
-    "sample_id": "fake_gen_947f7777026e87c0",
-    "filename": "fake_faceswap_seed_wiki_vn_vn_id_official_0bd3b18928.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_faceswap_seed_wiki_vn_vn_id_official_0bd3b18928.jpg",
+    "sample_id": "seed_real_c612e89f25a7f827",
+    "filename": "seed_wiki_vn_vn_occlusion_glasses_mask_c612e89f25.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/crawler/verified_threads_seeds/seed_wiki_vn_vn_occlusion_glasses_mask_c612e89f25.jpg",
+    "dataset_source": "Threads_vn_occlusion_glasses_mask",
+    "cohort_name": "Che khuất khẩu trang & Kính râm (Occluded Face)",
+    "ground_truth": "REAL",
+    "ground_truth_label": 0,
+    "modality": "image",
+    "source_origin": "VERIFIED_VIETNAMESE_SEED_POOL"
+  },
+  {
+    "sample_id": "fake_gen_0bb861beeeae4462",
+    "filename": "fake_faceswap_seed_wiki_vn_vn_id_official_bba8562efc.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_faceswap_seed_wiki_vn_vn_id_official_bba8562efc.jpg",
     "dataset_source": "Threads_vn_id_official",
     "cohort_name": "CCCD / Ảnh thẻ công dân (Official ID) (Adversarial FACESWAP)",
     "ground_truth": "FAKE",
@@ -176,9 +176,9 @@
     "source_origin": "PAIRED_ADVERSARIAL_FACESWAP"
   },
   {
-    "sample_id": "fake_gen_b8092945b88d70d7",
-    "filename": "fake_diffusion_seed_wiki_vn_vn_id_official_0b87cd9ee0.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_diffusion_seed_wiki_vn_vn_id_official_0b87cd9ee0.jpg",
+    "sample_id": "fake_gen_6c74ead65bf6324a",
+    "filename": "fake_diffusion_seed_curated_vn_vn_id_official_1529626455.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_diffusion_seed_curated_vn_vn_id_official_1529626455.jpg",
     "dataset_source": "Threads_vn_id_official",
     "cohort_name": "CCCD / Ảnh thẻ công dân (Official ID) (Adversarial DIFFUSION)",
     "ground_truth": "FAKE",
@@ -187,9 +187,9 @@
     "source_origin": "PAIRED_ADVERSARIAL_DIFFUSION"
   },
   {
-    "sample_id": "fake_gen_968e75efcd56635f",
-    "filename": "fake_faceswap_seed_wiki_vn_vn_id_official_2fec25c53d.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_faceswap_seed_wiki_vn_vn_id_official_2fec25c53d.jpg",
+    "sample_id": "fake_gen_c5a88f47e8342c88",
+    "filename": "fake_faceswap_seed_wiki_vn_vn_id_official_8cb6508e0d.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_faceswap_seed_wiki_vn_vn_id_official_8cb6508e0d.jpg",
     "dataset_source": "Threads_vn_id_official",
     "cohort_name": "CCCD / Ảnh thẻ công dân (Official ID) (Adversarial FACESWAP)",
     "ground_truth": "FAKE",
@@ -198,9 +198,9 @@
     "source_origin": "PAIRED_ADVERSARIAL_FACESWAP"
   },
   {
-    "sample_id": "fake_gen_2a1b857ab63df55c",
-    "filename": "fake_diffusion_seed_wiki_vn_vn_id_official_55d91e03c5.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_diffusion_seed_wiki_vn_vn_id_official_55d91e03c5.jpg",
+    "sample_id": "fake_gen_2b9479e4aad6d576",
+    "filename": "fake_diffusion_seed_wiki_vn_vn_id_official_0b290c6989.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_diffusion_seed_wiki_vn_vn_id_official_0b290c6989.jpg",
     "dataset_source": "Threads_vn_id_official",
     "cohort_name": "CCCD / Ảnh thẻ công dân (Official ID) (Adversarial DIFFUSION)",
     "ground_truth": "FAKE",
@@ -209,9 +209,9 @@
     "source_origin": "PAIRED_ADVERSARIAL_DIFFUSION"
   },
   {
-    "sample_id": "fake_gen_4d1a3a775378294f",
-    "filename": "fake_faceswap_seed_vn_vault_vn_selfie_lifestyle_341b3f805048.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_faceswap_seed_vn_vault_vn_selfie_lifestyle_341b3f805048.jpg",
+    "sample_id": "fake_gen_e98117e5eed00999",
+    "filename": "fake_faceswap_seed_vn_real_vn_vn_selfie_lifestyle_9395b92d0a50.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_faceswap_seed_vn_real_vn_vn_selfie_lifestyle_9395b92d0a50.jpg",
     "dataset_source": "Threads_vn_selfie_lifestyle",
     "cohort_name": "Selfie đời sống & Filter làm đẹp (Lifestyle Selfie) (Adversarial FACESWAP)",
     "ground_truth": "FAKE",
@@ -220,9 +220,9 @@
     "source_origin": "PAIRED_ADVERSARIAL_FACESWAP"
   },
   {
-    "sample_id": "fake_gen_64b8efed9eedc974",
-    "filename": "fake_diffusion_seed_vn_real_vn_vn_selfie_lifestyle_6b45c36a2975.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_diffusion_seed_vn_real_vn_vn_selfie_lifestyle_6b45c36a2975.jpg",
+    "sample_id": "fake_gen_e04fe4b5963dcc65",
+    "filename": "fake_diffusion_seed_vn_real_vn_vn_selfie_lifestyle_b08e1c5c8ff0.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_diffusion_seed_vn_real_vn_vn_selfie_lifestyle_b08e1c5c8ff0.jpg",
     "dataset_source": "Threads_vn_selfie_lifestyle",
     "cohort_name": "Selfie đời sống & Filter làm đẹp (Lifestyle Selfie) (Adversarial DIFFUSION)",
     "ground_truth": "FAKE",
@@ -231,9 +231,9 @@
     "source_origin": "PAIRED_ADVERSARIAL_DIFFUSION"
   },
   {
-    "sample_id": "fake_gen_3e4dbc5d4a0e4125",
-    "filename": "fake_faceswap_seed_vn_vault_vn_selfie_lifestyle_0c26af58d7b0.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_faceswap_seed_vn_vault_vn_selfie_lifestyle_0c26af58d7b0.jpg",
+    "sample_id": "fake_gen_bd10b4801520e138",
+    "filename": "fake_faceswap_seed_curated_vn_vn_selfie_lifestyle_1534528741.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_faceswap_seed_curated_vn_vn_selfie_lifestyle_1534528741.jpg",
     "dataset_source": "Threads_vn_selfie_lifestyle",
     "cohort_name": "Selfie đời sống & Filter làm đẹp (Lifestyle Selfie) (Adversarial FACESWAP)",
     "ground_truth": "FAKE",
@@ -242,9 +242,9 @@
     "source_origin": "PAIRED_ADVERSARIAL_FACESWAP"
   },
   {
-    "sample_id": "fake_gen_db4d9610474e2308",
-    "filename": "fake_diffusion_seed_vn_real_vn_vn_selfie_lifestyle_606d2ed35156.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_diffusion_seed_vn_real_vn_vn_selfie_lifestyle_606d2ed35156.jpg",
+    "sample_id": "fake_gen_2ca15cef8464e778",
+    "filename": "fake_diffusion_seed_vn_real_vn_vn_selfie_lifestyle_8654b68c462d.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_diffusion_seed_vn_real_vn_vn_selfie_lifestyle_8654b68c462d.jpg",
     "dataset_source": "Threads_vn_selfie_lifestyle",
     "cohort_name": "Selfie đời sống & Filter làm đẹp (Lifestyle Selfie) (Adversarial DIFFUSION)",
     "ground_truth": "FAKE",
@@ -253,9 +253,9 @@
     "source_origin": "PAIRED_ADVERSARIAL_DIFFUSION"
   },
   {
-    "sample_id": "fake_gen_f19f139613925f70",
-    "filename": "fake_faceswap_seed_curated_vn_vn_street_outdoor_1524504388.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_faceswap_seed_curated_vn_vn_street_outdoor_1524504388.jpg",
+    "sample_id": "fake_gen_d09c154f8fba764e",
+    "filename": "fake_faceswap_seed_wiki_vn_vn_street_outdoor_b3841cf576.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_faceswap_seed_wiki_vn_vn_street_outdoor_b3841cf576.jpg",
     "dataset_source": "Threads_vn_street_outdoor",
     "cohort_name": "Đường phố ngoại cảnh & Chợ đêm (Street & Outdoor) (Adversarial FACESWAP)",
     "ground_truth": "FAKE",
@@ -264,9 +264,9 @@
     "source_origin": "PAIRED_ADVERSARIAL_FACESWAP"
   },
   {
-    "sample_id": "fake_gen_900e4f7e651e9147",
-    "filename": "fake_diffusion_seed_curated_vn_vn_street_outdoor_1501196354.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_diffusion_seed_curated_vn_vn_street_outdoor_1501196354.jpg",
+    "sample_id": "fake_gen_56fa5adb2e963bb1",
+    "filename": "fake_diffusion_seed_wiki_vn_vn_street_outdoor_ec45d261de.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_diffusion_seed_wiki_vn_vn_street_outdoor_ec45d261de.jpg",
     "dataset_source": "Threads_vn_street_outdoor",
     "cohort_name": "Đường phố ngoại cảnh & Chợ đêm (Street & Outdoor) (Adversarial DIFFUSION)",
     "ground_truth": "FAKE",
@@ -275,9 +275,9 @@
     "source_origin": "PAIRED_ADVERSARIAL_DIFFUSION"
   },
   {
-    "sample_id": "fake_gen_128817a42f3a4f9c",
-    "filename": "fake_faceswap_seed_wiki_vn_vn_street_outdoor_b50bea87c0.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_faceswap_seed_wiki_vn_vn_street_outdoor_b50bea87c0.jpg",
+    "sample_id": "fake_gen_cce2c15b56a7758b",
+    "filename": "fake_faceswap_seed_wiki_vn_vn_street_outdoor_a1519d0e8c.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_faceswap_seed_wiki_vn_vn_street_outdoor_a1519d0e8c.jpg",
     "dataset_source": "Threads_vn_street_outdoor",
     "cohort_name": "Đường phố ngoại cảnh & Chợ đêm (Street & Outdoor) (Adversarial FACESWAP)",
     "ground_truth": "FAKE",
@@ -286,9 +286,9 @@
     "source_origin": "PAIRED_ADVERSARIAL_FACESWAP"
   },
   {
-    "sample_id": "fake_gen_5378f06081edf6c9",
-    "filename": "fake_diffusion_seed_wiki_vn_vn_street_outdoor_ac43c8aafe.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_diffusion_seed_wiki_vn_vn_street_outdoor_ac43c8aafe.jpg",
+    "sample_id": "fake_gen_7d079f372b882a9e",
+    "filename": "fake_diffusion_seed_curated_vn_vn_street_outdoor_1492562080.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_diffusion_seed_curated_vn_vn_street_outdoor_1492562080.jpg",
     "dataset_source": "Threads_vn_street_outdoor",
     "cohort_name": "Đường phố ngoại cảnh & Chợ đêm (Street & Outdoor) (Adversarial DIFFUSION)",
     "ground_truth": "FAKE",
@@ -297,9 +297,9 @@
     "source_origin": "PAIRED_ADVERSARIAL_DIFFUSION"
   },
   {
-    "sample_id": "fake_gen_b4cf695d4b9b8214",
-    "filename": "fake_faceswap_seed_curated_vn_vn_occlusion_glasses_mask_1522075469.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_faceswap_seed_curated_vn_vn_occlusion_glasses_mask_1522075469.jpg",
+    "sample_id": "fake_gen_38dd7f9ab27bb120",
+    "filename": "fake_faceswap_seed_wiki_vn_vn_occlusion_glasses_mask_62dd4b78e7.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_faceswap_seed_wiki_vn_vn_occlusion_glasses_mask_62dd4b78e7.jpg",
     "dataset_source": "Threads_vn_occlusion_glasses_mask",
     "cohort_name": "Che khuất khẩu trang & Kính râm (Occluded Face) (Adversarial FACESWAP)",
     "ground_truth": "FAKE",
@@ -308,9 +308,9 @@
     "source_origin": "PAIRED_ADVERSARIAL_FACESWAP"
   },
   {
-    "sample_id": "fake_gen_96b64143d54123d2",
-    "filename": "fake_diffusion_seed_wiki_vn_vn_occlusion_glasses_mask_c53f3b4ae4.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_diffusion_seed_wiki_vn_vn_occlusion_glasses_mask_c53f3b4ae4.jpg",
+    "sample_id": "fake_gen_2857899734818857",
+    "filename": "fake_diffusion_seed_wiki_vn_vn_occlusion_glasses_mask_9f0c846bb5.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_diffusion_seed_wiki_vn_vn_occlusion_glasses_mask_9f0c846bb5.jpg",
     "dataset_source": "Threads_vn_occlusion_glasses_mask",
     "cohort_name": "Che khuất khẩu trang & Kính râm (Occluded Face) (Adversarial DIFFUSION)",
     "ground_truth": "FAKE",
@@ -319,9 +319,9 @@
     "source_origin": "PAIRED_ADVERSARIAL_DIFFUSION"
   },
   {
-    "sample_id": "fake_gen_7cba01f0c74524b7",
-    "filename": "fake_faceswap_seed_wiki_vn_vn_occlusion_glasses_mask_9f0c846bb5.jpg",
-    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_faceswap_seed_wiki_vn_vn_occlusion_glasses_mask_9f0c846bb5.jpg",
+    "sample_id": "fake_gen_bba7440d6e064a13",
+    "filename": "fake_faceswap_seed_wiki_vn_vn_occlusion_glasses_mask_c612e89f25.jpg",
+    "path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/daily_benchmark/synthetic_counterfactuals/fake_faceswap_seed_wiki_vn_vn_occlusion_glasses_mask_c612e89f25.jpg",
     "dataset_source": "Threads_vn_occlusion_glasses_mask",
     "cohort_name": "Che khuất khẩu trang & Kính râm (Occluded Face) (Adversarial FACESWAP)",
     "ground_truth": "FAKE",

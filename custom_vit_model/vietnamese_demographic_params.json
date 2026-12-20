@@ -1,7 +1,7 @@
 {
   "population": "Vietnamese In-The-Wild (Threads-DFBench-VN)",
-  "benchmark_date": "2026-12-19",
-  "timestamp_utc": "2026-12-19T10:17:40Z",
+  "benchmark_date": "2026-12-20",
+  "timestamp_utc": "2026-12-20T10:24:19Z",
   "total_samples_evaluated": 30,
   "optimal_decision_threshold_tau_star": 0.55,
   "optimal_platt_temperature_T_star": 0.8,
