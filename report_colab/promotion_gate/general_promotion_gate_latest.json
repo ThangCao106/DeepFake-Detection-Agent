@@ -1,7 +1,7 @@
 {
   "evaluation_provenance": "GENERAL_VISION_NON_FALLBACK_PROMOTION_GATE",
-  "generated_at_utc": "2026-12-20T05:39:57Z",
-  "dataset_version": "v20261220-aeb1d423da",
+  "generated_at_utc": "2026-12-21T03:34:41Z",
+  "dataset_version": "v20261221-2e2aa513e3",
   "leakage_audit": {
     "train_samples": 457,
     "cal_val_samples": 85,

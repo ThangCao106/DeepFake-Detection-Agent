@@ -1,11 +1,11 @@
 {
-  "synced_at_utc": "2026-12-20T18:44:21Z",
+  "synced_at_utc": "2026-12-21T09:28:49Z",
   "kernel_ref": "thangcao106/deeptrace-gpu-autotrainer",
   "kaggle_status": "thangcao106/deeptrace-gpu-autotrainer has status \"KernelWorkerStatus.COMPLETE\"",
   "download_timed_out": false,
   "error_tail": "",
   "summary": {
-    "dataset_version": "v20261220-aeb1d423da",
+    "dataset_version": "v20261221-2e2aa513e3",
     "promotion_approved": false,
     "gate_reasons": [
       "safety_passed_not_true",
