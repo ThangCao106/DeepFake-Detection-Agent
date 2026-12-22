@@ -1,5 +1,5 @@
-# Multi-Platform Short-Video Benchmark & Adversarial Pentest Report (`SVP-20261222_111921_0545e`)
-- **Timestamp (UTC)**: 2026-12-22T11:19:21Z | **Mode**: `EMPIRICAL_LIVE_INFERENCE` | **Data Provenance**: `SYNTHETIC_SMOKE_TEST`
+# Multi-Platform Short-Video Benchmark & Adversarial Pentest Report (`SVP-20261222_212523_1816c`)
+- **Timestamp (UTC)**: 2026-12-22T21:25:23Z | **Mode**: `EMPIRICAL_LIVE_INFERENCE` | **Data Provenance**: `SYNTHETIC_SMOKE_TEST`
 - **Model Loaded**: `/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/custom_vit_model` (`using_custom_weights=True`) | **Thesis Eligible**: `False`
 - **Platforms**: threads, instagram_reels, youtube_shorts, tiktok
 - **Download URLs**: `True` | **Auto-Feedback**: `True` (Skipped Reason: `None`) | **Manifest Clips Evaluated**: 0
@@ -11,17 +11,17 @@
 ## 1. Per-Platform Metrics
 | Platform | Samples | Accuracy | TPR | FPR | FNR | ROC-AUC | EER (%) | ECE | Latency (ms) | Dur Err (s) |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `threads` | 10 | 100.0% | 100.0% | 0.0% | 0.0% | 1.0 | 0.0% | 0.0603 | 1445.17 | 0.0 |
-| `instagram_reels` | 10 | 100.0% | 100.0% | 0.0% | 0.0% | 1.0 | 0.0% | 0.0667 | 1444.17 | 0.0 |
-| `youtube_shorts` | 10 | 100.0% | 100.0% | 0.0% | 0.0% | 1.0 | 0.0% | 0.0643 | 1419.17 | 0.0 |
-| `tiktok` | 10 | 100.0% | 100.0% | 0.0% | 0.0% | 1.0 | 0.0% | 0.0603 | 1422.73 | 0.0 |
+| `threads` | 10 | 100.0% | 100.0% | 0.0% | 0.0% | 1.0 | 0.0% | 0.0603 | 1821.91 | 0.0 |
+| `instagram_reels` | 10 | 100.0% | 100.0% | 0.0% | 0.0% | 1.0 | 0.0% | 0.0667 | 1836.43 | 0.0 |
+| `youtube_shorts` | 10 | 100.0% | 100.0% | 0.0% | 0.0% | 1.0 | 0.0% | 0.0643 | 1838.33 | 0.0 |
+| `tiktok` | 10 | 100.0% | 100.0% | 0.0% | 0.0% | 1.0 | 0.0% | 0.0603 | 1787.74 | 0.0 |
 
 ## 2. Per-Attack Vector Robustness
 | Attack Vector | Samples | Accuracy | FPR | FNR | Mean Latency (ms) |
 |:---|---:|---:|---:|---:|---:|
-| `ai_generative_short` | 4 | 100.0% | 0.0% | 0.0% | 1452.16 |
-| `caption_sticker` | 8 | 100.0% | 0.0% | 0.0% | 1419.55 |
-| `clean_baseline` | 8 | 100.0% | 0.0% | 0.0% | 1434.71 |
-| `h264_heavy_reencode` | 8 | 100.0% | 0.0% | 0.0% | 1425.23 |
-| `partial_splicing` | 4 | 100.0% | 0.0% | 0.0% | 1427.58 |
-| `vfr_fps_mismatch` | 8 | 100.0% | 0.0% | 0.0% | 1444.7 |
+| `ai_generative_short` | 4 | 100.0% | 0.0% | 0.0% | 1875.84 |
+| `caption_sticker` | 8 | 100.0% | 0.0% | 0.0% | 1799.15 |
+| `clean_baseline` | 8 | 100.0% | 0.0% | 0.0% | 1815.87 |
+| `h264_heavy_reencode` | 8 | 100.0% | 0.0% | 0.0% | 1809.34 |
+| `partial_splicing` | 4 | 100.0% | 0.0% | 0.0% | 1826.09 |
+| `vfr_fps_mismatch` | 8 | 100.0% | 0.0% | 0.0% | 1830.19 |
