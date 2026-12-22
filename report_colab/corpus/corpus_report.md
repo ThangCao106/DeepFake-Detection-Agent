@@ -1,10 +1,10 @@
 # DeepTrace Training Corpus Harvest Report
-- **Dataset Version**: `v20261221-2e2aa513e3` | **Snapshot Ready**: `True`
-- **Generated (UTC)**: `2026-12-21T21:16:03Z`
+- **Dataset Version**: `v20261222-8c17e98712` | **Snapshot Ready**: `True`
+- **Generated (UTC)**: `2026-12-22T05:06:59Z`
 - **Images**: `653` (`Real=153`, `Fake=500`, `SBI=500`)
 - **Audio Clips**: `40`
 
-- **Wild audio**: 31/50 independent sources
+- **Wild audio**: 29/50 independent sources
 - **Wild video**: 100/100 independent sources
 
 ## Source Breakdown
