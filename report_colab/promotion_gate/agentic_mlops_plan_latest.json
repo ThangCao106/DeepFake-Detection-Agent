@@ -1,21 +1,21 @@
 {
   "schema_version": "agentic_mlops_plan.v1",
-  "generated_at_utc": "2026-12-22T19:35:07Z",
+  "generated_at_utc": "2026-12-23T04:23:11Z",
   "autonomy_mode": "BOUNDED_HYBRID_DETERMINISTIC",
   "trigger_workflow": "Scheduled Multi-Source Training Corpus Crawler (Scale-Up)",
-  "dataset_version": "v20261222-8c17e98712",
-  "should_train": false,
-  "gate_block_reason": "DEDUP_ALREADY_DISPATCHED:v20261222-8c17e98712",
+  "dataset_version": "v20261223-2313c06627",
+  "should_train": true,
+  "gate_block_reason": "",
   "hard_gates": {
     "snapshot_ready": true,
     "zero_leakage": true,
-    "already_dispatched": true,
+    "already_dispatched": false,
     "prev_promoted_dataset_version": "v20261222-8c17e98712",
     "last_dispatched_dataset_version": "v20261222-8c17e98712",
     "last_dispatched_utc": "2026-12-22T05:11:08Z",
     "cooldown_active": false,
     "cooldown_hours": 12.0,
-    "elapsed_hours": 14.4,
+    "elapsed_hours": 23.2,
     "force_retrain": false,
     "pending_feedback_audited": 0,
     "approved_feedback_ready": 0,
@@ -117,5 +117,5 @@
   "decision_reasons": [
     "Raised epochs->5 & sbi_prob->0.25 due to weak/fallback General gate (gate_approved=False, cand_auc=0.6959, gen_warnings=0)."
   ],
-  "plan_sha256": "19e9a7a9c0779cee8f33cd84d34a0a5c41e527b0e19d45b2c929adbfc8f7c9fb"
+  "plan_sha256": "088b9e559655b6a91fc10cac9526dc11c9d78962e95a9702537c3045765e4c82"
 }
