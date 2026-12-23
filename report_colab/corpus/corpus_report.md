@@ -1,6 +1,6 @@
 # DeepTrace Training Corpus Harvest Report
 - **Dataset Version**: `v20261223-2313c06627` | **Snapshot Ready**: `True`
-- **Generated (UTC)**: `2026-12-23T06:25:21Z`
+- **Generated (UTC)**: `2026-12-23T19:16:11Z`
 - **Images**: `653` (`Real=153`, `Fake=500`, `SBI=500`)
 - **Audio Clips**: `40`
 
