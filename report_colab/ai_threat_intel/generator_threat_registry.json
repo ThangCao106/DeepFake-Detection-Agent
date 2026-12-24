@@ -1,0 +1,191 @@
+{
+  "updated_at_utc": "2026-12-24T07:25:21Z",
+  "trending_hf_generators": [
+    {
+      "id": "black-forest-labs/FLUX.1-dev",
+      "task": "text-to-image",
+      "likes": 16361,
+      "downloads": 277304,
+      "last_modified": "",
+      "url": "https://huggingface.co/black-forest-labs/FLUX.1-dev"
+    },
+    {
+      "id": "stabilityai/stable-diffusion-xl-base-1.0",
+      "task": "text-to-image",
+      "likes": 8490,
+      "downloads": 4885436,
+      "last_modified": "",
+      "url": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0"
+    },
+    {
+      "id": "black-forest-labs/FLUX.1-schnell",
+      "task": "text-to-image",
+      "likes": 7199,
+      "downloads": 275273,
+      "last_modified": "",
+      "url": "https://huggingface.co/black-forest-labs/FLUX.1-schnell"
+    },
+    {
+      "id": "CompVis/stable-diffusion-v1-4",
+      "task": "text-to-image",
+      "likes": 7068,
+      "downloads": 193650,
+      "last_modified": "",
+      "url": "https://huggingface.co/CompVis/stable-diffusion-v1-4"
+    },
+    {
+      "id": "abenzerps/Qwen-Image-2.1-Turbo-Quantized",
+      "task": "text-to-image",
+      "likes": 5732,
+      "downloads": 327582,
+      "last_modified": "",
+      "url": "https://huggingface.co/abenzerps/Qwen-Image-2.1-Turbo-Quantized"
+    },
+    {
+      "id": "black-forest-labs/flux-3-image-klein-comfy",
+      "task": "image-to-image",
+      "likes": 5694,
+      "downloads": 1065407,
+      "last_modified": "",
+      "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy"
+    },
+    {
+      "id": "black-forest-labs/FLUX.1-Kontext-dev",
+      "task": "image-to-image",
+      "likes": 3007,
+      "downloads": 104217,
+      "last_modified": "",
+      "url": "https://huggingface.co/black-forest-labs/FLUX.1-Kontext-dev"
+    },
+    {
+      "id": "black-forest-labs/FLUX.2-dev",
+      "task": "image-to-image",
+      "likes": 2708,
+      "downloads": 328443,
+      "last_modified": "",
+      "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev"
+    },
+    {
+      "id": "Qwen/Qwen-Image-Edit",
+      "task": "image-to-image",
+      "likes": 2584,
+      "downloads": 124718,
+      "last_modified": "",
+      "url": "https://huggingface.co/Qwen/Qwen-Image-Edit"
+    },
+    {
+      "id": "black-forest-labs/FLUX.2-klein-base-9b-fp8",
+      "task": "image-to-image",
+      "likes": 2179,
+      "downloads": 49684,
+      "last_modified": "",
+      "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-base-9b-fp8"
+    }
+  ],
+  "candidate_hf_datasets": [
+    {
+      "id": "winrisef/gpt-generated-image-collection",
+      "query": "gpt-image",
+      "downloads": 96252,
+      "likes": 3,
+      "last_modified": "2026-12-24",
+      "url": "https://huggingface.co/datasets/winrisef/gpt-generated-image-collection"
+    },
+    {
+      "id": "Goku-OpenLab/gpt-image-2-prompts-datasets",
+      "query": "gpt-image",
+      "downloads": 46724,
+      "likes": 13,
+      "last_modified": "2026-10-06",
+      "url": "https://huggingface.co/datasets/Goku-OpenLab/gpt-image-2-prompts-datasets"
+    },
+    {
+      "id": "ts0pwo/20K_real_and_deepfake_images_ELA",
+      "query": "deepfake image",
+      "downloads": 3030,
+      "likes": 0,
+      "last_modified": "2025-11-13",
+      "url": "https://huggingface.co/datasets/ts0pwo/20K_real_and_deepfake_images_ELA"
+    },
+    {
+      "id": "JoyCN/ai-generated-ecommerce-images",
+      "query": "ai generated image",
+      "downloads": 2640,
+      "likes": 2,
+      "last_modified": "2026-05-08",
+      "url": "https://huggingface.co/datasets/JoyCN/ai-generated-ecommerce-images"
+    },
+    {
+      "id": "Tigger-jpeg/ai-generated-images-classifier",
+      "query": "ai generated image",
+      "downloads": 2327,
+      "likes": 2,
+      "last_modified": "2025-10-08",
+      "url": "https://huggingface.co/datasets/Tigger-jpeg/ai-generated-images-classifier"
+    },
+    {
+      "id": "ts0pwo/20K_real_and_deepfake_images",
+      "query": "deepfake image",
+      "downloads": 835,
+      "likes": 1,
+      "last_modified": "2025-11-13",
+      "url": "https://huggingface.co/datasets/ts0pwo/20K_real_and_deepfake_images"
+    },
+    {
+      "id": "lucky-tomato1122/Diffusion-Forensics",
+      "query": "diffusion forensics",
+      "downloads": 7,
+      "likes": 0,
+      "last_modified": "2025-11-08",
+      "url": "https://huggingface.co/datasets/lucky-tomato1122/Diffusion-Forensics"
+    }
+  ],
+  "latest_detection_papers": [
+    {
+      "source": "arXiv",
+      "title": "One Free Knob: Sampling Temperature as an Untested Axis in Speech Deepfake Detection",
+      "year": 2026,
+      "date": "2026-12-21",
+      "url": "http://arxiv.org/abs/2612.35993v1",
+      "summary": "Open zero-shot text-to-speech systems expose their sampling temperature as one argument of the inference call, yet anti-spoofing corpora mostly draw their spoofs at the published default. We build GenVariSpoof, 178,495 spoofed and 34,502 bonafide clips from ten zero-shot voice-cloning systems in four families, three bonafide sources and eight tempe"
+    },
+    {
+      "source": "arXiv",
+      "title": "DNPMorph: Direct Noise-Path Optimization for Smooth and Consistent Diffusion Morphing",
+      "year": 2026,
+      "date": "2026-12-20",
+      "url": "http://arxiv.org/abs/2612.33102v1",
+      "summary": "Text-to-image diffusion models possess vast knowledge of our visual world, however unlocking this prior for the task of image morphing remains a significant challenge. Here, we introduce DNPMorph, a diffusion-based morphing method that utilizes a pretrained diffusion model and, unlike existing methods, directly optimizes the noise latents of a morp"
+    },
+    {
+      "source": "arXiv",
+      "title": "EASSA: Environment-Adaptive Shared Subspace Alignment for Generalizable Deepfake Detection",
+      "year": 2026,
+      "date": "2026-12-19",
+      "url": "http://arxiv.org/abs/2612.32159v1",
+      "summary": "Deepfake detectors achieve strong in-domain performance but often suffer substantial degradation when confronted with unseen forgery methods, source distributions, or post-processing conditions. A major reason for this limitation is that existing methods typically aggregate forged samples from heterogeneous sources into a unified binary classificat"
+    },
+    {
+      "source": "arXiv",
+      "title": "TIVI: Internalizing Visual Inspection through Tool-Guided Exploration for AI-Generated Image Detection",
+      "year": 2026,
+      "date": "2026-12-19",
+      "url": "http://arxiv.org/abs/2612.31972v1",
+      "summary": "As AI-generated images become increasingly realistic, reliable detection is becoming more challenging. Existing detectors often rely on generator-specific artifacts, limiting their generalization to unseen generators. Vision-language models (VLMs) offer broader visual-semantic understanding but can overlook subtle anomalies, while tool-augmented me"
+    },
+    {
+      "source": "arXiv",
+      "title": "Diffusion Generative Retrieval of Ordered Slates",
+      "year": 2026,
+      "date": "2026-12-19",
+      "url": "http://arxiv.org/abs/2612.31790v1",
+      "summary": "In generative retrieval, the model memorizes the index in its own parameters. In this setting, the recommender stores the catalog in its weights and emits each item directly as a tuple of semantic ID tokens, without an inference time candidate pool. Diffusion is a natural decoder when the entries of a list are chosen jointly. Most earlier diffusion"
+    }
+  ],
+  "production_fn_intel": {
+    "db_found": true,
+    "total_human_fn": 0,
+    "generator_fn_counts": {},
+    "recent_samples": []
+  }
+}

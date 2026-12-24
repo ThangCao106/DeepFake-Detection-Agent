@@ -29,6 +29,30 @@ def _is_trusted_internal_pentest(req, data: dict) -> bool:
     return hmac.compare_digest(provided.encode("utf-8"), expected.encode("utf-8"))
 
 
+def _infer_media_type(data: dict) -> str:
+    """Safely infer media_type ('image' | 'audio' | 'video') preventing CERT-DT-IMG mislabeling."""
+    cert_id = str(data.get("certificate_id") or data.get("cert_id") or "").upper()
+    if cert_id.startswith("CERT-DT-IMG-"):
+        return "image"
+    if cert_id.startswith("CERT-DT-AUD-"):
+        return "audio"
+    if cert_id.startswith("CERT-DT-VID-"):
+        return "video"
+
+    fpath = str(data.get("file_path") or data.get("filepath") or "").lower().split("?")[0]
+    if fpath.endswith((".jpg", ".jpeg", ".png", ".webp", ".bmp")):
+        return "image"
+    if fpath.endswith((".mp3", ".wav", ".m4a", ".ogg", ".flac", ".aac")):
+        return "audio"
+    if fpath.endswith((".mp4", ".mov", ".webm", ".avi", ".mkv")):
+        return "video"
+
+    explicit = str(data.get("media_type") or "").strip().lower()
+    if explicit in ("image", "audio", "video"):
+        return explicit
+    return "video"
+
+
 def create_feedback_blueprint(get_detector_fn, emit_fn, execute_short_video_fn):
     from flask import Blueprint, jsonify, request
     bp = Blueprint("feedback_routes", __name__)
@@ -63,7 +87,7 @@ def create_feedback_blueprint(get_detector_fn, emit_fn, execute_short_video_fn):
                 true_label=true_label,
                 certificate_id=data.get("certificate_id") or data.get("cert_id"),
                 platform=data.get("platform"),
-                media_type=data.get("media_type", "video"),
+                media_type=_infer_media_type(data),
                 file_path=data.get("file_path") or data.get("filepath"),
                 source_url=data.get("source_url"),
                 predicted_label=data.get("predicted_label"),

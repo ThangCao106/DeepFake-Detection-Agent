@@ -1203,6 +1203,14 @@ async function submitForensicFeedback(certId, trueLabel, triggerLora = false) {
     if (note === null) return;
 
     const latest = window.latestDetectionResult || (typeof latestDetectionResult !== 'undefined' ? latestDetectionResult : {}) || {};
+    const inferredPath = (typeof uploadedFilePath !== 'undefined' && uploadedFilePath) ? String(uploadedFilePath).toLowerCase() : '';
+    const certUpper = String(certId || '').toUpperCase();
+    const inferredMediaType = latest.media_type
+        || (certUpper.startsWith('CERT-DT-IMG-') ? 'image'
+            : (certUpper.startsWith('CERT-DT-AUD-') ? 'audio'
+                : (certUpper.startsWith('CERT-DT-VID-') ? 'video'
+                    : (/\.(jpg|jpeg|png|webp|bmp)(\?|$)/.test(inferredPath) ? 'image'
+                        : (/\.(mp3|wav|m4a|ogg|flac)(\?|$)/.test(inferredPath) ? 'audio' : 'video')))));
     try {
         const basePrefix = (typeof getAppBasePath === 'function') ? getAppBasePath() : '';
         const res = await fetch(`${basePrefix}/api/feedback`, {
@@ -1211,7 +1219,7 @@ async function submitForensicFeedback(certId, trueLabel, triggerLora = false) {
             body: JSON.stringify({
                 certificate_id: certId && certId !== 'N/A' ? certId : null,
                 true_label: trueLabel,
-                media_type: latest.media_type || 'video',
+                media_type: inferredMediaType,
                 file_path: typeof uploadedFilePath !== 'undefined' ? uploadedFilePath : null,
                 source_url: sourceUrl || null,
                 predicted_label: latest.label || null,

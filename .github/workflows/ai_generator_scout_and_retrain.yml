@@ -1,0 +1,92 @@
+name: Autonomous AI Generator Scout & Retrain Coordinator
+
+on:
+  schedule:
+    # Weekly scan every Sunday at 02:00 UTC (09:00 AM VN)
+    - cron: '0 2 * * 0'
+  workflow_run:
+    workflows: ["Feedback Review & AI Pre-Triage Job"]
+    types:
+      - completed
+  workflow_dispatch:
+    inputs:
+      auto_dispatch_training:
+        description: 'Automatically dispatch crawl_training_corpus.yml when threat gaps are urgent?'
+        required: false
+        default: false
+        type: boolean
+      limit:
+        description: 'Max items per discovery feed'
+        required: false
+        default: '6'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: ai-generator-scout-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  scout-emerging-ai-generators:
+    name: Discover New AI Image Generators & Build Retrain Manifest
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      should_dispatch: ${{ steps.scout.outputs.should_dispatch }}
+
+    steps:
+      - name: 1. Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: true
+
+      - name: 2. Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 3. Run Autonomous AI Generator Scout Agent (stdlib only)
+        id: scout
+        run: |
+          python agents/ai_generator_scout_agent.py \
+            --output-dir report_colab/ai_threat_intel \
+            --limit "${{ github.event.inputs.limit || '6' }}"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          m = json.loads(Path("report_colab/ai_threat_intel/retrain_dispatch_manifest.json").read_text(encoding="utf-8"))
+          flag = "true" if m.get("should_dispatch_retrain") else "false"
+          gh_out = os.environ.get("GITHUB_OUTPUT")
+          if gh_out:
+              with open(gh_out, "a", encoding="utf-8") as f:
+                  f.write(f"should_dispatch={flag}\n")
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              md = Path("report_colab/ai_threat_intel/ai_generator_threat_report.md").read_text(encoding="utf-8")
+              with open(summary, "a", encoding="utf-8") as f:
+                  f.write(md + "\n")
+          PY
+
+      - name: 4. Persist Threat Registry & Retrain Manifest
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f report_colab/ai_threat_intel/generator_threat_registry.json \
+            report_colab/ai_threat_intel/retrain_dispatch_manifest.json \
+            report_colab/ai_threat_intel/ai_generator_threat_report.md
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(ai-threat-intel): update emerging AI generator scout report [skip ci]"
+            git pull --rebase -X theirs origin main || true
+            git push origin main || true
+          fi
+
+      - name: 5. Optional Safe Dispatch to Corpus Harvester -> GPU Retrain Pipeline
+        if: ${{ steps.scout.outputs.should_dispatch == 'true' && (github.event.inputs.auto_dispatch_training == 'true' || vars.ENABLE_AUTO_AI_SCOUT_RETRAIN == 'true') }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "Dispatching crawl_training_corpus.yml (gated by agentic_mlops_planner.py downstream)..."
+          gh workflow run crawl_training_corpus.yml --ref main

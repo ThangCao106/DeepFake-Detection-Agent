@@ -34,6 +34,24 @@ except Exception:
 import cv2
 from forensics_kernel import live_faces
 
+try:
+    from forensics_kernel.ai_provenance_and_screenshot import (
+        ProvenanceMetadataInspector,
+        SocialScreenshotUnwrapper,
+    )
+except Exception:
+    ProvenanceMetadataInspector = None
+    SocialScreenshotUnwrapper = None
+
+try:
+    from forensics_kernel.ai_gen_specialist import (
+        AIGeneratedImageSpecialist,
+        MultimodalVisionEscalator,
+    )
+except Exception:
+    AIGeneratedImageSpecialist = None
+    MultimodalVisionEscalator = None
+
 # Platform AI Disclosure / Watermark OCR Engine
 try:
     import pytesseract
@@ -415,7 +433,23 @@ class HumanPresenceDetector:
             mask_hsv = ((H <= 22) | (H >= 165)) & (S >= 22) & (V >= 30)
 
             skin_mask = mask_ycbcr & mask_hsv
-            skin_pct = round(float(np.mean(skin_mask) * 100), 1)
+            global_warm_tone_pct = round(float(np.mean(skin_mask) * 100), 1)
+            skin_pct = global_warm_tone_pct
+            # Avoid warm-brown studio walls / amber suits (common in GPT-Image-1/Midjourney) inflating skin_pct
+            if detected_faces and global_warm_tone_pct > 55.0:
+                fx, fy, fw, fh = detected_faces[0][:4]
+                face_crop_np = img_np[max(0, fy):min(h_img, fy + fh), max(0, fx):min(w_img, fx + fw)]
+                if face_crop_np.size > 0:
+                    f_ycrcb = cv2.cvtColor(face_crop_np, cv2.COLOR_RGB2YCrCb)
+                    f_hsv = cv2.cvtColor(face_crop_np, cv2.COLOR_RGB2HSV)
+                    f_mask = (
+                        (f_ycrcb[:, :, 1] >= 130) & (f_ycrcb[:, :, 1] <= 175) &
+                        (f_ycrcb[:, :, 2] >= 75) & (f_ycrcb[:, :, 2] <= 130) &
+                        ((f_hsv[:, :, 0] <= 22) | (f_hsv[:, :, 0] >= 165)) &
+                        (f_hsv[:, :, 1] >= 22) & (f_hsv[:, :, 2] >= 30)
+                    )
+                    face_skin_ratio = float(np.mean(f_mask) * 100)
+                    skin_pct = round(min(global_warm_tone_pct, max(face_skin_ratio * 0.55, 18.0)), 1)
             if skin_pct >= 6.0 and detected_faces:
                 evidence.append(f"Quan sát thấy sắc tố da người ({skin_pct}% khung hình)")
         except Exception:
@@ -2135,7 +2169,18 @@ class GenerativeAIDiffusionDetector:
                     (lap_var > 1200.0 and res_kurtosis > 13.0 and spectral_anomaly > 0.20)
                 )
             )
-            if is_diffusion_portrait and has_face_structure and float(passive_fake_prob) < 0.35 and float(spectral_anomaly) < 0.35 and float(skin_pct) >= 1.2:
+            # Protect against face-swap ViT damping modern I2I diffusion portraits (e.g., ChatGPT GPT-Image-1)
+            # that exhibit extreme heavy-tailed kurtosis (>=17.5) and high PRNU mismatch (>=0.48) inside the
+            # mid-Laplacian studio band [250, 650], while keeping sharp real mobile captures (lap_var > 1200) untouched.
+            strong_diffusion_residual = bool(
+                res_kurtosis >= 17.5 and prnu_discrepancy >= 0.48 and
+                250.0 <= lap_var <= 650.0 and float(passive_fake_prob) >= 0.22
+            )
+            if (
+                is_diffusion_portrait and has_face_structure and
+                not strong_diffusion_residual and
+                float(passive_fake_prob) < 0.35 and float(spectral_anomaly) < 0.35 and float(skin_pct) >= 1.2
+            ):
                 is_diffusion_portrait = False
 
             is_diffusion_vae_smooth = bool(
@@ -2513,8 +2558,25 @@ class DeepfakeDetector:
         try:
             image = Image.open(image_path).convert("RGB")
 
+            # Step 0: Authoritative AI Provenance (C2PA / JUMBF / XMP / EXIF) + Mobile Screenshot Unwrapping
+            if is_video_frame:
+                provenance_info = {"has_ai_provenance": False, "provider": None, "confidence": 0.0, "matched_markers": [], "has_camera_exif": False, "metadata_stripped": False}
+                unwrap_info = {"is_mobile_screenshot": False, "content_image": image, "crop_box": (0, 0, image.width, image.height), "chrome_ratio": 0.0}
+            else:
+                provenance_info = (
+                    ProvenanceMetadataInspector.inspect(image_path)
+                    if ProvenanceMetadataInspector is not None
+                    else {"has_ai_provenance": False, "provider": None, "confidence": 0.0, "matched_markers": [], "has_camera_exif": False, "metadata_stripped": False}
+                )
+                unwrap_info = (
+                    SocialScreenshotUnwrapper.unwrap(image)
+                    if SocialScreenshotUnwrapper is not None
+                    else {"is_mobile_screenshot": False, "content_image": image, "crop_box": (0, 0, image.width, image.height), "chrome_ratio": 0.0}
+                )
+            analysis_image = unwrap_info["content_image"]
+
             # Step 1: Pre-flight Human Presence Gate (Strict Dual-Gate + SOTA YuNet & HOG)
-            human_presence = HumanPresenceDetector.analyze_human_presence(image)
+            human_presence = HumanPresenceDetector.analyze_human_presence(analysis_image)
             auto_has_human = human_presence.get("has_human", False)
             detected_faces = human_presence.get("detected_faces", [])
 
@@ -2536,7 +2598,7 @@ class DeepfakeDetector:
             # Step 1b: Environmental Scene & Context Classification
             is_2d_illustration = human_presence.get("is_2d_illustration", False)
             scene_context = SceneContextClassifier.classify_scene_context(
-                image, has_human=has_human, detected_faces=detected_faces, is_2d_illustration=is_2d_illustration, is_document_scan=human_presence.get("is_document_scan", False)
+                analysis_image, has_human=has_human, detected_faces=detected_faces, is_2d_illustration=is_2d_illustration, is_document_scan=human_presence.get("is_document_scan", False)
             )
             if mode in ["human", "dual", "portrait"]:
                 scene_context["scene_type"] = "portrait"
@@ -2549,9 +2611,9 @@ class DeepfakeDetector:
 
             face_found = False
             if use_face_crop and has_human:
-                cropped, face_found = self._crop_face_if_possible(image, detected_faces=detected_faces)
+                cropped, face_found = self._crop_face_if_possible(analysis_image, detected_faces=detected_faces)
             else:
-                cropped, face_found = image, False
+                cropped, face_found = analysis_image, False
 
             # Stream 1: General Multi-Modal Vision Stream (Custom ViT)
             inputs = self.processor(images=cropped, return_tensors="pt")
@@ -2578,11 +2640,11 @@ class DeepfakeDetector:
             normalized_entropy = round(float(entropy / math.log2(len(prob_vals))), 4)
 
             # 2. Compute Frequency Domain Spectral Anomaly (2D FFT Lattice Spikes)
-            spectral_anomaly = FrequencyDomainAnalyzer.analyze_spectral_anomaly(image)
+            spectral_anomaly = FrequencyDomainAnalyzer.analyze_spectral_anomaly(analysis_image)
 
             # 2b. Mask-Guided Semantic Disentanglement (Pattern Recognition 2025 - Li et al.)
             decoupled_repr = MaskGuidedDecoupler.decouple_representation(
-                image, has_human=has_human, detected_faces=detected_faces
+                analysis_image, has_human=has_human, detected_faces=detected_faces
             )
             human_presence["decoupled_representation"] = decoupled_repr
 
@@ -2597,7 +2659,7 @@ class DeepfakeDetector:
 
             # 3. Compute Spatial Noise Inconsistency
             spatial_inconsistency = SpatialConsistencyAnalyzer.analyze_spatial_inconsistency(
-                image, cropped, has_human=has_human, face_found=face_found
+                analysis_image, cropped, has_human=has_human, face_found=face_found
             )
 
             # 4. Compute SARAAB-Inspired Patch Anomaly Heatmap (8x8 ViT Grid)
@@ -2608,14 +2670,14 @@ class DeepfakeDetector:
 
             # 5. Compute Sensor PRNU Hardware Residual Anomaly (CVIU 2022 / Koopman et al.)
             prnu_analysis = SensorPRNUAnalyzer.analyze_sensor_prnu(
-                image, cropped, has_human=has_human
+                analysis_image, cropped, has_human=has_human
             )
             prnu_score = prnu_analysis.get("prnu_discrepancy_score", 0.0)
 
             # 6. Compute Ophthalmic Corneal Specular Reflection Consistency (CVIU 2022 / Matern et al.)
             is_2d_art = human_presence.get("is_2d_illustration", False)
             corneal_analysis = CornealReflectionAnalyzer.analyze_corneal_reflections(
-                image, cropped, has_human=has_human, face_found=face_found, is_2d_art=is_2d_art
+                analysis_image, cropped, has_human=has_human, face_found=face_found, is_2d_art=is_2d_art
             )
             corneal_score = corneal_analysis.get("corneal_asymmetry_score", 0.0)
 
@@ -2623,11 +2685,12 @@ class DeepfakeDetector:
             # 55% ViT passive probability, 15% 2D FFT spectral lattice, 15% Sensor PRNU, 10% spatial noise, 5% patch heatmap peak
             is_fake_pred = "fake" in label.lower() or "deepfake" in label.lower() or pred_idx == 1
             fake_prob = all_scores.get("FAKE", all_scores.get("fake", all_scores.get("Fake", score if is_fake_pred else 1.0 - score)))
+            crop_fake_prob = float(fake_prob)
             if face_found and fake_prob >= 0.50 and spectral_anomaly < 0.35 and not is_video_frame:
-                gray_full_check = cv2.cvtColor(np.array(image.convert("RGB")), cv2.COLOR_RGB2GRAY)
+                gray_full_check = cv2.cvtColor(np.array(analysis_image.convert("RGB")), cv2.COLOR_RGB2GRAY)
                 lap_var_full = float(cv2.Laplacian(gray_full_check, cv2.CV_64F).var())
                 if lap_var_full >= 75.0:
-                    full_inputs = self.processor(images=image, return_tensors="pt")
+                    full_inputs = self.processor(images=analysis_image, return_tensors="pt")
                     full_inputs = {k: v.to(self.device) if isinstance(v, torch.Tensor) else v for k, v in full_inputs.items()}
                     with torch.no_grad():
                         full_probs = torch.nn.functional.softmax(self.model(**full_inputs).logits, dim=-1)
@@ -2654,19 +2717,19 @@ class DeepfakeDetector:
             # Step 1b-2: Generative AI Art & Synthetic Graphic Inspection (Midjourney / DALL-E / FLUX / AI Avatars)
             # Disabled for lossy H.264/HEVC video keyframes where macroblock compression & text overlays
             # lower residual energy (<0.35) and inflate noise kurtosis, causing false DIFFUSION_GRAPHIC flags.
-            img_np_eval = np.array(image.convert("RGB"))
+            img_np_eval = np.array(analysis_image.convert("RGB"))
             skin_pct_val = human_presence.get("skin_percentage", 0.0)
             if is_video_frame:
                 ai_art_eval = {"is_ai_generative_art": False, "confidence_score": 0.0}
             else:
                 ai_art_eval = GenerativeAIDiffusionDetector.inspect_generative_art(
-                    image, img_np_eval, detected_faces, skin_pct_val, prnu_analysis, spectral_anomaly,
-                    passive_fake_prob=fake_prob
+                    analysis_image, img_np_eval, detected_faces, skin_pct_val, prnu_analysis, spectral_anomaly,
+                    passive_fake_prob=max(float(fake_prob), float(crop_fake_prob))
                 )
             is_ai_art = ai_art_eval.get("is_ai_generative_art", False)
             if is_ai_art:
                 synth_type = ai_art_eval.get("synthetic_type", "DIFFUSION_PORTRAIT")
-                scene_context["category"] = f"Chân Dung & Đồ Họa Tạo Sinh AI ({synth_type} / Midjourney / FLUX / SDXL)"
+                scene_context["category"] = f"Chân Dung & Đồ Họa Tạo Sinh AI ({synth_type} / ChatGPT / Gemini / Midjourney / FLUX)"
                 scene_context["short_name"] = "Chân Dung Tạo Sinh AI"
                 scene_context["scene_type"] = "AI_GENERATIVE_ART"
                 scene_context["icon"] = "🤖"
@@ -2677,6 +2740,81 @@ class DeepfakeDetector:
                 raw_general_risk = max(raw_general_risk, ai_conf)
                 fake_prob = max(fake_prob, ai_conf)
                 is_fake_pred = True
+
+            # Step 1b-2b: Authoritative C2PA / XMP / IPTC Provenance Check (ChatGPT / Gemini / Firefly)
+            ai_gen_spec_res = {"available": False, "model_id": None, "ai_prob": None, "raw_scores": {}}
+            vision_esc_res = {"triggered": False, "status": "NOT_TRIGGERED", "ai_probability": None, "verdict": None}
+            if not is_video_frame and provenance_info.get("has_ai_provenance"):
+                prov_name = provenance_info.get("provider") or "C2PA_AI"
+                prov_conf = float(provenance_info.get("confidence", 0.995))
+                scene_context["category"] = f"Xác Thực Nguồn Gốc Tạo Sinh AI ({prov_name})"
+                scene_context["short_name"] = "Provenance AI (C2PA)"
+                scene_context["scene_type"] = "AI_PROVENANCE_CONFIRMED"
+                scene_context["icon"] = "🔐"
+                scene_context["environment"] = provenance_info.get("details", "Phát hiện chữ ký C2PA/XMP xác thực nguồn gốc AI.")
+                scene_context["is_ai_art"] = True
+                has_human = False
+                is_ai_art = True
+                raw_general_risk = max(raw_general_risk, prov_conf)
+                fake_prob = max(fake_prob, prov_conf)
+                is_fake_pred = True
+                ai_art_eval = {
+                    "is_ai_generative_art": True,
+                    "confidence_score": prov_conf,
+                    "synthetic_type": f"AI_PROVENANCE_{prov_name}",
+                    "details": provenance_info.get("details", ""),
+                }
+            elif not is_video_frame and not is_ai_art:
+                # Step 1b-2c: Modern AI-Generated Image Specialist (metadata-stripped GPT-Image-1 / Imagen / FLUX)
+                if AIGeneratedImageSpecialist is not None:
+                    ai_gen_spec_res = AIGeneratedImageSpecialist.predict(analysis_image)
+                ai_gen_prob = ai_gen_spec_res.get("ai_prob")
+
+                # Step 1b-2d: Targeted Gemini Vision Escalation strictly for gray-zone / stripped-metadata anomalies
+                noise_kurtosis_val = float(prnu_analysis.get("noise_kurtosis", 3.0))
+                if MultimodalVisionEscalator is not None:
+                    trig = MultimodalVisionEscalator.check_trigger(
+                        has_ai_provenance=False,
+                        has_camera_exif=bool(provenance_info.get("has_camera_exif", False)),
+                        current_risk=float(raw_general_risk),
+                        tau_star=0.8118,
+                        noise_kurtosis=noise_kurtosis_val,
+                        prnu_score=float(prnu_score),
+                        heatmap_peak=float(heatmap_peak_val),
+                        passive_fake_prob=float(fake_prob),
+                        ai_gen_prob=ai_gen_prob,
+                        is_mobile_screenshot=bool(unwrap_info.get("is_mobile_screenshot", False)),
+                    )
+                    if trig.get("trigger"):
+                        vision_esc_res = MultimodalVisionEscalator.inspect(analysis_image, trigger_reason=trig.get("reason", ""))
+
+                vision_ai_prob = vision_esc_res.get("ai_probability") if vision_esc_res.get("status") == "SUCCESS" else None
+                vision_verdict = str(vision_esc_res.get("verdict") or "").upper()
+                modern_candidates = [p for p in (ai_gen_prob, vision_ai_prob) if p is not None]
+                modern_ai_prob = float(max(modern_candidates)) if modern_candidates else 0.0
+
+                if modern_ai_prob >= 0.80 or (vision_verdict == "AI_GENERATED" and (vision_ai_prob or 0.0) >= 0.78):
+                    gen_label = vision_esc_res.get("suspected_generator") or ai_gen_spec_res.get("model_id") or "Modern_GenAI"
+                    scene_context["category"] = f"Chân Dung & Ảnh Tạo Sinh AI Thế Hệ Mới ({gen_label})"
+                    scene_context["short_name"] = "Ảnh Tạo Sinh AI"
+                    scene_context["scene_type"] = "MODERN_GENERATIVE_AI"
+                    scene_context["icon"] = "🤖"
+                    scene_context["environment"] = f"Phát hiện dấu vết tạo sinh hiện đại ({gen_label}, P_AI={modern_ai_prob:.2f})."
+                    scene_context["is_ai_art"] = True
+                    has_human = False
+                    is_ai_art = True
+                    raw_general_risk = max(raw_general_risk, modern_ai_prob)
+                    fake_prob = max(fake_prob, modern_ai_prob)
+                    is_fake_pred = True
+                    ai_art_eval = {
+                        "is_ai_generative_art": True,
+                        "confidence_score": round(modern_ai_prob, 4),
+                        "synthetic_type": "MODERN_GENERATIVE_AI",
+                        "details": scene_context["environment"],
+                    }
+                elif modern_ai_prob >= 0.55 and provenance_info.get("metadata_stripped") and noise_kurtosis_val >= 12.0:
+                    raw_general_risk = max(raw_general_risk, 0.65 * modern_ai_prob + 0.35 * raw_general_risk)
+                    fake_prob = max(fake_prob, modern_ai_prob)
 
             # Step 1b-3: Platform AI Disclosure / Watermark Inspection (TikTok / Meta / YouTube / Reels)
             platform_disclosure = PlatformAIDisclosureDetector.inspect_platform_disclosure(image)
@@ -2893,7 +3031,19 @@ class DeepfakeDetector:
                     "prediction_entropy": normalized_entropy,
                     "scene_context": scene_context,
                     "status": "LOCALIZED_TAMPERING" if heatmap_peak_val > 0.55 else "HOMOGENEOUS"
-                }
+                },
+                "dim7_ai_provenance_and_gen": {
+                    "dimension_name": "7. AI Provenance (C2PA/XMP), Screenshot Unwrap & Modern GenAI Specialist",
+                    "provenance": provenance_info,
+                    "screenshot_unwrap": {
+                        "is_mobile_screenshot": bool(unwrap_info.get("is_mobile_screenshot", False)),
+                        "crop_box": list(unwrap_info.get("crop_box", (0, 0, image.width, image.height))),
+                        "chrome_ratio": unwrap_info.get("chrome_ratio", 0.0),
+                    },
+                    "ai_gen_specialist": ai_gen_spec_res,
+                    "vision_escalation": vision_esc_res,
+                    "status": "AI_CONFIRMED" if is_ai_art else ("GRAY_ZONE" if vision_esc_res.get("triggered") else "CLEAR"),
+                },
             }
 
             # 6. Step 6 Post-Hoc 2-Param Platt Scaling, Model-Bound Threshold & Conformal Band
@@ -2980,6 +3130,7 @@ class DeepfakeDetector:
 
             forensic_certificate = {
                 "certificate_id": cert_id,
+                "media_type": "image",
                 "timestamp": timestamp,
                 "forensic_version": "3.0-XAI-6D-AUDITABLE",
                 "triad_council_debate": triad_debate_result,
@@ -3055,6 +3206,7 @@ class DeepfakeDetector:
 
             return {
                 "label": final_label,
+                "media_type": "image",
                 "confidence": calibrated_confidence,
                 "all_scores": calibrated_scores,
                 "composite_risk_score": composite_risk,
@@ -3063,6 +3215,14 @@ class DeepfakeDetector:
                 "conformal_abstention": conformal_meta,
                 "analysis_mode": analysis_mode,
                 "scene_context": scene_context,
+                "ai_provenance": provenance_info,
+                "screenshot_unwrap": {
+                    "is_mobile_screenshot": bool(unwrap_info.get("is_mobile_screenshot", False)),
+                    "crop_box": list(unwrap_info.get("crop_box", (0, 0, image.width, image.height))),
+                    "chrome_ratio": unwrap_info.get("chrome_ratio", 0.0),
+                },
+                "ai_gen_specialist": ai_gen_spec_res,
+                "vision_escalation": vision_esc_res,
                 "triad_council_debate": triad_debate_result,
                 "forensic_certificate": forensic_certificate
             }
@@ -3710,6 +3870,7 @@ class DeepfakeDetector:
 
             forensic_certificate = {
                 "certificate_id": cert_id,
+                "media_type": "image",
                 "timestamp": timestamp,
                 "forensic_version": "3.0-VIDEO-6D-AUDITABLE",
                 "triad_council_debate": triad_debate_video,
@@ -4112,6 +4273,7 @@ class DeepfakeDetector:
 
             forensic_certificate = {
                 "certificate_id": cert_id,
+                "media_type": "image",
                 "timestamp": timestamp,
                 "forensic_version": "3.1-AUDIO-6D-AUDITABLE",
                 "audio_backbone": audio_backbone,

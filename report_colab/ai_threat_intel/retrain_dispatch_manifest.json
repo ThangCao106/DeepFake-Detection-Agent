@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0_ai_generator_retrain_manifest",
+  "generated_at_utc": "2026-12-24T07:25:21Z",
+  "should_dispatch_retrain": true,
+  "trigger_reason": "emerging_uncovered_hf_generators",
+  "recommended_backend": "kaggle_t4_or_colab",
+  "safety_gate": "MUST pass scripts/agentic_mlops_planner.py + locked-test AUC/ECE promotion gate",
+  "recommended_training_recipes": [
+    "Include C2PA-stripped & JPEG Q=65-90 recompressed copies of every AI generator class",
+    "Add synthetic mobile screenshot augmentation (top/bottom dark UI bars, status bar, caption text overlay)",
+    "Include identity-preserving I2I portraits (ChatGPT GPT-Image-1, Gemini Imagen, PuLID, InstantID) as hard fakes",
+    "Balance warm studio brown/amber real portraits as hard negatives to prevent false positives",
+    "Dual-backbone strategy: keep ViT face-swap branch + fine-tune modern AI-gen specialist (ConvNeXt/SigLIP/DINOv2 LoRA)"
+  ],
+  "priority_generator_gaps": [
+    {
+      "generator_family": "FLUX_BFL",
+      "production_fn_count": 0,
+      "trending_hf_models": 6,
+      "covered_in_corpus": false,
+      "gap_score": 50,
+      "recommended_action": "HARVEST_AND_BENCHMARK"
+    },
+    {
+      "generator_family": "Qwen_Image",
+      "production_fn_count": 0,
+      "trending_hf_models": 2,
+      "covered_in_corpus": false,
+      "gap_score": 41,
+      "recommended_action": "HARVEST_AND_BENCHMARK"
+    },
+    {
+      "generator_family": "Google_Gemini_Imagen",
+      "production_fn_count": 0,
+      "trending_hf_models": 0,
+      "covered_in_corpus": false,
+      "gap_score": 25,
+      "recommended_action": "HARVEST_AND_BENCHMARK"
+    },
+    {
+      "generator_family": "OpenAI_GPT_Image",
+      "production_fn_count": 0,
+      "trending_hf_models": 0,
+      "covered_in_corpus": false,
+      "gap_score": 25,
+      "recommended_action": "HARVEST_AND_BENCHMARK"
+    }
+  ],
+  "candidate_hf_datasets": [
+    "winrisef/gpt-generated-image-collection",
+    "Goku-OpenLab/gpt-image-2-prompts-datasets",
+    "ts0pwo/20K_real_and_deepfake_images_ELA",
+    "JoyCN/ai-generated-ecommerce-images",
+    "Tigger-jpeg/ai-generated-images-classifier",
+    "ts0pwo/20K_real_and_deepfake_images",
+    "lucky-tomato1122/Diffusion-Forensics"
+  ],
+  "latest_detection_papers_count": 5,
+  "next_workflows": [
+    ".github/workflows/crawl_training_corpus.yml",
+    ".github/workflows/gpu_train_and_promote_general.yml"
+  ]
+}
