@@ -1,16 +1,16 @@
 {
-  "job_run_id": "FRJ-20261224000651",
-  "timestamp_utc": "2026-12-24T00:06:51Z",
+  "job_run_id": "FRJ-20261224111819",
+  "timestamp_utc": "2026-12-24T11:18:19Z",
   "trigger_source": "github_actions_review_job",
   "approval_gate_enforced": true,
   "remote_api_base": "https://deeptrace.io.vn",
   "remote_queue_reachable": true,
   "remote_queue_stats": {
-    "auto_pentest_total": 2777,
-    "human_approved": 0,
+    "auto_pentest_total": 2778,
+    "human_approved": 2,
     "human_dismissed": 0,
     "human_pending": 0,
-    "human_total": 0
+    "human_total": 2
   },
   "pending_audited": 0,
   "recommended_approve": 0,
@@ -21,10 +21,10 @@
   "applied_updates": {},
   "queue_stats": {
     "human_pending": 0,
-    "human_approved": 0,
+    "human_approved": 2,
     "human_dismissed": 0,
-    "human_total": 0,
-    "auto_pentest_total": 2777
+    "human_total": 2,
+    "auto_pentest_total": 2778
   },
   "triaged_items": [],
   "report_json_path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/feedback_reviews/latest_feedback_review_job.json",
