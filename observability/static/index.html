@@ -1208,9 +1208,15 @@
             <h2 class="nav-group-title"><span data-copy-vi="Hệ thống" data-copy-en="System">Hệ thống</span></h2>
             <ul class="nav-list">
               <li>
+                <a href="#harness-actions" id="nav-harness-actions" class="nav-item">
+                  <span class="nav-icon" aria-hidden="true">🛡</span>
+                  <span class="nav-label"><span data-copy-vi="Agent Harness &amp; Action Layer" data-copy-en="Agent Harness &amp; Action Layer">Agent Harness &amp; Action Layer</span></span>
+                </a>
+              </li>
+              <li>
                 <a href="#agentic-model" id="nav-agentic-model" class="nav-item">
                   <span class="nav-icon" aria-hidden="true">◇</span>
-                  <span class="nav-label"><span data-copy-vi="Mô hình đa tác thể 3D" data-copy-en="3D multi-agent model">Mô hình đa tác thể 3D</span></span>
+                  <span class="nav-label"><span data-copy-vi="Mô hình Agent Harness 3D" data-copy-en="3D Agent Harness model">Mô hình Agent Harness 3D</span></span>
                 </a>
               </li>
               <li>
@@ -1252,12 +1258,93 @@
     <!-- MAIN VIEW CONTAINER -->
     <main class="main-workspace" id="mainWorkspace">
 
+      <!-- TAB: AGENT HARNESS & ACTION LAYER (DiLLS 3-LAYER: ACTIVITY -> ACTION -> OPERATION) -->
+      <section id="tab-harness-actions" aria-labelledby="title-harness-actions" class="tab-view">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title" id="title-harness-actions" tabindex="-1"><span data-copy-vi="Agent Harness &amp; Action Layer" data-copy-en="Agent Harness &amp; Action Layer">Agent Harness &amp; Action Layer</span></h2>
+            <p class="view-desc"><span data-copy-vi="Giám sát 11 tác thể trên 4 mặt phẳng Bounded-Autonomy Harness và truy vết 3 quyết định Action Layer: Triad Vote (độc lập 2-1/HITL), Weight Proposal (biên an toàn) và Deterministic Veto (L1/L2/L3 Rollback)." data-copy-en="Monitor 11 agents across 4 Bounded-Autonomy Harness planes and inspect 3 Action Layer decisions: Triad Vote (independent split/HITL), Weight Proposal (safe bounds), and Deterministic Veto (L1/L2/L3 Rollback).">Giám sát 11 tác thể trên 4 mặt phẳng Bounded-Autonomy Harness và truy vết 3 quyết định Action Layer: Triad Vote (độc lập 2-1/HITL), Weight Proposal (biên an toàn) và Deterministic Veto (L1/L2/L3 Rollback).</span></p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadHarnessActionCenter()">↻ Refresh</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="switchTab('agentic-model')">◇ Open 3D Harness Studio</button>
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-bottom: 1.25rem;">
+          <div class="stat-pill">
+            <span class="label">Agent Harness Topology</span>
+            <span class="val" id="hcAgentCount" style="color: var(--accent-cyan);">11 Agents</span>
+            <span class="hint" id="hcPlaneCount" style="font-size:0.72rem; color:var(--text-muted);">4 Planes · A0–A8</span>
+          </div>
+          <div class="stat-pill">
+            <span class="label">Triad Split / HITL Rate</span>
+            <span class="val" id="hcSplitCount" style="color: var(--accent-amber);">0</span>
+            <span class="hint" style="font-size:0.72rem; color:var(--text-muted);">Independent 3-Vote</span>
+          </div>
+          <div class="stat-pill">
+            <span class="label">Hard Vetoes / Rollbacks</span>
+            <span class="val" id="hcVetoCount" style="color: var(--accent-rose);">0 / 0</span>
+            <span class="hint" style="font-size:0.72rem; color:var(--text-muted);">L1 · L2 · L3 Guards</span>
+          </div>
+          <div class="stat-pill">
+            <span class="label">Latest Backtest Verdict</span>
+            <span class="val" id="hcBacktestVerdict" style="color: var(--accent-emerald); font-size:1rem;">READY</span>
+            <span class="hint" id="hcScoutInfo" style="font-size:0.72rem; color:var(--text-muted);">Scout ARMED</span>
+          </div>
+        </div>
+
+        <!-- 1-Click Action Layer Sandbox -->
+        <div class="card" style="margin-bottom: 1.25rem; padding: 1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:0.75rem;">
+            <strong style="font-size:0.9rem;">⚡ Action Layer Dry-Run Simulator (No prod writes)</strong>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="runCockpitActionPreset('unanimous_fake')">🔥 Unanimous 3/3</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="runCockpitActionPreset('split_hitl')">⚖️ Split 2–1 / HITL</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="runCockpitActionPreset('weight_veto')">🛑 Weight VETO</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="runCockpitActionPreset('l3_rollback')">↩️ L3 Rollback</button>
+            </div>
+          </div>
+          <div id="hcSimResult" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:10px; font-size:0.8rem;">
+            <div style="color:var(--text-muted);">Select a preset above to execute live Triad Vote + Weight Proposal + L1/L2/L3 Veto simulation.</div>
+          </div>
+        </div>
+
+        <!-- Trace Feed + Operation Waterfall -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:1rem;">
+          <div class="card" style="padding:1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:0.75rem;">
+              <strong style="font-size:0.9rem;">📋 Action Layer Trace Log</strong>
+              <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="loadHarnessActionCenter('ALL')">ALL</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="loadHarnessActionCenter('TRIAD_VOTE')">TRIAD</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="loadHarnessActionCenter('WEIGHT_PROPOSAL')">WEIGHT</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="loadHarnessActionCenter('DETERMINISTIC_VETO')">VETO</button>
+              </div>
+            </div>
+            <div id="hcTraceTable" style="display:grid; gap:6px; max-height:360px; overflow-y:auto; font-size:0.78rem;">
+              <div style="color:var(--text-muted);">Loading action traces...</div>
+            </div>
+          </div>
+
+          <div class="card" style="padding:1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+              <strong style="font-size:0.9rem;">🧬 Operation Layer Waterfall Drawer</strong>
+              <span class="badge-sub" id="hcWfId">--</span>
+            </div>
+            <div id="hcWaterfall" style="display:grid; gap:8px; font-family:var(--font-mono); font-size:0.74rem;">
+              <div style="color:var(--text-muted);">Click any trace row to inspect nested Operation spans.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- TAB: FORMAL AGENTIC AI MODELING (V1: 3D CYBER-CRYSTAL STUDIO) -->
       <section id="tab-agentic-model" aria-labelledby="title-agentic-model" class="tab-view">
         <div class="view-header">
           <div>
-            <h2 class="view-title" id="title-agentic-model" tabindex="-1"><span data-copy-vi="Mô hình đa tác thể 3D" data-copy-en="3D multi-agent model">Mô hình đa tác thể 3D</span></h2>
-            <p class="view-desc"><span data-copy-vi="Khám phá vai trò của các tác thể, hội đồng thẩm định và cách bộ điều phối chọn bước xử lý. Có thể mở mô hình 3D trong trang riêng." data-copy-en="Explore agent roles, the review council and how the orchestrator chooses the next action. The 3D model can also open in a separate tab.">Khám phá vai trò của các tác thể, hội đồng thẩm định và cách bộ điều phối chọn bước xử lý. Có thể mở mô hình 3D trong trang riêng.</span></p>
+            <h2 class="view-title" id="title-agentic-model" tabindex="-1"><span data-copy-vi="Mô hình Agent Harness 3D (11 tác thể)" data-copy-en="3D Agent Harness model (11 agents)">Mô hình Agent Harness 3D (11 tác thể)</span></h2>
+            <p class="view-desc"><span data-copy-vi="Khám phá 4 mặt phẳng Bounded-Autonomy Agent Harness (A0–A8), biểu quyết Triad độc lập, biên an toàn trọng số và cổng Veto/Rollback L1–L3." data-copy-en="Explore 4 Bounded-Autonomy Agent Harness planes (A0–A8), independent Triad voting, weight safety bounds, and L1–L3 Veto/Rollback gates.">Khám phá 4 mặt phẳng Bounded-Autonomy Agent Harness (A0–A8), biểu quyết Triad độc lập, biên an toàn trọng số và cổng Veto/Rollback L1–L3.</span></p>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
             <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('editorial-diagrams')" style="display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(240, 138, 89, 0.18); border: 1px solid #f08a59; color: #fed7aa; cursor: pointer;">
@@ -2760,6 +2847,7 @@
 
       if (tabId === 'calibration') setTimeout(renderAllMath, 50);
       if (tabId === 'review-queue') loadReviewQueue();
+      if (tabId === 'harness-actions') loadHarnessActionCenter();
       if (tabId === 'live-agent') {
         loadLiveAgentLifecycle();
         loadOrchestratorTelemetry();
@@ -4776,6 +4864,139 @@ ${(cad?.model_metrics || []).map(m => `- **${m.model} (${m.metric_name})**: ${m.
         checkAuthStatus();
       } catch (err) {
         assistantBubble.innerHTML = `<span style="color: var(--accent-rose);">${copy('Không tải được phản hồi.', 'The response could not be streamed.')}</span>`;
+      }
+    }
+
+    // =========================================================================
+    // AGENT HARNESS & ACTION LAYER COCKPIT (DiLLS: Activity -> Action -> Op)
+    // =========================================================================
+    let hcTracesCache = [];
+    const HC_PRESETS = {
+      unanimous_fake: { risk: 0.94, p_vit: 0.95, prnu: 0.58, spatial: 0.62, fft: 0.55, is_ai_art: true, requested_alpha: 0.65, ece: 0.018, acc_before: 0.91, acc_after: 0.94, tpr_before: 0.89, tpr_after: 0.93, fpr_before: 0.06, fpr_after: 0.05, auc_after: 0.96, snapshot_ready: true, zero_leakage: true },
+      split_hitl: { risk: 0.78, p_vit: 0.79, prnu: 0.14, spatial: 0.16, fft: 0.18, is_ai_art: false, requested_alpha: 0.62, ece: 0.018, acc_before: 0.92, acc_after: 0.92, tpr_before: 0.90, tpr_after: 0.90, fpr_before: 0.05, fpr_after: 0.05, auc_after: 0.94, snapshot_ready: true, zero_leakage: true },
+      weight_veto: { risk: 0.65, p_vit: 0.62, prnu: 0.22, spatial: 0.20, fft: 0.25, is_ai_art: false, requested_alpha: 0.88, ece: 0.032, acc_before: 0.92, acc_after: 0.93, tpr_before: 0.90, tpr_after: 0.91, fpr_before: 0.05, fpr_after: 0.06, auc_after: 0.93, snapshot_ready: true, zero_leakage: true },
+      l3_rollback: { risk: 0.86, p_vit: 0.88, prnu: 0.48, spatial: 0.40, fft: 0.42, is_ai_art: false, requested_alpha: 0.64, ece: 0.020, acc_before: 0.94, acc_after: 0.81, tpr_before: 0.92, tpr_after: 0.79, fpr_before: 0.04, fpr_after: 0.21, auc_after: 0.77, snapshot_ready: true, zero_leakage: false },
+    };
+
+    function renderHcWaterfall(trace) {
+      if (!trace) return;
+      const wfId = document.getElementById('hcWfId');
+      const wfEl = document.getElementById('hcWaterfall');
+      if (wfId) wfId.textContent = trace.trace_id || '--';
+      if (!wfEl) return;
+      const spans = trace.operation_spans || [];
+      if (!spans.length) {
+        wfEl.innerHTML = '<div style="color:var(--text-muted);">No operation spans attached.</div>';
+        return;
+      }
+      const total = Math.max(1, spans.reduce((s, x) => s + Math.max(0.5, Number(x.latency_ms || 0)), 0));
+      let off = 0;
+      wfEl.innerHTML = spans.map(sp => {
+        const dur = Math.max(0.5, Number(sp.latency_ms || 0));
+        const left = (off / total) * 100;
+        const width = Math.max(4, (dur / total) * 100);
+        off += dur;
+        const st = String(sp.status || 'OK').toUpperCase();
+        const col = st === 'VETO' ? '#ff1744' : (st === 'WARN' ? '#ffab00' : '#00e5ff');
+        return `<div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-color); border-radius:6px; padding:6px 8px;">
+          <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:4px;">
+            <span style="color:var(--text-main);">${sp.op_name} <span style="color:var(--text-muted);">[${sp.actor}]</span></span>
+            <span style="color:${col};">${dur.toFixed(1)}ms · ${st}</span>
+          </div>
+          <div style="height:6px; background:rgba(255,255,255,0.08); border-radius:4px; position:relative; overflow:hidden;">
+            <div style="position:absolute; top:0; bottom:0; left:${left.toFixed(1)}%; width:${Math.min(100 - left, width).toFixed(1)}%; background:${col}; border-radius:4px;"></div>
+          </div>
+          <div style="font-size:0.68rem; color:var(--text-muted); margin-top:3px;">${sp.detail || ''}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function selectHcTrace(idx) {
+      if (hcTracesCache[idx]) renderHcWaterfall(hcTracesCache[idx]);
+    }
+
+    async function loadHarnessActionCenter(actionFilter = 'ALL') {
+      try {
+        const [mResp, tResp] = await Promise.all([
+          fetch(getApiUrl('api/agentic/model')),
+          fetch(getApiUrl(`api/harness/traces?limit=25${actionFilter && actionFilter !== 'ALL' ? '&action_type=' + encodeURIComponent(actionFilter) : ''}`)),
+        ]);
+        if (mResp.ok) {
+          const model = await mResp.json();
+          const fm = model.formal_model || {};
+          const sm = (model.action_layer || {}).summary || {};
+          const bt = model.backtest_latest || {};
+          const sc = model.scout_latest || {};
+          document.getElementById('hcAgentCount').textContent = `${fm.agent_count || 11} Agents`;
+          document.getElementById('hcPlaneCount').textContent = `${fm.tier_count || 4} Planes · A0–A8`;
+          document.getElementById('hcSplitCount').textContent = `${sm.triad_split_count ?? 0}`;
+          document.getElementById('hcVetoCount').textContent = `${sm.veto_count ?? 0} / ${sm.rollback_count ?? 0}`;
+          document.getElementById('hcBacktestVerdict').textContent = bt.verdict || 'READY';
+          document.getElementById('hcScoutInfo').textContent = `Scout findings: ${sc.findings_count ?? 0}`;
+        }
+        if (tResp.ok) {
+          const td = await tResp.json();
+          hcTracesCache = td.traces || [];
+          const tb = document.getElementById('hcTraceTable');
+          if (!tb) return;
+          if (!hcTracesCache.length) {
+            tb.innerHTML = '<div style="color:var(--text-muted);">No matching traces.</div>';
+            return;
+          }
+          tb.innerHTML = hcTracesCache.map((tr, i) => {
+            const isVeto = tr.action_type === 'DETERMINISTIC_VETO' || String(tr.decision).includes('VETO') || String(tr.decision).includes('ROLLBACK');
+            const col = isVeto ? '#ff1744' : (tr.action_type === 'TRIAD_VOTE' ? '#7c4dff' : '#00e5ff');
+            return `<button type="button" onclick="selectHcTrace(${i})" style="text-align:left; background:rgba(255,255,255,0.03); border:1px solid var(--border-color); border-left:3px solid ${col}; border-radius:6px; padding:7px 9px; color:var(--text-main); cursor:pointer;">
+              <div style="display:flex; justify-content:space-between; gap:8px;">
+                <strong style="font-size:0.78rem;">${tr.action_type} → ${tr.decision}</strong>
+                <span style="font-family:var(--font-mono); font-size:0.68rem; color:var(--text-muted);">${(tr.timestamp_utc || '').slice(11, 19)}</span>
+              </div>
+              <div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">${tr.actor} · ${tr.rule_or_rubric_triggered || tr.state_effect}</div>
+            </button>`;
+          }).join('');
+          renderHcWaterfall(hcTracesCache[0]);
+        }
+      } catch (err) {
+        console.warn('Harness action center load failed:', err);
+      }
+    }
+
+    async function runCockpitActionPreset(presetKey) {
+      const payload = HC_PRESETS[presetKey];
+      if (!payload) return;
+      const el = document.getElementById('hcSimResult');
+      try {
+        const resp = await fetch(getApiUrl('api/harness/simulate-action'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        const tv = data.triad_vote || {};
+        const v = tv.votes || {};
+        const wp = data.weight_proposal || {};
+        const vl = data.veto_layers || {};
+        el.innerHTML = `
+          <div style="background:rgba(124,77,255,0.08); border:1px solid rgba(124,77,255,0.3); border-radius:8px; padding:9px;">
+            <div style="font-weight:700; color:#c4b5fd; margin-bottom:4px;">1. Triad Vote: ${tv.consensus_type}</div>
+            <div>G: <strong>${v.gemini?.vote}</strong> · M: <strong>${v.meta_muse?.vote}</strong> · C: <strong>${v.claude?.vote}</strong></div>
+            <div style="font-size:0.72rem; color:var(--text-muted); margin-top:3px;">Verdict: ${tv.consensus_verdict}</div>
+          </div>
+          <div style="background:rgba(0,229,255,0.08); border:1px solid ${wp.is_approved_for_training ? 'rgba(0,230,118,0.35)' : 'rgba(255,23,68,0.45)'}; border-radius:8px; padding:9px;">
+            <div style="font-weight:700; color:${wp.is_approved_for_training ? '#00e676' : '#ff6b81'}; margin-bottom:4px;">2. Weight Proposal: ${wp.verdict}</div>
+            <div>α: ${wp.current_parameters?.alpha_human} → <strong>${wp.proposed_parameters?.alpha_human}</strong> · ECE: ${wp.ece_observed}</div>
+            <div style="font-size:0.72rem; color:var(--text-muted); margin-top:3px;">${(wp.veto_reasons || []).join(' | ') || 'Inside safe bounds'}</div>
+          </div>
+          <div style="background:rgba(255,23,68,0.06); border:1px solid var(--border-color); border-radius:8px; padding:9px;">
+            <div style="font-weight:700; color:#ffab00; margin-bottom:4px;">3. Deterministic Veto Gates</div>
+            <div>L1: <strong>${vl.L1_pre_action_invariants?.status}</strong> · L2: <strong>${vl.L2_backtest_metric_gate?.status}</strong> · L3: <strong>${vl.L3_post_apply_rollback?.status}</strong></div>
+            <div style="font-size:0.72rem; color:var(--text-muted); margin-top:3px;">${vl.L3_post_apply_rollback?.state_effect || ''}</div>
+          </div>
+        `;
+        if (data.dills_trace) renderHcWaterfall(data.dills_trace);
+      } catch (err) {
+        console.warn('Preset sim failed:', err);
       }
     }
 

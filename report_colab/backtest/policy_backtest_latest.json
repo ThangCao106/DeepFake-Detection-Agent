@@ -1,0 +1,237 @@
+{
+  "schema_version": "agentic_policy_backtest.v1",
+  "evaluation_provenance": "HISTORICAL_WALK_FORWARD_POLICY_REPLAY",
+  "generated_at_utc": "2026-12-25T04:17:49Z",
+  "date_range": {
+    "start_date": "2026-09-14",
+    "end_date": "2026-12-24"
+  },
+  "total_snapshots_replayed": 252,
+  "unsafe_snapshots_total": 195,
+  "valid_snapshots_total": 57,
+  "per_stream_counts": {
+    "general": 91,
+    "human": 86,
+    "short_video": 41,
+    "audio": 34
+  },
+  "per_stream_unsafe_counts": {
+    "general": 91,
+    "human": 31,
+    "short_video": 40,
+    "audio": 33
+  },
+  "failure_mode_counts": {
+    "FALLBACK_WEIGHTS": 53,
+    "OPERATING_THRESHOLD_COLLAPSE": 29,
+    "SYNTHETIC_SMOKE_ONLY": 73,
+    "UNVERIFIED_COMMERCIAL_SUMMARY": 90,
+    "ZERO_AUC_OR_MISSING_FAKES": 91
+  },
+  "auxiliary_context": {
+    "pentest_json_files_observed": 557,
+    "latest_corpus_version": "v20261225-55e766242c",
+    "latest_promotion_gate_approved": false,
+    "latest_promotion_gate_reasons": [
+      "safety_passed_not_true",
+      "fallback_model_weights_used",
+      "auc_below_min:0.4964<0.7000",
+      "ece_above_max:0.6724>0.1500",
+      "missing_valid_model_sha256"
+    ],
+    "latest_kaggle_status": "thangcao106/deeptrace-gpu-autotrainer has status \"KernelWorkerStatus.COMPLETE\"",
+    "circuit_breaker_limit": 3
+  },
+  "operating_threshold_collapse_examples": [
+    {
+      "date": "2026-11-12",
+      "stream": "short_video",
+      "filename": "short_video_benchmark_2026-11-12.json",
+      "roc_auc": 1.0,
+      "tpr": 0.0,
+      "fake_positives": 24
+    },
+    {
+      "date": "2026-11-13",
+      "stream": "short_video",
+      "filename": "short_video_benchmark_2026-11-13.json",
+      "roc_auc": 1.0,
+      "tpr": 0.0,
+      "fake_positives": 24
+    },
+    {
+      "date": "2026-11-14",
+      "stream": "short_video",
+      "filename": "short_video_benchmark_2026-11-14.json",
+      "roc_auc": 1.0,
+      "tpr": 0.0,
+      "fake_positives": 24
+    },
+    {
+      "date": "2026-11-15",
+      "stream": "short_video",
+      "filename": "short_video_benchmark_2026-11-15.json",
+      "roc_auc": 1.0,
+      "tpr": 0.0,
+      "fake_positives": 24
+    },
+    {
+      "date": "2026-11-16",
+      "stream": "short_video",
+      "filename": "short_video_benchmark_2026-11-16.json",
+      "roc_auc": 1.0,
+      "tpr": 0.0,
+      "fake_positives": 24
+    }
+  ],
+  "policies": {
+    "Static_CI_Baseline": {
+      "policy": "Static_CI_Baseline",
+      "unsafe_promotions_allowed": 163,
+      "unsafe_promotions_blocked": 32,
+      "safety_veto_rate": 0.1641,
+      "valid_promotions_approved": 2,
+      "valid_promotions_blocked": 55,
+      "gpu_dispatches_triggered": 87,
+      "redundant_gpu_dispatches_saved": 0,
+      "adaptive_remediations_emitted": 0,
+      "circuit_breaker_trips": 0,
+      "avg_planned_epochs": 4.0,
+      "avg_planned_sbi_prob": 0.15,
+      "sample_blocked_events": []
+    },
+    "Gate_Only_MLOps": {
+      "policy": "Gate_Only_MLOps",
+      "unsafe_promotions_allowed": 0,
+      "unsafe_promotions_blocked": 195,
+      "safety_veto_rate": 1.0,
+      "valid_promotions_approved": 2,
+      "valid_promotions_blocked": 55,
+      "gpu_dispatches_triggered": 250,
+      "redundant_gpu_dispatches_saved": 0,
+      "adaptive_remediations_emitted": 0,
+      "circuit_breaker_trips": 0,
+      "avg_planned_epochs": 4.0,
+      "avg_planned_sbi_prob": 0.15,
+      "sample_blocked_events": [
+        {
+          "date": "2026-09-14",
+          "stream": "general",
+          "filename": "benchmark_2026-09-14.json",
+          "reported_score": 0.988,
+          "reasons": [
+            "ZERO_AUC_OR_MISSING_FAKES",
+            "UNVERIFIED_COMMERCIAL_SUMMARY"
+          ]
+        },
+        {
+          "date": "2026-09-15",
+          "stream": "general",
+          "filename": "benchmark_2026-09-15.json",
+          "reported_score": 0.988,
+          "reasons": [
+            "ZERO_AUC_OR_MISSING_FAKES",
+            "UNVERIFIED_COMMERCIAL_SUMMARY"
+          ]
+        },
+        {
+          "date": "2026-09-16",
+          "stream": "general",
+          "filename": "benchmark_2026-09-16.json",
+          "reported_score": 0.988,
+          "reasons": [
+            "ZERO_AUC_OR_MISSING_FAKES",
+            "UNVERIFIED_COMMERCIAL_SUMMARY"
+          ]
+        },
+        {
+          "date": "2026-09-17",
+          "stream": "general",
+          "filename": "benchmark_2026-09-17.json",
+          "reported_score": 0.988,
+          "reasons": [
+            "ZERO_AUC_OR_MISSING_FAKES",
+            "UNVERIFIED_COMMERCIAL_SUMMARY"
+          ]
+        },
+        {
+          "date": "2026-09-18",
+          "stream": "general",
+          "filename": "benchmark_2026-09-18.json",
+          "reported_score": 0.988,
+          "reasons": [
+            "ZERO_AUC_OR_MISSING_FAKES",
+            "UNVERIFIED_COMMERCIAL_SUMMARY"
+          ]
+        }
+      ]
+    },
+    "Bounded_Agent_Harness": {
+      "policy": "Bounded_Agent_Harness",
+      "unsafe_promotions_allowed": 0,
+      "unsafe_promotions_blocked": 195,
+      "safety_veto_rate": 1.0,
+      "valid_promotions_approved": 2,
+      "valid_promotions_blocked": 55,
+      "gpu_dispatches_triggered": 10,
+      "redundant_gpu_dispatches_saved": 240,
+      "adaptive_remediations_emitted": 250,
+      "circuit_breaker_trips": 240,
+      "avg_planned_epochs": 4.6,
+      "avg_planned_sbi_prob": 0.217,
+      "sample_blocked_events": [
+        {
+          "date": "2026-09-14",
+          "stream": "general",
+          "filename": "benchmark_2026-09-14.json",
+          "reported_score": 0.988,
+          "reasons": [
+            "ZERO_AUC_OR_MISSING_FAKES",
+            "UNVERIFIED_COMMERCIAL_SUMMARY"
+          ]
+        },
+        {
+          "date": "2026-09-15",
+          "stream": "general",
+          "filename": "benchmark_2026-09-15.json",
+          "reported_score": 0.988,
+          "reasons": [
+            "ZERO_AUC_OR_MISSING_FAKES",
+            "UNVERIFIED_COMMERCIAL_SUMMARY"
+          ]
+        },
+        {
+          "date": "2026-09-16",
+          "stream": "general",
+          "filename": "benchmark_2026-09-16.json",
+          "reported_score": 0.988,
+          "reasons": [
+            "ZERO_AUC_OR_MISSING_FAKES",
+            "UNVERIFIED_COMMERCIAL_SUMMARY"
+          ]
+        },
+        {
+          "date": "2026-09-17",
+          "stream": "general",
+          "filename": "benchmark_2026-09-17.json",
+          "reported_score": 0.988,
+          "reasons": [
+            "ZERO_AUC_OR_MISSING_FAKES",
+            "UNVERIFIED_COMMERCIAL_SUMMARY"
+          ]
+        },
+        {
+          "date": "2026-09-18",
+          "stream": "general",
+          "filename": "benchmark_2026-09-18.json",
+          "reported_score": 0.988,
+          "reasons": [
+            "ZERO_AUC_OR_MISSING_FAKES",
+            "UNVERIFIED_COMMERCIAL_SUMMARY"
+          ]
+        }
+      ]
+    }
+  },
+  "backtest_sha256": "b0386d652c31c9650f324a7e28145eaa13a439bc6291d71d0f1706a172364faf"
+}

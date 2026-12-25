@@ -1,0 +1,143 @@
+name: Autonomous Multimodal Backtest, Review & Weight-Apply
+
+on:
+  schedule:
+    # Run every 2 days at 04:00 UTC (11:00 AM VN)
+    - cron: '0 4 */2 * *'
+  workflow_run:
+    workflows:
+      - "Autonomous AI Generator Scout & Retrain Coordinator"
+      - "GPU Train & Promote General Vision Checkpoint (Versioned Closed-Loop)"
+    types:
+      - completed
+  workflow_dispatch:
+    inputs:
+      manifest_path:
+        description: 'Backtest manifest path (falls back to synthetic 3-modality suite if missing)'
+        required: false
+        default: 'benchmark/backtest_manifest.json'
+      apply_weights:
+        description: 'Apply safe calibration weight updates with auto-rollback guard?'
+        required: false
+        default: true
+        type: boolean
+      trigger_lora:
+        description: 'Trigger Slow-Loop LoRA update if image FNs persist?'
+        required: false
+        default: false
+        type: boolean
+      auto_dispatch_retrain:
+        description: 'Dispatch gpu_train_and_promote_general.yml when needs_full_gpu_retrain is true?'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: multimodal-backtest-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  multimodal-backtest:
+    name: Backtest Image / Video / Audio & Safe Weight Apply
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      needs_retrain: ${{ steps.bt.outputs.needs_retrain }}
+
+    steps:
+      - name: 1. Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: true
+
+      - name: 2. Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: 3. Install Runtime Dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg tesseract-ocr || true
+          python -m pip install --upgrade pip
+          pip install torch torchvision transformers Pillow numpy pandas opencv-python-headless scikit-learn soundfile librosa pytesseract
+
+      - name: 4. Run Multimodal Backtest Agent & Auto-Rollback Weight Apply
+        id: bt
+        env:
+          AI_GEN_SPECIALIST_ENABLED: "0"
+          ENABLE_VISION_LLM_ESCALATION: "0"
+        run: |
+          MANIFEST="${{ github.event.inputs.manifest_path || 'benchmark/backtest_manifest.json' }}"
+          FLAGS="--output-dir report_colab/backtest --disable-vision-llm"
+          if [ -f "$MANIFEST" ]; then
+            FLAGS="$FLAGS --manifest $MANIFEST"
+          else
+            echo "::notice::Manifest $MANIFEST not found; running self-contained synthetic 3-modality suite."
+            FLAGS="$FLAGS --generate-synthetic-suite --restore-after-test"
+          fi
+          if [ "${{ github.event.inputs.apply_weights || 'true' }}" = "true" ]; then
+            FLAGS="$FLAGS --apply-weights"
+          fi
+          if [ "${{ github.event.inputs.trigger_lora || 'false' }}" = "true" ]; then
+            FLAGS="$FLAGS --trigger-lora"
+          fi
+          python agents/multimodal_backtest_agent.py $FLAGS
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          h = json.loads(Path("report_colab/backtest/retrain_handoff_manifest.json").read_text(encoding="utf-8"))
+          flag = "true" if h.get("needs_full_gpu_retrain") else "false"
+          if os.environ.get("GITHUB_OUTPUT"):
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+                  f.write(f"needs_retrain={flag}\n")
+          if os.environ.get("GITHUB_STEP_SUMMARY"):
+              md = Path("report_colab/backtest/backtest_latest.md").read_text(encoding="utf-8")
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+                  f.write(md + "\n")
+          PY
+
+      - name: 4b. Run Walk-Forward Historical MLOps Policy Backtest
+        run: |
+          python benchmark/agentic_policy_backtest.py
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          md_path = Path("report_colab/backtest/policy_backtest_latest.md")
+          if md_path.is_file() and os.environ.get("GITHUB_STEP_SUMMARY"):
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+                  f.write("\n" + md_path.read_text(encoding="utf-8") + "\n")
+          PY
+
+      - name: 5. Persist Backtest Reports & Verified Calibration Params
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f report_colab/backtest/backtest_latest.json \
+            report_colab/backtest/backtest_latest.md \
+            report_colab/backtest/retrain_handoff_manifest.json \
+            report_colab/backtest/policy_backtest_latest.json \
+            report_colab/backtest/policy_backtest_latest.md
+          if [ -f benchmark/backtest_manifest.json ]; then
+            git add custom_vit_model/calibration_params.json \
+              custom_vit_model/video_calibration_params.json \
+              custom_vit_model/audio_calibration_params.json || true
+          fi
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(backtest): record multimodal backtest & weight-apply report [skip ci]"
+            git pull --rebase -X theirs origin main || true
+            git push origin main || true
+          fi
+
+      - name: 6. Optional Dispatch to GPU Retrain Pipeline
+        if: ${{ steps.bt.outputs.needs_retrain == 'true' && (github.event.inputs.auto_dispatch_retrain == 'true' || vars.ENABLE_AUTO_BACKTEST_RETRAIN == 'true') }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "Dispatching gpu_train_and_promote_general.yml (still guarded by agentic_mlops_planner.py)..."
+          gh workflow run gpu_train_and_promote_general.yml --ref main

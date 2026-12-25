@@ -2656,12 +2656,16 @@ def _collect_agentic_model_payload_observability() -> dict:
     }
 
 
+@app.get("/df", response_class=HTMLResponse)
+@app.get("/df/", response_class=HTMLResponse)
 @app.get("/agentic-ai", response_class=HTMLResponse)
 @app.get("/agentic-ai/", response_class=HTMLResponse)
 @app.get("/dfagent/agentic-ai", response_class=HTMLResponse)
 @app.get("/dfagent/agentic-ai/", response_class=HTMLResponse)
+@app.get("/df/agentic-ai", response_class=HTMLResponse)
+@app.get("/df/agentic-ai/", response_class=HTMLResponse)
 async def serve_agentic_ai_ui() -> Response:
-    """Serve the Interactive Agentic AI C-Dec-POMDP & LangGraph StateGraph Modeling UI."""
+    """Serve the Interactive 11-Agent Bounded-Autonomy Agent Harness Studio."""
     target_paths = [
         Path("/app/static/agentic_ai_model.html"),
         Path("/app/static/agentic-ai/index.html"),
@@ -2683,6 +2687,8 @@ async def serve_agentic_ai_ui() -> Response:
 @app.get("/diagrams/", response_class=HTMLResponse)
 @app.get("/dfagent/diagrams", response_class=HTMLResponse)
 @app.get("/dfagent/diagrams/", response_class=HTMLResponse)
+@app.get("/df/diagrams", response_class=HTMLResponse)
+@app.get("/df/diagrams/", response_class=HTMLResponse)
 async def serve_editorial_diagrams_ui() -> Response:
     """Serve Version 2: Editorial Diagram-Design Architecture & Flows Studio."""
     target_paths = [
@@ -2702,11 +2708,71 @@ async def serve_editorial_diagrams_ui() -> Response:
     return HTMLResponse(content=fallback_path.read_text(encoding="utf-8"))
 
 
+def _ensure_repo_root_on_path() -> Path:
+    import sys
+    repo_root = _resolve_repo_path_obs("forensics_kernel").parent
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
+    return repo_root
+
+
 @app.get("/api/agentic/model")
 @app.get("/dfagent/api/agentic/model")
+@app.get("/df/api/agentic/model")
 async def get_agentic_model_api() -> dict:
-    """Return formal 9-agent C-Dec-POMDP model definition with live SQLite & calibration telemetry."""
-    return _collect_agentic_model_payload_observability()
+    """Return formal 11-agent Bounded-Autonomy Agent Harness model with live telemetry."""
+    try:
+        repo_root = _ensure_repo_root_on_path()
+        from forensics_kernel.agent_harness_model import build_agent_harness_payload
+        proxied = await _proxy_to_core("GET", "/api/agentic/model", timeout=2.0)
+        if isinstance(proxied, dict) and proxied.get("formal_model", {}).get("agent_count", 0) >= 11:
+            return proxied
+        return build_agent_harness_payload(project_root=repo_root)
+    except Exception:
+        return _collect_agentic_model_payload_observability()
+
+
+@app.get("/api/harness/traces")
+@app.get("/dfagent/api/harness/traces")
+@app.get("/df/api/harness/traces")
+async def get_harness_traces_api(limit: int = 30, action_type: str = "") -> dict:
+    """Return recent OTel GenAI + DiLLS 3-layer Action traces and summary KPIs."""
+    q = f"limit={max(1, min(int(limit or 30), 200))}"
+    if action_type:
+        q += f"&action_type={action_type}"
+    proxied = await _proxy_to_core("GET", "/api/harness/traces", query=q, timeout=2.0)
+    if isinstance(proxied, dict) and proxied.get("status") == "ok":
+        return proxied
+    repo_root = _ensure_repo_root_on_path()
+    from forensics_kernel.action_trace_store import (
+        load_recent_action_traces,
+        summarize_action_traces,
+    )
+    all_traces = load_recent_action_traces(limit=200, project_root=repo_root)
+    summary = summarize_action_traces(all_traces)
+    atype = action_type.strip().upper() or None
+    filtered = load_recent_action_traces(limit=max(1, min(int(limit or 30), 200)), action_type=atype, project_root=repo_root)
+    return {"status": "ok", "action_type_filter": atype or "ALL", "summary": summary, "traces": filtered}
+
+
+@app.post("/api/harness/simulate-action")
+@app.post("/dfagent/api/harness/simulate-action")
+@app.post("/df/api/harness/simulate-action")
+async def simulate_harness_action_api(request: Request) -> dict:
+    """Run non-destructive Action Layer dry-run (Triad Vote + Weight Proposal + L1/L2/L3 Veto)."""
+    try:
+        payload = await request.json()
+    except Exception:
+        payload = {}
+    proxied = await _proxy_to_core("POST", "/api/harness/simulate-action", json_body=payload, timeout=3.0)
+    if isinstance(proxied, dict) and proxied.get("status") == "ok":
+        return proxied
+    repo_root = _ensure_repo_root_on_path()
+    from forensics_kernel.agent_harness_model import run_action_layer_simulation
+    try:
+        return {"status": "ok", **run_action_layer_simulation(payload)}
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 app.mount("/", StaticFiles(directory="static", html=True), name="static")

@@ -155,8 +155,16 @@ def status():
 # Multi-Agent LangGraph Orchestrator Routes
 # ==============================================================================
 
+@app.route('/df')
+@app.route('/df/')
+def df_cockpit_alias():
+    """Alias /df -> /dfagent/Agent Harness & Forensic Cockpit."""
+    return redirect('/dfagent/agentic-ai', code=302)
+
+
 @app.route('/orchestrator')
 @app.route('/dfagent/orchestrator')
+@app.route('/df/orchestrator')
 def orchestrator_dashboard():
     """Serve the Multi-Agent Defense Cockpit & Daily Report Dashboard."""
     return render_template('orchestrator_dashboard.html')
@@ -165,24 +173,39 @@ def orchestrator_dashboard():
 @app.route('/agentic-ai')
 @app.route('/dfagent/agentic-ai')
 @app.route('/dfagent/agentic-ai/')
+@app.route('/df/agentic-ai')
+@app.route('/df/agentic-ai/')
 def agentic_ai_model_page():
-    """Serve Version 1: Interactive 3D Cyber-Crystal Agentic AI C-Dec-POMDP Studio."""
+    """Serve Version 1: Interactive 3D Cyber-Crystal Bounded-Autonomy Agent Harness Studio."""
     return render_template('agentic_ai_model.html')
 
 
 @app.route('/diagrams')
 @app.route('/dfagent/diagrams')
 @app.route('/dfagent/diagrams/')
+@app.route('/df/diagrams')
+@app.route('/df/diagrams/')
 def editorial_diagrams_page():
     """Serve Version 2: Editorial Diagram-Design Architecture & Flows Studio."""
     return render_template('editorial_diagrams.html')
 
 
 def _collect_agentic_model_payload():
-    """Build formal 9-agent C-Dec-POMDP model definition enriched with live SQLite & calibration telemetry."""
+    """Build formal 11-agent Bounded-Autonomy Agent Harness model enriched with live SQLite & telemetry."""
+    from forensics_kernel.agent_harness_model import build_agent_harness_payload
+
+    active_params, short_video_pentest, feedback_summary = _collect_orchestrator_telemetry()
+    return build_agent_harness_payload(
+        project_root=Path(project_root),
+        active_params=active_params,
+        short_video_pentest=short_video_pentest,
+        feedback_summary=feedback_summary,
+    )
+
+
+def _unused_legacy_agentic_payload_marker():
     import sqlite3
     from datetime import timezone
-
     active_params, short_video_pentest, feedback_summary = _collect_orchestrator_telemetry()
 
     mem_db = Path(project_root) / "report_colab" / "deepfake_agent_memory.db"
@@ -484,9 +507,52 @@ def _collect_agentic_model_payload():
 
 @app.route('/api/agentic/model', methods=['GET'])
 @app.route('/dfagent/api/agentic/model', methods=['GET'])
+@app.route('/df/api/agentic/model', methods=['GET'])
 def api_agentic_model():
-    """Return formal 9-agent C-Dec-POMDP model definition with live SQLite & calibration telemetry."""
+    """Return formal 11-agent Bounded-Autonomy Agent Harness model with live SQLite & Action Layer telemetry."""
     return jsonify(_collect_agentic_model_payload())
+
+
+@app.route('/api/harness/traces', methods=['GET'])
+@app.route('/dfagent/api/harness/traces', methods=['GET'])
+@app.route('/df/api/harness/traces', methods=['GET'])
+def api_harness_traces():
+    """Return recent OTel GenAI + DiLLS 3-layer Action traces and summary KPIs."""
+    from forensics_kernel.action_trace_store import (
+        load_recent_action_traces,
+        summarize_action_traces,
+    )
+
+    try:
+        limit = min(max(int(request.args.get('limit', 30)), 1), 200)
+    except Exception:
+        limit = 30
+    action_type = (request.args.get('action_type') or '').strip().upper() or None
+    all_traces = load_recent_action_traces(limit=200, project_root=Path(project_root))
+    summary = summarize_action_traces(all_traces)
+    filtered = load_recent_action_traces(limit=limit, action_type=action_type, project_root=Path(project_root))
+    return jsonify({
+        'status': 'ok',
+        'action_type_filter': action_type or 'ALL',
+        'summary': summary,
+        'traces': filtered,
+    })
+
+
+@app.route('/api/harness/simulate-action', methods=['POST'])
+@app.route('/dfagent/api/harness/simulate-action', methods=['POST'])
+@app.route('/df/api/harness/simulate-action', methods=['POST'])
+def api_harness_simulate_action():
+    """Run non-destructive Action Layer dry-run (Triad Vote + Weight Proposal + L1/L2/L3 Veto)."""
+    from forensics_kernel.agent_harness_model import run_action_layer_simulation
+
+    payload = request.get_json(silent=True) or {}
+    try:
+        result = run_action_layer_simulation(payload)
+        return jsonify({'status': 'ok', **result})
+    except Exception as exc:
+        logger.warning(f"Action simulation error: {exc}")
+        return jsonify({'status': 'error', 'error': str(exc)}), 400
 
 
 def _collect_orchestrator_telemetry():

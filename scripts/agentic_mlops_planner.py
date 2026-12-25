@@ -41,6 +41,7 @@ SBI_PROB_MAX = 0.35
 DEFAULT_SBI_PROB = 0.15
 
 DEFAULT_COOLDOWN_HOURS = 12.0
+DEFAULT_CIRCUIT_BREAKER_LIMIT = 3
 
 
 def _read_json_safe(path: Path, default: Any = None) -> Any:
@@ -185,9 +186,11 @@ def generate_agentic_plan(
     trigger_workflow: str = "",
     force_retrain: bool = False,
     cooldown_hours: float = DEFAULT_COOLDOWN_HOURS,
+    circuit_breaker_limit: int = DEFAULT_CIRCUIT_BREAKER_LIMIT,
     override_epochs: Optional[int] = None,
     override_batch_size: Optional[int] = None,
     override_sbi_prob: Optional[float] = None,
+    emit_trace: bool = False,
     now_utc: Optional[datetime] = None,
 ) -> Dict[str, Any]:
     """Run Sense -> Hard Gates -> Bounded Adaptive Plan -> Integrity Hash."""
@@ -220,6 +223,24 @@ def generate_agentic_plan(
     last_dispatched_utc = str(disp_raw.get("last_dispatched_utc") or "").strip()
 
     k_sum_raw = _read_json_safe(root / "report_colab" / "promotion_gate" / "kaggle_run_summary_latest.json", {})
+    streak_file = root / "report_colab" / "promotion_gate" / "kaggle_error_streak.json"
+    streak_raw = _read_json_safe(streak_file, {})
+    last_kaggle_status = str(k_sum_raw.get("kaggle_status") or "")
+    if streak_raw and streak_raw.get("consecutive_errors") is not None:
+        try:
+            consecutive_kaggle_errors = max(0, int(streak_raw.get("consecutive_errors") or 0))
+        except Exception:
+            consecutive_kaggle_errors = 0
+    elif "ERROR" in last_kaggle_status.upper():
+        consecutive_kaggle_errors = 1
+    else:
+        consecutive_kaggle_errors = 0
+
+    handoff_raw = _read_json_safe(root / "report_colab" / "backtest" / "retrain_handoff_manifest.json", {})
+    handoff_needs_retrain = bool(handoff_raw.get("needs_full_gpu_retrain", False))
+    handoff_modalities = [str(m) for m in (handoff_raw.get("target_modalities") or [])]
+    handoff_generators = [str(g) for g in (handoff_raw.get("priority_generators") or [])]
+
     frj_raw = _read_json_safe(root / "report_colab" / "feedback_reviews" / "latest_feedback_review_job.json", {})
     if not frj_raw:
         frj_raw = _read_json_safe(root / "report_colab" / "feedback_review" / "latest_feedback_review_job.json", {})
@@ -246,6 +267,11 @@ def generate_agentic_plan(
             elapsed_hours = None
 
     already_dispatched = bool(dv) and (dv == prev_promoted_dv or dv == last_dispatched_dv)
+    circuit_breaker_open = (
+        (not force_retrain)
+        and circuit_breaker_limit > 0
+        and consecutive_kaggle_errors >= circuit_breaker_limit
+    )
 
     gate_block_reason = ""
     if not snapshot_ready:
@@ -259,6 +285,12 @@ def generate_agentic_plan(
         gate_block_reason = "HARD_GATE_BLOCKED:missing_dataset_version"
     elif force_retrain:
         should_train = True
+    elif circuit_breaker_open:
+        should_train = False
+        gate_block_reason = (
+            f"CIRCUIT_BREAKER_OPEN:consecutive_kaggle_errors="
+            f"{consecutive_kaggle_errors}>={circuit_breaker_limit}"
+        )
     elif cooldown_active:
         should_train = False
         gate_block_reason = f"QUOTA_COOLDOWN_ACTIVE:{elapsed_hours}h<{cooldown_hours}h"
@@ -315,6 +347,35 @@ def generate_agentic_plan(
                 "priority": "HIGH",
                 "code": "INGEST_APPROVED_DFAGENT_FEEDBACK",
                 "detail": f"{approved_ready} approved feedback sample(s) ready for incremental weighting.",
+            }
+        )
+
+    if handoff_needs_retrain:
+        prop_epochs += 1
+        prop_sbi_prob = max(prop_sbi_prob, 0.25)
+        mod_txt = ",".join(handoff_modalities) if handoff_modalities else "unspecified"
+        gen_txt = ",".join(handoff_generators[:4]) if handoff_generators else "unspecified"
+        decision_reasons.append(
+            f"Backtest retrain handoff active (modalities={mod_txt}, generators={gen_txt}); "
+            "bumped epochs +1 & raised sbi_prob>=0.25 (subject to clamping)."
+        )
+        remediation_actions.append(
+            {
+                "priority": "HIGH",
+                "code": "BACKTEST_RETRAIN_HANDOFF",
+                "detail": f"Multimodal backtest requested GPU retrain (modalities={mod_txt}, priority_generators={gen_txt}).",
+            }
+        )
+
+    if circuit_breaker_open:
+        remediation_actions.append(
+            {
+                "priority": "HIGH",
+                "code": "CIRCUIT_BREAKER_OPEN",
+                "detail": (
+                    f"Halted automatic Kaggle dispatch after {consecutive_kaggle_errors} consecutive error(s) "
+                    f"(limit={circuit_breaker_limit}) to preserve 30h/wk GPU quota."
+                ),
             }
         )
 
@@ -388,6 +449,9 @@ def generate_agentic_plan(
             "cooldown_active": cooldown_active,
             "cooldown_hours": cooldown_hours,
             "elapsed_hours": elapsed_hours,
+            "consecutive_kaggle_errors": consecutive_kaggle_errors,
+            "circuit_breaker_limit": circuit_breaker_limit,
+            "circuit_breaker_open": circuit_breaker_open,
             "force_retrain": bool(force_retrain),
             "pending_feedback_audited": pending_audited,
             "approved_feedback_ready": approved_ready,
@@ -416,7 +480,13 @@ def generate_agentic_plan(
             "promotion_gate_approved": gate_approved,
             "candidate_roc_auc": cand_auc,
             "candidate_ece": cand_ece,
-            "last_kaggle_status": str(k_sum_raw.get("kaggle_status") or ""),
+            "last_kaggle_status": last_kaggle_status,
+            "backtest_handoff": {
+                "available": bool(handoff_raw),
+                "needs_full_gpu_retrain": handoff_needs_retrain,
+                "target_modalities": handoff_modalities,
+                "priority_generators": handoff_generators,
+            },
         },
         "remediation_actions": remediation_actions,
         "decision_reasons": decision_reasons,
@@ -424,6 +494,31 @@ def generate_agentic_plan(
 
     canonical = json.dumps(plan_body, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     plan_body["plan_sha256"] = hashlib.sha256(canonical).hexdigest()
+
+    if emit_trace:
+        try:
+            from forensics_kernel.action_trace_store import record_action_trace
+
+            record_action_trace(
+                action_type="HARNESS_META_PLANNER",
+                actor="A6_meta_planner",
+                verdict="DISPATCH" if should_train else ("VETO" if gate_block_reason else "HOLD"),
+                veto_layer="L1_PRE_ACTION_INVARIANTS" if gate_block_reason else None,
+                summary=(
+                    f"dv={dv or 'unset'} should_train={should_train} "
+                    f"ep={clamped['epochs']} bs={clamped['batch_size']} sbi={clamped['sbi_prob']}"
+                ),
+                metadata={
+                    "dataset_version": dv,
+                    "gate_block_reason": gate_block_reason,
+                    "circuit_breaker_open": circuit_breaker_open,
+                    "backtest_handoff": handoff_needs_retrain,
+                    "plan_sha256": plan_body["plan_sha256"],
+                },
+            )
+        except Exception:
+            pass
+
     return plan_body
 
 
@@ -480,9 +575,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--trigger-workflow", type=str, default="")
     parser.add_argument("--force-retrain", type=str, default="false")
     parser.add_argument("--cooldown-hours", type=float, default=DEFAULT_COOLDOWN_HOURS)
+    parser.add_argument("--circuit-breaker-limit", type=int, default=DEFAULT_CIRCUIT_BREAKER_LIMIT)
     parser.add_argument("--override-epochs", type=str, default="")
     parser.add_argument("--override-batch-size", type=str, default="")
     parser.add_argument("--override-sbi-prob", type=str, default="")
+    parser.add_argument("--emit-trace", action="store_true")
     parser.add_argument("--out-dir", type=str, default="")
     parser.add_argument("--github-output", type=str, default=os.environ.get("GITHUB_OUTPUT", ""))
     parser.add_argument("--github-summary", type=str, default=os.environ.get("GITHUB_STEP_SUMMARY", ""))
@@ -502,9 +599,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         trigger_workflow=args.trigger_workflow,
         force_retrain=force,
         cooldown_hours=args.cooldown_hours,
+        circuit_breaker_limit=args.circuit_breaker_limit,
         override_epochs=ov_ep,
         override_batch_size=ov_bs,
         override_sbi_prob=ov_sbi,
+        emit_trace=bool(args.emit_trace),
     )
     json_path, md_path = write_plan_artifacts(plan, out_dir)
     pc = plan["planned_config"]

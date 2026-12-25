@@ -291,6 +291,70 @@ def build_mlops_closed_loop_telemetry() -> Dict[str, Any]:
         "plan_sha256": str(plan_raw.get("plan_sha256") or ""),
     }
 
+    bt_raw = _read_mlops_json_fresh(
+        "report_colab/backtest/backtest_latest.json",
+        PROJECT_ROOT / "report_colab" / "backtest" / "backtest_latest.json",
+    )
+    bt_rev = bt_raw.get("review") if isinstance(bt_raw.get("review"), dict) else {}
+    bt_ov = bt_rev.get("overall") if isinstance(bt_rev.get("overall"), dict) else {}
+    bt_mods = bt_rev.get("by_modality") if isinstance(bt_rev.get("by_modality"), dict) else {}
+    handoff_raw = _read_mlops_json_fresh(
+        "report_colab/backtest/retrain_handoff_manifest.json",
+        PROJECT_ROOT / "report_colab" / "backtest" / "retrain_handoff_manifest.json",
+    )
+    multimodal_backtest_info = {
+        "available": bool(bt_raw),
+        "verdict": str(bt_rev.get("verdict") or "UNINITIALIZED"),
+        "generated_at_utc": str(bt_raw.get("generated_at_utc") or ""),
+        "total_samples": int(bt_ov.get("count") or 0),
+        "overall_accuracy": bt_ov.get("accuracy"),
+        "needs_full_gpu_retrain": bool(handoff_raw.get("needs_full_gpu_retrain", False)),
+        "by_modality_status": {
+            mod: str((info or {}).get("status") or "UNKNOWN")
+            for mod, info in bt_mods.items()
+            if isinstance(info, dict)
+        },
+    }
+
+    pbt_raw = _read_mlops_json_fresh(
+        "report_colab/backtest/policy_backtest_latest.json",
+        PROJECT_ROOT / "report_colab" / "backtest" / "policy_backtest_latest.json",
+    )
+    pbt_pols = pbt_raw.get("policies") if isinstance(pbt_raw.get("policies"), dict) else {}
+    pbt_static = pbt_pols.get("Static_CI_Baseline") if isinstance(pbt_pols.get("Static_CI_Baseline"), dict) else {}
+    pbt_harness = pbt_pols.get("Bounded_Agent_Harness") if isinstance(pbt_pols.get("Bounded_Agent_Harness"), dict) else {}
+    policy_backtest_info = {
+        "available": bool(pbt_raw),
+        "generated_at_utc": str(pbt_raw.get("generated_at_utc") or ""),
+        "total_snapshots_replayed": int(pbt_raw.get("total_snapshots_replayed") or 0),
+        "unsafe_snapshots_total": int(pbt_raw.get("unsafe_snapshots_total") or 0),
+        "static_unsafe_allowed": int(pbt_static.get("unsafe_promotions_allowed") or 0),
+        "harness_unsafe_blocked": int(pbt_harness.get("unsafe_promotions_blocked") or 0),
+        "safety_veto_rate": pbt_harness.get("safety_veto_rate"),
+        "redundant_gpu_dispatches_saved": int(pbt_harness.get("redundant_gpu_dispatches_saved") or 0),
+        "backtest_sha256": str(pbt_raw.get("backtest_sha256") or ""),
+    }
+
+    harness_traces_info = {
+        "total_traces": 0,
+        "veto_count": 0,
+        "hitl_escalations": 0,
+        "rollbacks": 0,
+    }
+    try:
+        from forensics_kernel.action_trace_store import load_recent_action_traces, summarize_action_traces
+
+        recent_t = load_recent_action_traces(limit=100, project_root=PROJECT_ROOT)
+        t_sum = summarize_action_traces(recent_t)
+        harness_traces_info = {
+            "total_traces": int(t_sum.get("total_traces") or 0),
+            "veto_count": int(t_sum.get("veto_count") or 0),
+            "hitl_escalations": int(t_sum.get("hitl_escalation_count") or 0),
+            "rollbacks": int(t_sum.get("rollback_count") or 0),
+        }
+    except Exception:
+        pass
+
     return {
         "health_audit": {
             "overall_status": overall_status,
@@ -305,6 +369,9 @@ def build_mlops_closed_loop_telemetry() -> Dict[str, Any]:
         "feedback_review_job": frj_info,
         "audio_pentest_latest": audio_info,
         "agentic_planner": agentic_planner_info,
+        "multimodal_backtest": multimodal_backtest_info,
+        "policy_backtest": policy_backtest_info,
+        "harness_traces": harness_traces_info,
     }
 
 

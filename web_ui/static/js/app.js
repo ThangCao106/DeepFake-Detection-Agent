@@ -2662,6 +2662,28 @@ function renderMlopsClosedLoopPanel(mlops, activeParams) {
         const shaStr = ap.plan_sha256 ? ap.plan_sha256.slice(0, 10) : 'none';
         apMetaEl.textContent = `bs=${apCfg.batch_size ?? '—'} | focus=${cohortStr} | sha=${shaStr}`;
     }
+
+    const mmBt = mlops.multimodal_backtest || {};
+    const polBt = mlops.policy_backtest || {};
+    const btStatusEl = document.getElementById('mlopsBacktestStatus');
+    const btMetaEl = document.getElementById('mlopsBacktestMeta');
+    if (btStatusEl) {
+        if (!mmBt.available && !polBt.available) {
+            btStatusEl.textContent = 'UNINITIALIZED';
+            btStatusEl.style.color = '#64748b';
+        } else {
+            const btVerdict = mmBt.available ? (mmBt.verdict || 'READY') : 'POLICY_ONLY';
+            const vetoPct = polBt.safety_veto_rate != null ? `${(Number(polBt.safety_veto_rate) * 100).toFixed(0)}%` : '—';
+            btStatusEl.textContent = `${btVerdict} | Veto=${vetoPct}`;
+            btStatusEl.style.color = btVerdict === 'PASS' || (polBt.available && polBt.safety_veto_rate === 1) ? '#0f766e' : '#b45309';
+        }
+    }
+    if (btMetaEl) {
+        const snapsStr = polBt.available ? `${polBt.total_snapshots_replayed || 0} snaps` : 'no policy bt';
+        const blockedStr = polBt.available ? `blk=${polBt.harness_unsafe_blocked || 0}/${polBt.unsafe_snapshots_total || 0}` : 'blk=—';
+        const savedStr = polBt.available ? `gpu_saved=${polBt.redundant_gpu_dispatches_saved || 0}` : 'gpu_saved=—';
+        btMetaEl.textContent = `${snapsStr} | ${blockedStr} | ${savedStr}`;
+    }
 }
 
 async function loadAuditReportData(period = 'daily', targetDate = '') {

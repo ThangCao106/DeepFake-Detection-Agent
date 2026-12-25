@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0_multimodal_backtest_retrain_handoff",
+  "generated_at_utc": "2026-12-25T04:13:52Z",
+  "verdict": "NEEDS_LORA_AND_GPU_RETRAIN",
+  "needs_full_gpu_retrain": true,
+  "target_modalities": [
+    "image",
+    "video",
+    "audio"
+  ],
+  "priority_generators": [
+    "ElevenLabs_TTS",
+    "Sora_Veo_VideoGen"
+  ],
+  "recommended_training_scripts": [
+    "colab_training/train_general.py",
+    "colab_training/train_causal_video.py",
+    "colab_training/train_audio_fusionnet.py"
+  ],
+  "safety_gate_command": "python scripts/agentic_mlops_planner.py",
+  "promotion_workflow": ".github/workflows/gpu_train_and_promote_general.yml"
+}
