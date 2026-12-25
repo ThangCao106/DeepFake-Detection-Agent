@@ -481,6 +481,83 @@
         /* Section 4: Simulator + LaTeX */
         .bottom-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 18px; margin-top: 22px; }
         @media (max-width: 1080px) { .bottom-grid { grid-template-columns: 1fr; } }
+
+        /* DiLLS 3-Layer Action Layer Visualizer */
+        .action-layer-section { margin-bottom: 22px; }
+        .preset-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+        .preset-btn {
+            padding: 6px 11px; border-radius: 8px; font-size: 0.72rem; font-weight: 600;
+            background: rgba(15, 23, 48, 0.8); color: var(--text-secondary);
+            border: 1px solid rgba(139, 92, 246, 0.3); cursor: pointer; transition: all 0.2s;
+        }
+        .preset-btn:hover, .preset-btn.active {
+            background: rgba(34, 211, 238, 0.16); color: #67e8f9; border-color: var(--neon-cyan);
+        }
+        .action-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 14px; }
+        @media (max-width: 1120px) { .action-grid-3 { grid-template-columns: 1fr; } }
+        .action-panel {
+            background: rgba(4, 8, 22, 0.78);
+            border: 1px solid rgba(139, 92, 246, 0.25);
+            border-radius: 13px; padding: 14px;
+        }
+        .action-panel-head {
+            display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;
+        }
+        .action-panel-title { font-size: 0.79rem; font-weight: 700; color: #f1f5f9; display: flex; align-items: center; gap: 6px; }
+        .pill-badge {
+            font-family: 'Roboto Mono', ui-monospace, monospace; font-size: 0.64rem; font-weight: 700;
+            padding: 3px 8px; border-radius: 999px; letter-spacing: 0.02em;
+            background: rgba(100, 116, 139, 0.2); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3);
+        }
+        .pill-badge.pass, .pill-badge.real { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+        .pill-badge.fake, .pill-badge.veto { background: rgba(244, 63, 94, 0.16); color: #fda4af; border-color: rgba(244, 63, 94, 0.45); }
+        .pill-badge.warn, .pill-badge.abstain { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+
+        .triad-cards { display: grid; gap: 8px; }
+        .vote-card {
+            background: rgba(15, 23, 48, 0.72); border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 9px; padding: 9px 11px;
+        }
+        .vote-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-size: 0.74rem; }
+        .conf-track { height: 5px; border-radius: 999px; background: rgba(148, 163, 184, 0.16); overflow: hidden; }
+        .conf-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+        .band-row { margin-bottom: 10px; }
+        .band-lbl { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-secondary); margin-bottom: 4px; font-family: 'Roboto Mono', monospace; }
+        .band-track { position: relative; height: 14px; border-radius: 999px; background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.28); }
+        .band-safe { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: rgba(16, 185, 129, 0.28); border: 1px solid rgba(16, 185, 129, 0.55); }
+        .band-marker-curr { position: absolute; top: 1px; width: 4px; height: 10px; border-radius: 2px; background: #94a3b8; transform: translateX(-50%); }
+        .band-marker-prop { position: absolute; top: -2px; width: 10px; height: 16px; border-radius: 4px; background: #22d3ee; border: 1px solid #fff; transform: translateX(-50%); box-shadow: 0 0 10px rgba(34, 211, 238, 0.7); }
+        .band-marker-prop.oob { background: #f43f5e; box-shadow: 0 0 10px rgba(244, 63, 94, 0.8); }
+
+        .veto-list { display: grid; gap: 8px; }
+        .veto-item {
+            background: rgba(15, 23, 48, 0.72); border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 9px; padding: 8px 10px; font-size: 0.72rem;
+        }
+        .veto-item.vetoed { border-color: rgba(244, 63, 94, 0.5); background: rgba(244, 63, 94, 0.08); }
+        .veto-item.passed { border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.06); }
+
+        .trace-split { display: grid; grid-template-columns: 1.05fr 1fr; gap: 14px; }
+        @media (max-width: 1080px) { .trace-split { grid-template-columns: 1fr; } }
+        .trace-list { display: grid; gap: 6px; max-height: 290px; overflow-y: auto; padding-right: 4px; }
+        .trace-row {
+            display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center;
+            padding: 8px 10px; border-radius: 9px; cursor: pointer;
+            background: rgba(15, 23, 48, 0.72); border: 1px solid rgba(139, 92, 246, 0.2);
+            font-size: 0.72rem; transition: all 0.15s;
+        }
+        .trace-row:hover, .trace-row.selected { border-color: var(--neon-cyan); background: rgba(34, 211, 238, 0.1); }
+        .waterfall-wrap { display: grid; gap: 7px; }
+        .wf-row { display: grid; grid-template-columns: 165px 1fr 56px; gap: 8px; align-items: center; font-size: 0.69rem; font-family: 'Roboto Mono', monospace; }
+        .wf-bar-bg { height: 12px; border-radius: 4px; background: rgba(148, 163, 184, 0.12); position: relative; overflow: hidden; }
+        .wf-bar { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: linear-gradient(90deg, #6366f1, #22d3ee); }
+        .wf-bar.warn { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+        .wf-bar.veto { background: linear-gradient(90deg, #e11d48, #fb7185); }
+        .sim-inputs-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+        @media (max-width: 980px) { .sim-inputs-grid { grid-template-columns: repeat(2, 1fr); } }
+        .sim-mini-ctl { background: rgba(15, 23, 48, 0.65); border: 1px solid rgba(139, 92, 246, 0.2); border-radius: 8px; padding: 7px 9px; font-size: 0.69rem; }
+        .sim-mini-ctl label { display: flex; justify-content: space-between; color: var(--text-secondary); margin-bottom: 3px; font-family: 'Roboto Mono', monospace; }
         .slider-row { margin-bottom: 10px; }
         .slider-head { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 4px; color: var(--text-secondary); }
         input[type="range"] { width: 100%; accent-color: var(--neon-cyan); }
@@ -508,8 +585,8 @@
         <div class="header-brand">
             <div class="header-logo"><i class="fa-solid fa-atom"></i></div>
             <div>
-                <div class="header-title">DeepTrace.io.vn — AI Forensic Agent Cockpit</div>
-                <div class="header-subtitle" id="headerSub">Mô hình hóa Toán học C-Dec-POMDP &amp; LangGraph StateGraph (9 Tác thể Pháp y)</div>
+                <div class="header-title">DeepTrace.io.vn — Agent Harness &amp; Action Layer Studio</div>
+                <div class="header-subtitle" id="headerSub">MLOps → AgentOps → Bounded-Autonomy Agent Harness (11 Tác thể · 4 Mặt phẳng · DiLLS 3-Layer)</div>
             </div>
         </div>
         <div class="header-actions">
@@ -583,7 +660,7 @@
                 <div class="glass-card">
                     <div class="card-head">
                         <span class="card-title"><i class="fa-solid fa-chart-pie"></i> 6D Evidence Breakdown</span>
-                        <span class="card-link">9 Agents</span>
+                        <span class="card-link">11 Agents · 4 Planes</span>
                     </div>
                     <div class="donut-flex">
                         <div class="donut-box">
@@ -644,9 +721,9 @@
             <!-- CENTER HERO CRYSTAL STAGE -->
             <div class="crystal-stage">
                 <div class="hero-core-header">
-                    <div class="hero-core-title">AI Forensic Agent</div>
-                    <div class="hero-core-sub">Autonomous C-Dec-POMDP Mode • 3-Tier 9-Agent Topology</div>
-                    <div class="active-pill"><span class="pulse-dot"></span> Active • Real-time &amp; LangGraph Sync</div>
+                    <div class="hero-core-title">AI Forensic Harness</div>
+                    <div class="hero-core-sub">Bounded-Autonomy Agent Harness • 4-Plane 11-Agent Topology</div>
+                    <div class="active-pill"><span class="pulse-dot"></span> Active • L1/L2/L3 Hard Verifiers &amp; DiLLS Traces</div>
                 </div>
 
                 <!-- 3D Holographic Crystal Core + 4 Orbital Action Pods -->
@@ -682,24 +759,28 @@
                     <span id="crystalStatusText">Deliberating: Supermajority ≥ 2/3 &amp; PPO Reward...</span>
                 </div>
 
-                <!-- 3-Tier Interactive 9-Agent Dock -->
+                <!-- 4-Plane Interactive 11-Agent Dock -->
                 <div class="agent-orbit-dock">
                     <div class="dock-label">
-                        <span id="sec2Title">System Status — 9 Agents across 3 Hierarchical Tiers</span>
+                        <span id="sec2Title">System Status — 11 Agents across 4 Harness Planes</span>
                         <span>Click node to inspect math policy ↓</span>
                     </div>
                     <div class="tier-mini-wrap">
                         <div>
-                            <div style="font-size:0.65rem; color:#93c5fd; margin-bottom:4px; font-weight:700;" id="tier1Title">Tầng I: Online Perception (A0–A1)</div>
+                            <div style="font-size:0.65rem; color:#93c5fd; margin-bottom:4px; font-weight:700;" id="tier1Title">Plane 1: Control &amp; Perception (A0–A1 + C2PA/GenAI)</div>
                             <div class="tier-row-grid" id="tierGrid1"></div>
                         </div>
                         <div>
-                            <div style="font-size:0.65rem; color:#fcd34d; margin-bottom:4px; font-weight:700;" id="tier2Title">Tầng II: Asymmetric Triad Council (A2_G, A2_M, A2_C)</div>
+                            <div style="font-size:0.65rem; color:#fcd34d; margin-bottom:4px; font-weight:700;" id="tier2Title">Plane 2: Action Layer — Triad Independent Vote &amp; Hard Veto (A2_G, A2_M, A2_C)</div>
                             <div class="tier-row-grid" id="tierGrid2"></div>
                         </div>
                         <div>
-                            <div style="font-size:0.65rem; color:#6ee7b7; margin-bottom:4px; font-weight:700;" id="tier3Title">Tầng III: LangGraph Autonomous MLOps &amp; PPO (A3–A6)</div>
+                            <div style="font-size:0.65rem; color:#6ee7b7; margin-bottom:4px; font-weight:700;" id="tier3Title">Plane 3: Autonomous MLOps &amp; L1 Planner (A3–A6)</div>
                             <div class="tier-row-grid" id="tierGrid3"></div>
+                        </div>
+                        <div>
+                            <div style="font-size:0.65rem; color:#f472b6; margin-bottom:4px; font-weight:700;" id="tier4Title">Plane 4: Threat Discovery &amp; L2/L3 Verifiers (A7 Scout, A8 Backtest/Rollback)</div>
+                            <div class="tier-row-grid" id="tierGrid4"></div>
                         </div>
                     </div>
                 </div>
@@ -882,12 +963,109 @@
             </aside>
         </section>
 
+        <!-- SECTION 2B: DiLLS 3-LAYER ACTION LAYER VISUALIZER (TRIAD VOTE / WEIGHT PROPOSAL / VETO) -->
+        <section class="glass-card action-layer-section" id="actionLayerVisualizer">
+            <div class="section-heading" style="justify-content:space-between; flex-wrap:wrap; gap:10px;">
+                <span><i class="fa-solid fa-shield-halved"></i> <span id="secActionTitle">2B. Action Layer Visualizer (DiLLS: Activity → Action → Operation)</span></span>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;" id="actionSummaryBadges">
+                    <span class="pill-badge" id="sumTotalTraces">Traces: --</span>
+                    <span class="pill-badge warn" id="sumSplitCount">Splits/HITL: --</span>
+                    <span class="pill-badge veto" id="sumVetoCount">Vetoes: --</span>
+                    <span class="pill-badge veto" id="sumRollbackCount">Rollbacks: --</span>
+                </div>
+            </div>
+
+            <!-- Preset Scenario Buttons + Compact Live Sandbox Controls -->
+            <div class="preset-bar">
+                <span style="font-size:0.72rem; color:var(--text-muted); font-weight:700;">Scenarios:</span>
+                <button type="button" class="preset-btn active" onclick="applyActionPreset('unanimous_fake', this)">🔥 Unanimous Deepfake (3/3)</button>
+                <button type="button" class="preset-btn" onclick="applyActionPreset('split_hitl', this)">⚖️ Split Vote 2–1 / HITL</button>
+                <button type="button" class="preset-btn" onclick="applyActionPreset('weight_veto', this)">🛑 Weight Proposal VETO (Δα=0.25)</button>
+                <button type="button" class="preset-btn" onclick="applyActionPreset('l3_rollback', this)">↩️ L3 Backtest Auto-Rollback</button>
+                <button type="button" class="btn btn-primary" style="margin-left:auto; padding:6px 12px;" onclick="runActionSim()"><i class="fa-solid fa-play"></i> Simulate Action Layer</button>
+            </div>
+
+            <div class="sim-inputs-grid">
+                <div class="sim-mini-ctl"><label><span>risk R</span><span id="alLblRisk">0.94</span></label><input type="range" id="alRisk" min="0" max="1" step="0.01" value="0.94" oninput="syncAlLabels()"></div>
+                <div class="sim-mini-ctl"><label><span>PRNU / Spatial</span><span id="alLblPhys">0.58</span></label><input type="range" id="alPhys" min="0" max="1" step="0.01" value="0.58" oninput="syncAlLabels()"></div>
+                <div class="sim-mini-ctl"><label><span>req α_human</span><span id="alLblAlpha">0.65</span></label><input type="range" id="alAlpha" min="0.30" max="0.95" step="0.01" value="0.65" oninput="syncAlLabels()"></div>
+                <div class="sim-mini-ctl"><label><span>ECE / FPR'</span><span id="alLblEceFpr">0.018 / 0.05</span></label><div style="display:flex; gap:6px;"><input type="range" id="alEce" min="0.005" max="0.060" step="0.001" value="0.018" oninput="syncAlLabels()"><input type="range" id="alFprAfter" min="0" max="0.30" step="0.01" value="0.05" oninput="syncAlLabels()"></div></div>
+            </div>
+
+            <!-- 3-Card Action Decisions Row -->
+            <div class="action-grid-3">
+                <!-- Card 1: Triad Vote Strip -->
+                <div class="action-panel">
+                    <div class="action-panel-head">
+                        <span class="action-panel-title"><i class="fa-solid fa-users-viewfinder" style="color:#a855f7;"></i> 1. Triad Vote (Independent)</span>
+                        <span class="pill-badge" id="alTriadBadge">--</span>
+                    </div>
+                    <div class="triad-cards" id="alTriadCards">
+                        <div style="font-size:0.72rem; color:var(--text-muted);">Loading Triad vote...</div>
+                    </div>
+                    <div id="alTriadSummary" style="margin-top:8px; font-size:0.7rem; color:var(--text-secondary); line-height:1.4;"></div>
+                </div>
+
+                <!-- Card 2: Weight Proposal Safe-Bound Band Visualizer -->
+                <div class="action-panel">
+                    <div class="action-panel-head">
+                        <span class="action-panel-title"><i class="fa-solid fa-sliders" style="color:#22d3ee;"></i> 2. Weight Proposal Bounds</span>
+                        <span class="pill-badge" id="alWeightBadge">--</span>
+                    </div>
+                    <div id="alWeightBands">
+                        <div style="font-size:0.72rem; color:var(--text-muted);">Loading safe-bound bands...</div>
+                    </div>
+                    <div id="alWeightNotes" style="margin-top:6px; font-size:0.69rem; color:var(--text-secondary); line-height:1.4;"></div>
+                </div>
+
+                <!-- Card 3: 3-Layer Deterministic Veto Shield Strip -->
+                <div class="action-panel">
+                    <div class="action-panel-head">
+                        <span class="action-panel-title"><i class="fa-solid fa-shield-virus" style="color:#fb7185;"></i> 3. Deterministic Veto (L1/L2/L3)</span>
+                        <span class="pill-badge" id="alVetoSummaryBadge">--</span>
+                    </div>
+                    <div class="veto-list" id="alVetoList">
+                        <div style="font-size:0.72rem; color:var(--text-muted);">Loading veto layers...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DiLLS Trace Feed & Operation Span Waterfall Drawer -->
+            <div class="trace-split">
+                <div class="action-panel">
+                    <div class="action-panel-head" style="flex-wrap:wrap;">
+                        <span class="action-panel-title"><i class="fa-solid fa-stream" style="color:#38bdf8;"></i> Action Layer Trace Feed</span>
+                        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                            <button type="button" class="preset-btn active" data-trfilter="ALL" onclick="filterTraces('ALL', this)">ALL</button>
+                            <button type="button" class="preset-btn" data-trfilter="TRIAD_VOTE" onclick="filterTraces('TRIAD_VOTE', this)">TRIAD</button>
+                            <button type="button" class="preset-btn" data-trfilter="WEIGHT_PROPOSAL" onclick="filterTraces('WEIGHT_PROPOSAL', this)">WEIGHT</button>
+                            <button type="button" class="preset-btn" data-trfilter="DETERMINISTIC_VETO" onclick="filterTraces('DETERMINISTIC_VETO', this)">VETO</button>
+                        </div>
+                    </div>
+                    <div class="trace-list" id="alTraceFeed">
+                        <div style="font-size:0.72rem; color:var(--text-muted);">Loading traces...</div>
+                    </div>
+                </div>
+
+                <div class="action-panel">
+                    <div class="action-panel-head">
+                        <span class="action-panel-title"><i class="fa-solid fa-bars-staggered" style="color:#10b981;"></i> Operation Layer Waterfall Drawer</span>
+                        <span class="pill-badge" id="wfTraceId">sim</span>
+                    </div>
+                    <div class="waterfall-wrap" id="alWaterfallBody">
+                        <div style="font-size:0.72rem; color:var(--text-muted);">Click a trace row or run simulation to inspect nested Operation spans.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- SECTION 3: DARK CYBER-NEURAL TOPOLOGY & MERMAID LIVE RENDER -->
         <section class="glass-card">
-            <div class="section-heading"><i class="fa-solid fa-sitemap"></i> <span id="sec3Title">3. Kiến Trúc Luồng Tín Hiệu &amp; Đồ Thị Trạng Thái Cyber-Neural (Dark Interactive Topology)</span></div>
+            <div class="section-heading"><i class="fa-solid fa-sitemap"></i> <span id="sec3Title">3. Kiến Trúc Luồng Tín Hiệu &amp; Đồ Thị Agent Harness (4 Planes · 11 Agents)</span></div>
             <div class="tab-bar">
-                <button type="button" class="tab-btn active" id="tabInteractiveBtn" onclick="switchDiagram('interactive')">⚡ Cyber-Neural 9-Agent Graph (Interactive)</button>
+                <button type="button" class="tab-btn active" id="tabInteractiveBtn" onclick="switchDiagram('interactive')">⚡ 4-Plane Harness Graph (11 Agents)</button>
                 <button type="button" class="tab-btn" id="tabFlowBtn" onclick="switchDiagram('flow')">Unified Topology (Mermaid Dark)</button>
+                <button type="button" class="tab-btn" id="tabVetoBtn" onclick="switchDiagram('veto')">Veto &amp; Auto-Rollback Sequence</button>
                 <button type="button" class="tab-btn" id="tabStateBtn" onclick="switchDiagram('state')">Formal State Machine (stateDiagram-v2)</button>
             </div>
             <div class="diagram-stage" id="diagramContainer"></div>
@@ -936,33 +1114,27 @@
                     <button type="button" class="btn btn-primary" onclick="copyLatexAlgorithm()"><i class="fa-regular fa-copy"></i> <span id="copyBtnTxt">Copy LaTeX</span></button>
                 </div>
                 <pre class="latex-code" id="latexAlgoBlock">\begin{algorithm}[htbp]
-\caption{Closed-Loop Multi-Agent Forensic Verification and Continual Adaptation ($\mathcal{M}_{\text{Agentic}}$)}
-\label{alg:agentic_forensic_lifecycle}
+\caption{Bounded-Autonomy Agent Harness with Independent Triad Vote and L1/L2/L3 Deterministic Veto ($\mathcal{H}_{\text{Agent}}$)}
+\label{alg:agent_harness_closed_loop}
 \begin{algorithmic}[1]
-\Require Input media $\mathbf{x}$, Active Learning Vault $\mathcal{Q}_{\text{vault}}$, Parameters $\Theta_t$
-\Ensure Auditable Certificate $\mathcal{C}_{\text{Ed25519}}$ and Updated Parameters $\Theta_{t+1}$
-\State $(\text{mod}, \text{has\_human}, c_{\text{cohort}}, \text{exit}_{\text{fast}}) \gets \mathcal{A}_1.\text{RouteContext}(\mathbf{x})$
-\If{$\text{exit}_{\text{fast}} = \text{True}$}
-    \State $R_{\text{comp}} \gets R_{\text{gen}}(\mathbf{x}); \quad \text{Mode} \gets \texttt{FAST\_EARLY\_EXIT}$
-\Else
-    \State $(\mathbf{e}_{\text{6D}}, R_{\text{gen}}, R_{\text{bio}}) \gets \mathcal{A}_1.\text{Extract6DEvidence}(\mathbf{x}, \text{mod})$
-    \State $R_{\text{comp}} \gets \text{LocardDominanceGate}\big((1 - \alpha_{c}) R_{\text{gen}} + \alpha_{c} R_{\text{bio}}, \, \mathbf{e}_{\text{6D}}\big)$
+\Require Media $\mathbf{x}$, Threat Intel $\mathcal{S}_{\text{scout}}$, Active Params $\Theta_t$, Backtest Suite $\mathcal{D}_{\text{BT}}$
+\Ensure Audited Verdict $\mathcal{C}_{\text{Ed25519}}$ or HITL Route, Verified Params $\Theta_{t+1}$, DiLLS Trace $\mathcal{T}$
+\State $(\text{mod}, \mathbf{e}_{\text{6D}}, R_{\text{comp}}) \gets \mathcal{A}_1.\text{RouteWithC2PAAndGenAISpecialist}(\mathbf{x})$
+\State $\mathbf{s}_{\text{on}} \gets \text{BuildFactManifest}(\mathbf{x}, \mathbf{e}_{\text{6D}}, R_{\text{comp}})$
+\State $(v_G, c_G) \gets \mathcal{A}_2^{(G)}(\mathbf{s}_{\text{on}}), \quad (v_M, c_M) \gets \mathcal{A}_2^{(M)}(\mathbf{s}_{\text{on}}), \quad (v_C, c_C) \gets \mathcal{A}_2^{(C)}(\mathbf{s}_{\text{on}}, v_G, v_M)$
+\If{$\text{Consensus}(v_G, v_M, v_C) \neq \texttt{UNANIMOUS\_3\_3}$}
+    \State \Return $\text{EscalateHITL}(\mathcal{A}_0, \mathcal{T}.\text{emit}(\texttt{TRIAD\_VOTE}))$
 \EndIf
-\State $P_{\text{cal}} \gets \sigma_{\text{Youden}}(R_{\text{comp}}; T^*, \tau^*); \quad \mathbf{s}_{\text{on}} \gets \text{BuildFactManifest}(\mathbf{x}, \mathbf{e}_{\text{6D}}, R_{\text{comp}}, P_{\text{cal}})$
-\State $\phi_G \gets \mathcal{A}_2^{(G)}.\text{Examine}(\mathbf{s}_{\text{on}}); \quad \phi_M \gets \mathcal{A}_2^{(M)}.\text{CounterInvestigate}(\mathbf{s}_{\text{on}})$
-\State $(V_{\text{council}}, \mathcal{C}_{\text{Ed25519}}) \gets \mathcal{A}_2^{(C)}.\text{CrossExamineAndSeal}(\mathbf{s}_{\text{on}}, \phi_G, \phi_M)$
-\If{$0.35 \le P_{\text{cal}} \le 0.75 \;\lor\; \text{Discrepancy}(\phi_G, \phi_M) \;\lor\; \text{Feedback}(\mathcal{C})$}
-    \State $\mathcal{Q}_{\text{vault}}.\text{Enqueue}(\mathcal{A}_0.\text{ExtractHardFrames}(\mathbf{x}))$
+\State $\mathcal{D}_{\text{BT}}' \gets \mathcal{D}_{\text{BT}} \cup \mathcal{A}_7.\text{ScoutEmergingGenerators}()$
+\State $(\Theta_{\text{prop}}, \text{verdict}_{\text{calib}}) \gets \mathcal{A}_2^{(C)}.\text{CheckHardBounds}(\Theta_{\text{cand}}; \alpha, \Delta\alpha, T^*, \tau^*, \text{ECE})$
+\If{$\text{verdict}_{\text{calib}} = \texttt{VETOED\_OUT\_OF\_BOUNDS} \;\lor\; \neg\text{L1\_PreActionGate}(\mathcal{A}_6)$}
+    \State $\mathcal{T}.\text{emit}(\texttt{DETERMINISTIC\_VETO}); \quad$ \Return $\Theta_t$ \Comment{Hold safe snapshot}
 \EndIf
-\State $\mathcal{D}_{\text{daily}} \gets \mathcal{A}_3.\text{HarvestAndDeduplicate}(d_{\text{Hamming}}(\text{dHash}) > 4)$
-\Repeat
-    \State $\Theta_{\text{cand}} \gets \mathcal{A}_4.\text{FastCoordinateAndSlowLoRAUpdate}(\Theta_t, \mathcal{Q}_{\text{vault}} \cup \mathcal{D}_{\text{replay}})$
-    \State $(\text{AUC}_t, \text{EER}_t, \text{ECE}_t, \text{FPR}_t, \text{Bypass}_t) \gets \mathcal{A}_5.\text{RunMultimodalPentest}(\Theta_{\text{cand}})$
-\Until{$(\text{EER}_t \le 0.05 \land \neg\text{Bypass}_t) \;\lor\; k_{\text{retry}} \ge 2$}
-\State $\mathbf{a}_t^{\text{PPO}} \gets \mathcal{A}_6.\text{PPOPolicyUpdate}(\mathbf{s}_t^{\text{PPO}}, R_t^{\text{PPO}})$
-\If{$\text{CouncilApprove}(\Theta_{\text{cand}}, \mathbf{a}_t^{\text{PPO}}) \ge 2/3 \;\land\; \text{NonRegression}(\Theta_{\text{cand}}, \Theta_t)$}
-    \State $\Theta_{t+1} \gets \text{AtomicCommitAndHotReload}(\Theta_{\text{cand}}, \mathbf{a}_t^{\text{PPO}})$
+\State $\text{Backup}(\Theta_t); \quad \Theta_{\text{cand}} \gets \mathcal{A}_4.\text{ApplyFastLoop3Mod}(\mathcal{D}_{\text{BT}}')$
+\If{$\neg\text{L2\_BacktestGate}(\mathcal{A}_8, \Theta_{\text{cand}}) \;\lor\; \text{L3\_Regressed}(\Theta_{\text{cand}}, \Theta_t)$}
+    \State $\text{AutoRollback}(\Theta_t); \quad \text{EmitRetrainHandoff}(\mathcal{A}_8); \quad$ \Return $\Theta_t$
 \EndIf
+\State \Return $\text{AtomicCommitAndHotReload}(\Theta_{\text{cand}})$
 \end{algorithmic}
 \end{algorithm}</pre>
             </div>
@@ -984,8 +1156,27 @@
             { id: 'A3', symbol: '\\mathcal{A}_3', tier: 'tier3_lifecycle', name_vi: 'Data Harvester & Hygiene Agent', name_en: 'Data Harvester & Hygiene Agent', role_vi: 'Thu thập & lọc trùng 64-bit dHash (Hamming > 4).', role_en: 'Harvests & deduplicates via 64-bit dHash (Hamming > 4).', source_file: 'agents/data_curation_purge_agent.py', endpoint: '/dfagent/api/orchestrator/trigger', policy_latex: 'd_{\\text{Hamming}}(\\text{dHash}(x), h) > 4', observations: ['dHash Registry'], actions: ['Purge & Sync'], gate_rule: 'Quality Gate g_34', status: 'ACTIVE', live_metric: 'Ready' },
             { id: 'A4', symbol: '\\mathcal{A}_4', tier: 'tier3_lifecycle', name_vi: 'Two-Speed Continual Trainer', name_en: 'Two-Speed Continual Trainer', role_vi: 'Fast-Loop Coordinate + Slow-Loop LoRA Focal Loss.', role_en: 'Fast-Loop Coordinate Search + Slow-Loop LoRA PEFT.', source_file: 'benchmark/feedback_weight_updater.py', endpoint: '/dfagent/api/feedback', policy_latex: '\\mathcal{L}_{\\text{Focal}} = -\\alpha_t(1-p_t)^{2.25}\\log(p_t)', observations: ['Feedback Events', 'Vault'], actions: ['Coord Update', 'LoRA Merge'], gate_rule: 'Non-Regression Gate', status: 'ACTIVE', live_metric: 'Ready' },
             { id: 'A5', symbol: '\\mathcal{A}_5', tier: 'tier3_lifecycle', name_vi: 'Red-Team Multimodal Pentester', name_en: 'Red-Team Multimodal Pentester', role_vi: 'Kiểm thử đối kháng Video (41 clips) & Audio (52 clips).', role_en: 'Adversarial pentesting on Video (41 clips) & Audio (52 clips).', source_file: 'benchmark/short_video_pentest.py & audio_pentest.py', endpoint: '/dfagent/api/pentest/audio', policy_latex: 'g_5: \\text{EER}_t \\le 0.05', observations: ['41 Videos', '52 Audios'], actions: ['Self-Heal Loop'], gate_rule: 'EER <= 5%', status: 'ACTIVE', live_metric: 'Ready' },
-            { id: 'A6', symbol: '\\mathcal{A}_6', tier: 'tier3_lifecycle', name_vi: 'PPO Meta-Controller & Reporter', name_en: 'PPO Meta-Controller & Reporter', role_vi: 'Học tăng cường PPO tối ưu (tau*, T*, lambda_bio) & Xuất báo cáo.', role_en: 'PPO Actor-Critic hyperparameter tuning & IEEE reporting.', source_file: 'observability/ppo_meta_controller.py', endpoint: '/dfagent/api/orchestrator/status', policy_latex: 'R_t = \\text{AUC}_t - 2.0\\,\\text{ECE}_t - 1.5\\,\\text{FPR}_t', observations: ['S_t in R^6'], actions: ['Update PPO Policy'], gate_rule: 'Clipped Surrogate', status: 'ACTIVE', live_metric: 'Ready' }
+            { id: 'A6', symbol: '\\mathcal{A}_6', tier: 'tier3_lifecycle', name_vi: 'PPO Meta-Controller & Bounded Planner', name_en: 'PPO Meta-Controller & Bounded Planner', role_vi: 'PPO Actor-Critic + L1 Hard Safety Gate (cooldown 12h, zero_leakage).', role_en: 'PPO Actor-Critic + L1 Hard Safety Gate (12h cooldown, zero_leakage).', source_file: 'scripts/agentic_mlops_planner.py', endpoint: '/dfagent/api/orchestrator/status', policy_latex: 'R_t = \\text{AUC}_t - 2.0\\,\\text{ECE}_t - 1.5\\,\\text{FPR}_t', observations: ['S_t in R^6', 'snapshot_ready'], actions: ['Clamp Hyperparams', 'L1 Veto'], gate_rule: 'L1 Pre-Action Invariants', status: 'ACTIVE', live_metric: 'Ready' },
+            { id: 'A7', symbol: '\\mathcal{A}_7', tier: 'tier4_harness_verifiers', name_vi: 'AI Generator Threat Scout Agent', name_en: 'AI Generator Threat Scout Agent', role_vi: 'Theo dõi các mô hình sinh ảnh/video/audio mới (GPT-Image, Imagen, Sora, Kling, ElevenLabs).', role_en: 'Tracks emerging AI generators across image, video, and audio.', source_file: 'agents/ai_generator_scout_agent.py', endpoint: '.github/workflows/ai_generator_scout_and_retrain.yml', policy_latex: '\\mathcal{D}_{t+1}^{\\text{BT}} = \\mathcal{D}_t^{\\text{BT}} \\cup \\text{Scout}_t', observations: ['Threat Intel', 'C2PA Delta'], actions: ['Update Manifest', 'Feed A8'], gate_rule: 'Quarantine Until Backtest', status: 'ACTIVE', live_metric: 'Armed' },
+            { id: 'A8', symbol: '\\mathcal{A}_8', tier: 'tier4_harness_verifiers', name_vi: 'Multimodal Backtest & L3 Auto-Rollback', name_en: 'Multimodal Backtest & L3 Auto-Rollback', role_vi: 'Backtest 3 phương thức qua L2 Metric Gate và tự động Rollback L3 khi suy thoái.', role_en: '3-modality backtest with L2 Metric Gate and L3 Auto-Rollback.', source_file: 'agents/multimodal_backtest_agent.py', endpoint: '/api/harness/traces', policy_latex: '\\text{Rollback}_{L3} \\iff \\text{Acc}\' < \\text{Acc} \\lor \\text{TPR}\' < \\text{TPR}', observations: ['Image/Video/Audio Suite'], actions: ['L2 Gate', 'Backup/Apply', 'L3 Rollback'], gate_rule: 'L2 + L3 Non-Regression', status: 'ACTIVE', live_metric: 'Ready' }
         ];
+
+        const VETO_SEQUENCE_DIAGRAM = `sequenceDiagram
+    participant S as A7: Scout Agent
+    participant B as A8: Backtest Agent
+    participant W as A4: Weight Proposal
+    participant G as A2_C / L1-L3 Veto Gates
+    participant P as Production Harness
+    S->>B: New AI generator vectors (Img/Vid/Aud)
+    B->>B: Evaluate per-generator TPR/FPR/AUC/ECE (L2)
+    B->>W: Propose Fast-Loop weights + bounds check
+    W->>G: Submit alpha, delta_alpha, T*, tau*, ECE
+    alt All 5 bounds + L1/L2/L3 non-regression PASS
+        G->>P: Promote versioned snapshot
+    else Out-of-bounds or Regression detected
+        G->>W: HARD VETO (VETOED_OUT_OF_BOUNDS / L3 ROLLBACK)
+        G->>B: Restore _calib_backup & emit retrain handoff
+    end`;
 
         const FLOW_DIAGRAM = `flowchart LR
     subgraph ONLINE["MODE 1: ONLINE FORENSIC INVESTIGATION & TRIAD COUNCIL"]
@@ -1040,7 +1231,7 @@
     S6_PPO --> S0_Idle: Hot-Reload`;
 
         const CYBER_SVG_TOPOLOGY = `
-            <svg viewBox="0 0 1180 420" width="100%" style="max-width:1180px; min-width:860px; height:auto;">
+            <svg viewBox="0 0 1180 490" width="100%" style="max-width:1180px; min-width:860px; height:auto;">
                 <defs>
                     <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
                         <feGaussianBlur stdDeviation="4" result="blur" />
@@ -1160,9 +1351,25 @@
                 </g>
                 <g class="cyber-node" onclick="selectAgent('A6')">
                     <rect x="975" y="335" width="175" height="54" rx="10" fill="url(#boxGrad2)" stroke="#10b981" stroke-width="2" filter="url(#neonGlow)"/>
-                    <text x="1062" y="357" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="800">A6: PPO Controller</text>
-                    <text x="1062" y="373" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Actor-Critic (τ*, T*, λ)</text>
+                    <text x="1062" y="357" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="800">A6: PPO &amp; L1 Planner</text>
+                    <text x="1062" y="373" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Hard Clamps &amp; Cooldown</text>
                 </g>
+
+                <!-- Plane 4: Threat Discovery & L2/L3 Verifiers -->
+                <rect x="16" y="416" width="1148" height="62" rx="14" fill="rgba(190, 24, 93, 0.16)" stroke="rgba(244, 63, 94, 0.45)" stroke-dasharray="6 4"/>
+                <text x="34" y="451" fill="#fda4af" font-size="11" font-weight="800" font-family="Roboto Mono, monospace">PLANE 4 · VERIFIERS &amp; INTEL</text>
+                <g class="cyber-node" onclick="selectAgent('A7')">
+                    <rect x="280" y="425" width="265" height="44" rx="10" fill="url(#boxGrad2)" stroke="#f472b6" stroke-width="1.8"/>
+                    <text x="412" y="445" text-anchor="middle" fill="#fbcfe8" font-size="11" font-weight="800">A7: AI Generator Threat Scout</text>
+                    <text x="412" y="460" text-anchor="middle" fill="#cbd5e1" font-size="9">GPT-Image · Imagen · Sora · ElevenLabs</text>
+                </g>
+                <path d="M545,447 L635,447" stroke="#f472b6" stroke-width="2" class="flow-anim" marker-end="url(#arrowViolet)"/>
+                <g class="cyber-node" onclick="selectAgent('A8')">
+                    <rect x="635" y="425" width="325" height="44" rx="10" fill="url(#boxGrad1)" stroke="#f43f5e" stroke-width="2" filter="url(#neonGlow)"/>
+                    <text x="797" y="445" text-anchor="middle" fill="#fda4af" font-size="11" font-weight="800">A8: Multimodal Backtest &amp; L3 Rollback</text>
+                    <text x="797" y="460" text-anchor="middle" fill="#cbd5e1" font-size="9">L2 Metric Gate · _calib_backup · Retrain Handoff</text>
+                </g>
+                <path d="M960,447 C1060,447 1062,415 1062,389" fill="none" stroke="#10b981" stroke-width="2" class="flow-anim" marker-end="url(#arrowGreen)"/>
             </svg>`;
 
         /* Interactive 3D Polyhedron Crystal Canvas Engine */
@@ -1309,19 +1516,19 @@
             document.getElementById('btnLangVi').classList.toggle('active', lang === 'vi');
             document.getElementById('btnLangEn').classList.toggle('active', lang === 'en');
             if (lang === 'en') {
-                document.getElementById('headerSub').textContent = 'Formal C-Dec-POMDP & LangGraph StateGraph Modeling (9 Forensic Agents)';
+                document.getElementById('headerSub').textContent = 'MLOps -> AgentOps -> Bounded-Autonomy Agent Harness (11 Agents · 4 Planes · DiLLS 3-Layer)';
                 document.getElementById('lblRefresh').textContent = 'Refresh Live Telemetry';
-                document.getElementById('sec1Title').textContent = '1. Formal Multi-Agent System Definition (C-Dec-POMDP over StateGraph)';
-                document.getElementById('sec2Title').textContent = 'System Status — 9 Agents across 3 Hierarchical Tiers';
-                document.getElementById('sec3Title').textContent = '3. Cyber-Neural Signal Flow & Dark State Machine Topology';
+                document.getElementById('sec1Title').textContent = '1. Formal Bounded-Autonomy Agent Harness Specification';
+                document.getElementById('sec2Title').textContent = 'System Status — 11 Agents across 4 Harness Planes';
+                document.getElementById('sec3Title').textContent = '3. 4-Plane Agent Harness Signal Flow & Veto Topology';
                 document.getElementById('sec4LeftTitle').textContent = '4A. Interactive Gate & PPO Reward Simulator';
                 document.getElementById('sec4RightTitle').textContent = '4B. PhD Thesis & IEEE T-IFS LaTeX Algorithm';
             } else {
-                document.getElementById('headerSub').textContent = 'Mô hình hóa Toán học C-Dec-POMDP & LangGraph StateGraph (9 Tác thể Pháp y)';
+                document.getElementById('headerSub').textContent = 'MLOps → AgentOps → Bounded-Autonomy Agent Harness (11 Tác thể · 4 Mặt phẳng · DiLLS 3-Layer)';
                 document.getElementById('lblRefresh').textContent = 'Làm Mới Dữ Liệu Sống';
-                document.getElementById('sec1Title').textContent = '1. Định Nghĩa Hình Thức Hệ Thống Đa Tác Thể (C-Dec-POMDP over StateGraph)';
-                document.getElementById('sec2Title').textContent = 'System Status — 9 Tác Thể Phân Tầng Trong C-Dec-POMDP';
-                document.getElementById('sec3Title').textContent = '3. Kiến Trúc Luồng Tín Hiệu & Đồ Thị Trạng Thái Cyber-Neural (Dark Interactive Topology)';
+                document.getElementById('sec1Title').textContent = '1. Định Nghĩa Hình Thức Bounded-Autonomy Agent Harness (C-Dec-POMDP + L1/L2/L3 Verifiers)';
+                document.getElementById('sec2Title').textContent = 'System Status — 11 Tác Thể trên 4 Mặt Phẳng Agent Harness';
+                document.getElementById('sec3Title').textContent = '3. Kiến Trúc Luồng Tín Hiệu & Đồ Thị Agent Harness (4 Planes · 11 Agents)';
                 document.getElementById('sec4LeftTitle').textContent = '4A. Trình Mô Phỏng Cổng Chuyển Trạng Thái & Phần Thưởng PPO';
                 document.getElementById('sec4RightTitle').textContent = '4B. Mã Giả Thuật Toán Điều Phối LaTeX (Luận Án & IEEE T-IFS)';
             }
@@ -1331,7 +1538,7 @@
 
         function renderAgentsGrid() {
             const agents = (modelData && modelData.agents) ? modelData.agents : FALLBACK_AGENTS;
-            const map = { tier1_online: 'tierGrid1', tier2_triad: 'tierGrid2', tier3_lifecycle: 'tierGrid3' };
+            const map = { tier1_online: 'tierGrid1', tier2_triad: 'tierGrid2', tier3_lifecycle: 'tierGrid3', tier4_harness_verifiers: 'tierGrid4' };
             Object.values(map).forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
             agents.forEach(ag => {
                 const container = document.getElementById(map[ag.tier]);
@@ -1396,7 +1603,7 @@
                 container.innerHTML = CYBER_SVG_TOPOLOGY;
                 return;
             }
-            const code = currentDiagramTab === 'flow' ? FLOW_DIAGRAM : STATE_DIAGRAM;
+            const code = currentDiagramTab === 'flow' ? FLOW_DIAGRAM : (currentDiagramTab === 'veto' ? VETO_SEQUENCE_DIAGRAM : STATE_DIAGRAM);
             if (window.mermaid && typeof window.mermaid.render === 'function') {
                 try {
                     const { svg } = await window.mermaid.render('mermaidSvg_' + Date.now(), code);
@@ -1411,8 +1618,252 @@
             currentDiagramTab = tab;
             document.getElementById('tabInteractiveBtn')?.classList.toggle('active', tab === 'interactive');
             document.getElementById('tabFlowBtn')?.classList.toggle('active', tab === 'flow');
+            document.getElementById('tabVetoBtn')?.classList.toggle('active', tab === 'veto');
             document.getElementById('tabStateBtn')?.classList.toggle('active', tab === 'state');
             renderDiagram();
+        }
+
+        /* ==============================================================
+           DiLLS 3-Layer Action Layer Visualizer (Triad / Weight / Veto)
+           ============================================================== */
+        let cachedTraces = [];
+        let activeTraceFilter = 'ALL';
+        const ACTION_PRESETS = {
+            unanimous_fake: { risk: 0.94, p_vit: 0.95, prnu: 0.58, spatial: 0.62, fft: 0.55, is_ai_art: true, requested_alpha: 0.65, ece: 0.018, acc_before: 0.91, acc_after: 0.94, tpr_before: 0.89, tpr_after: 0.93, fpr_before: 0.06, fpr_after: 0.05, auc_after: 0.96, snapshot_ready: true, zero_leakage: true },
+            split_hitl: { risk: 0.78, p_vit: 0.79, prnu: 0.14, spatial: 0.16, fft: 0.18, is_ai_art: false, requested_alpha: 0.62, ece: 0.018, acc_before: 0.92, acc_after: 0.92, tpr_before: 0.90, tpr_after: 0.90, fpr_before: 0.05, fpr_after: 0.05, auc_after: 0.94, snapshot_ready: true, zero_leakage: true },
+            weight_veto: { risk: 0.65, p_vit: 0.62, prnu: 0.22, spatial: 0.20, fft: 0.25, is_ai_art: false, requested_alpha: 0.88, ece: 0.032, acc_before: 0.92, acc_after: 0.93, tpr_before: 0.90, tpr_after: 0.91, fpr_before: 0.05, fpr_after: 0.06, auc_after: 0.93, snapshot_ready: true, zero_leakage: true },
+            l3_rollback: { risk: 0.86, p_vit: 0.88, prnu: 0.48, spatial: 0.40, fft: 0.42, is_ai_art: false, requested_alpha: 0.64, ece: 0.020, acc_before: 0.94, acc_after: 0.81, tpr_before: 0.92, tpr_after: 0.79, fpr_before: 0.04, fpr_after: 0.21, auc_after: 0.77, snapshot_ready: true, zero_leakage: false },
+        };
+        let currentPresetState = { ...ACTION_PRESETS.unanimous_fake };
+
+        function _apiPrefix() {
+            const p = window.location.pathname || '';
+            if (p.includes('/dfagent')) return '/dfagent';
+            if (p.startsWith('/df/') || p === '/df') return '/df';
+            return '';
+        }
+
+        function _pillClass(v) {
+            const s = String(v || '').toUpperCase();
+            if (s.includes('VETO') || s.includes('BLOCK') || s.includes('ROLLBACK') || s.includes('DEEPFAKE')) return 'fake';
+            if (s.includes('ABSTAIN') || s.includes('SPLIT') || s.includes('HUNG') || s.includes('HITL') || s.includes('WARN')) return 'warn';
+            if (s.includes('PASS') || s.includes('APPROV') || s.includes('REAL')) return 'pass';
+            return '';
+        }
+
+        function syncAlLabels() {
+            const r = parseFloat(document.getElementById('alRisk')?.value || 0.94);
+            const p = parseFloat(document.getElementById('alPhys')?.value || 0.58);
+            const a = parseFloat(document.getElementById('alAlpha')?.value || 0.65);
+            const e = parseFloat(document.getElementById('alEce')?.value || 0.018);
+            const f = parseFloat(document.getElementById('alFprAfter')?.value || 0.05);
+            currentPresetState.risk = r;
+            currentPresetState.p_vit = r;
+            currentPresetState.prnu = p;
+            currentPresetState.spatial = p;
+            currentPresetState.fft = Math.min(1, p * 0.95);
+            currentPresetState.requested_alpha = a;
+            currentPresetState.ece = e;
+            currentPresetState.fpr_after = f;
+            document.getElementById('alLblRisk').textContent = r.toFixed(2);
+            document.getElementById('alLblPhys').textContent = p.toFixed(2);
+            document.getElementById('alLblAlpha').textContent = a.toFixed(2);
+            document.getElementById('alLblEceFpr').textContent = `${e.toFixed(3)} / ${f.toFixed(2)}`;
+        }
+
+        function applyActionPreset(key, btnEl) {
+            const preset = ACTION_PRESETS[key];
+            if (!preset) return;
+            currentPresetState = { ...preset };
+            document.querySelectorAll('.preset-bar .preset-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            document.getElementById('alRisk').value = preset.risk;
+            document.getElementById('alPhys').value = preset.prnu;
+            document.getElementById('alAlpha').value = preset.requested_alpha;
+            document.getElementById('alEce').value = preset.ece;
+            document.getElementById('alFprAfter').value = preset.fpr_after;
+            syncAlLabels();
+            runActionSim();
+        }
+
+        function renderBandRow(label, currVal, propVal, minDomain, maxDomain, safeMin, safeMax) {
+            const pct = v => Math.max(0, Math.min(100, ((v - minDomain) / (maxDomain - minDomain)) * 100));
+            const oob = propVal < safeMin || propVal > safeMax;
+            return `<div class="band-row">
+                <div class="band-lbl"><span>${label} [${safeMin}..${safeMax}]</span><span style="color:${oob ? '#fda4af' : '#6ee7b7'}">${Number(currVal).toFixed(3)} → ${Number(propVal).toFixed(3)}</span></div>
+                <div class="band-track">
+                    <div class="band-safe" style="left:${pct(safeMin)}%; width:${Math.max(2, pct(safeMax) - pct(safeMin))}%;"></div>
+                    <div class="band-marker-curr" style="left:${pct(currVal)}%;" title="Current: ${currVal}"></div>
+                    <div class="band-marker-prop ${oob ? 'oob' : ''}" style="left:${pct(propVal)}%;" title="Proposed: ${propVal}"></div>
+                </div>
+            </div>`;
+        }
+
+        function renderSimulationResult(res) {
+            if (!res) return;
+            const tv = res.triad_vote || {};
+            const votes = tv.votes || {};
+            const triadBadge = document.getElementById('alTriadBadge');
+            triadBadge.className = 'pill-badge ' + _pillClass(tv.consensus_type || tv.consensus_verdict);
+            triadBadge.textContent = tv.consensus_type || tv.consensus_verdict || '--';
+
+            const pillars = [
+                { key: 'gemini', title: 'A2_G · Gemini Lead', color: '#a855f7' },
+                { key: 'meta_muse', title: 'A2_M · Meta Muse', color: '#38bdf8' },
+                { key: 'claude', title: 'A2_C · Claude Arbiter', color: '#10b981' },
+            ];
+            document.getElementById('alTriadCards').innerHTML = pillars.map(pl => {
+                const v = votes[pl.key] || { vote: 'ABSTAIN', confidence: 0.5 };
+                const confPct = Math.round((v.confidence || 0) * 100);
+                const barColor = v.vote === 'DEEPFAKE' ? '#f43f5e' : (v.vote === 'REALISM' ? '#10b981' : '#f59e0b');
+                return `<div class="vote-card">
+                    <div class="vote-card-top">
+                        <strong style="color:#f1f5f9;">${pl.title}</strong>
+                        <span class="pill-badge ${_pillClass(v.vote)}">${v.vote} · ${confPct}%</span>
+                    </div>
+                    <div class="conf-track"><div class="conf-fill" style="width:${confPct}%; background:${barColor};"></div></div>
+                </div>`;
+            }).join('');
+            document.getElementById('alTriadSummary').textContent = tv.consensus_summary || '';
+
+            const wp = res.weight_proposal || {};
+            const wBadge = document.getElementById('alWeightBadge');
+            wBadge.className = 'pill-badge ' + (wp.is_approved_for_training ? 'pass' : 'veto');
+            wBadge.textContent = wp.verdict || '--';
+            const curr = wp.current_parameters || {};
+            const prop = wp.proposed_parameters || {};
+            const bnd = wp.safe_bounds || { alpha_human: [0.45, 0.70], platt_T_star: [1.40, 1.85], youden_tau_star: [0.75, 0.88] };
+            document.getElementById('alWeightBands').innerHTML =
+                renderBandRow('α_human', curr.alpha_human ?? 0.6, prop.alpha_human ?? 0.6, 0.3, 0.95, bnd.alpha_human[0], bnd.alpha_human[1]) +
+                renderBandRow('Platt T*', curr.platt_T_star ?? 1.62, prop.platt_T_star ?? 1.62, 1.2, 2.0, bnd.platt_T_star[0], bnd.platt_T_star[1]) +
+                renderBandRow('Youden τ*', curr.youden_tau_star ?? 0.81, prop.youden_tau_star ?? 0.81, 0.65, 0.95, bnd.youden_tau_star[0], bnd.youden_tau_star[1]);
+            const vReasons = wp.veto_reasons || [];
+            document.getElementById('alWeightNotes').innerHTML = vReasons.length
+                ? `<span style="color:#fda4af;">Veto: ${vReasons.join(' | ')}</span>${wp.clamped_safe_fallback ? `<br><span style="color:#67e8f9;">Safe Fallback: α=${wp.clamped_safe_fallback.alpha_human}, T*=${wp.clamped_safe_fallback.platt_T_star}, τ*=${wp.clamped_safe_fallback.youden_tau_star}</span>` : ''}`
+                : `<span style="color:#6ee7b7;">All 5 safety inequalities satisfied (ECE=${wp.ece_observed}).</span>`;
+
+            const vl = res.veto_layers || {};
+            const items = [
+                { key: 'L1_pre_action_invariants', label: 'L1 · Pre-Action Invariants' },
+                { key: 'L2_backtest_metric_gate', label: 'L2 · Backtest Metric Gate' },
+                { key: 'L3_post_apply_rollback', label: 'L3 · Post-Apply Auto-Rollback' },
+            ];
+            let anyVeto = false;
+            document.getElementById('alVetoList').innerHTML = items.map(it => {
+                const d = vl[it.key] || {};
+                const ok = Boolean(d.passed);
+                if (!ok) anyVeto = true;
+                return `<div class="veto-item ${ok ? 'passed' : 'vetoed'}">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                        <strong>${it.label}</strong>
+                        <span class="pill-badge ${ok ? 'pass' : 'veto'}">${d.status || (ok ? 'PASS' : 'VETO')}</span>
+                    </div>
+                    <div style="color:${ok ? '#94a3b8' : '#fda4af'}; margin-top:4px; font-family:Roboto Mono,monospace; font-size:0.66rem;">
+                        ${ok ? (d.state_effect || 'PASS') : (d.reasons || []).join(' · ')}
+                    </div>
+                </div>`;
+            }).join('');
+            const vsBadge = document.getElementById('alVetoSummaryBadge');
+            vsBadge.className = 'pill-badge ' + (anyVeto ? 'veto' : 'pass');
+            vsBadge.textContent = anyVeto ? 'HARD VETO ACTIVE' : 'ALL GATES PASS';
+
+            if (res.dills_trace) renderWaterfall(res.dills_trace);
+        }
+
+        function renderWaterfall(trace) {
+            if (!trace) return;
+            document.getElementById('wfTraceId').textContent = trace.trace_id || 'trace';
+            const spans = trace.operation_spans || [];
+            if (!spans.length) {
+                document.getElementById('alWaterfallBody').innerHTML = `<div style="font-size:0.72rem; color:var(--text-muted);">No operation spans attached.</div>`;
+                return;
+            }
+            const total = Math.max(1, spans.reduce((s, x) => s + Math.max(0.5, Number(x.latency_ms || 0)), 0));
+            let offset = 0;
+            document.getElementById('alWaterfallBody').innerHTML = spans.map(sp => {
+                const dur = Math.max(0.5, Number(sp.latency_ms || 0));
+                const left = (offset / total) * 100;
+                const width = Math.max(4, (dur / total) * 100);
+                offset += dur;
+                const st = String(sp.status || 'OK').toUpperCase();
+                const barCls = st === 'VETO' ? 'veto' : (st === 'WARN' ? 'warn' : '');
+                return `<div class="wf-row" title="${sp.detail || ''}">
+                    <span style="color:#e2e8f0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${sp.op_name}</span>
+                    <div class="wf-bar-bg"><div class="wf-bar ${barCls}" style="left:${left.toFixed(1)}%; width:${Math.min(100 - left, width).toFixed(1)}%;"></div></div>
+                    <span style="text-align:right; color:${st === 'VETO' ? '#fda4af' : '#67e8f9'};">${dur.toFixed(1)}ms</span>
+                </div>
+                <div style="font-size:0.63rem; color:var(--text-muted); margin:-4px 0 3px 4px; font-family:Roboto Mono,monospace;">[${sp.actor}] ${sp.detail || ''}</div>`;
+            }).join('');
+        }
+
+        function renderTraceFeed() {
+            const list = cachedTraces.filter(tr => activeTraceFilter === 'ALL' || tr.action_type === activeTraceFilter);
+            const el = document.getElementById('alTraceFeed');
+            if (!el) return;
+            if (!list.length) {
+                el.innerHTML = `<div style="font-size:0.72rem; color:var(--text-muted);">No traces match filter '${activeTraceFilter}'.</div>`;
+                return;
+            }
+            el.innerHTML = list.map((tr, i) => `
+                <div class="trace-row ${i === 0 ? 'selected' : ''}" onclick='selectTraceRow(${i}, this)'>
+                    <span class="pill-badge ${_pillClass(tr.action_type === 'DETERMINISTIC_VETO' ? 'VETO' : tr.decision)}">${tr.action_type.replace('DETERMINISTIC_', '').replace('_PROPOSAL', '')}</span>
+                    <div style="min-width:0;">
+                        <div style="color:#f1f5f9; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${tr.decision}</div>
+                        <div style="color:var(--text-muted); font-size:0.64rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${tr.actor} · ${tr.rule_or_rubric_triggered || tr.state_effect}</div>
+                    </div>
+                    <span class="mono" style="font-size:0.63rem; color:var(--text-muted);">${(tr.timestamp_utc || '').slice(11, 19)}</span>
+                </div>
+            `).join('');
+            renderWaterfall(list[0]);
+        }
+
+        function selectTraceRow(idx, rowEl) {
+            const list = cachedTraces.filter(tr => activeTraceFilter === 'ALL' || tr.action_type === activeTraceFilter);
+            document.querySelectorAll('#alTraceFeed .trace-row').forEach(r => r.classList.remove('selected'));
+            if (rowEl) rowEl.classList.add('selected');
+            if (list[idx]) renderWaterfall(list[idx]);
+        }
+
+        function filterTraces(ftype, btnEl) {
+            activeTraceFilter = ftype;
+            document.querySelectorAll('[data-trfilter]').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            renderTraceFeed();
+        }
+
+        async function runActionSim() {
+            const url = `${_apiPrefix()}/api/harness/simulate-action`;
+            try {
+                const resp = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(currentPresetState),
+                });
+                if (resp.ok) {
+                    const data = await resp.json();
+                    renderSimulationResult(data);
+                }
+            } catch (e) {
+                console.warn('Action sim failed:', e);
+            }
+        }
+
+        async function loadActionTraces() {
+            const url = `${_apiPrefix()}/api/harness/traces?limit=25`;
+            try {
+                const resp = await fetch(url);
+                if (!resp.ok) return;
+                const data = await resp.json();
+                cachedTraces = data.traces || [];
+                const sm = data.summary || {};
+                document.getElementById('sumTotalTraces').textContent = `Traces: ${sm.total_traces ?? cachedTraces.length}`;
+                document.getElementById('sumSplitCount').textContent = `Splits/HITL: ${sm.triad_split_count ?? 0}`;
+                document.getElementById('sumVetoCount').textContent = `Vetoes: ${sm.veto_count ?? 0}`;
+                document.getElementById('sumRollbackCount').textContent = `Rollbacks: ${sm.rollback_count ?? 0}`;
+                renderTraceFeed();
+            } catch (e) {
+                console.warn('Traces fetch failed:', e);
+            }
         }
 
         function recomputeSimulator() {
@@ -1530,7 +1981,7 @@
             }
             renderKatexSafe(
                 document.getElementById('katexTuple'),
-                String.raw`\mathcal{M}_{\text{Agentic}} = \Big\langle \mathcal{A}, \, \mathcal{S}, \, \{\mathcal{O}_i\}_{i \in \mathcal{A}}, \, \{\mathcal{U}_i\}_{i \in \mathcal{A}}, \, \mathcal{T}, \, \{\mathcal{R}_i\}_{i \in \mathcal{A}}, \, \Pi, \, \mathcal{G}_{\text{Graph}}, \, \mathcal{K}_{\text{Crypto}} \Big\rangle`,
+                String.raw`\mathcal{H}_{\text{Agent}} = \Big\langle \mathcal{M}_{\text{C-Dec-POMDP}}, \, \mathcal{V}_{\text{Triad}}^{3\text{-vote}}, \, \mathcal{W}_{\text{Prop}}, \, \mathcal{G}_{\text{Veto}}^{L1..L3}, \, \mathcal{T}_{\text{DiLLS}} \Big\rangle`,
                 true
             );
             renderKatexSafe(
@@ -1542,6 +1993,8 @@
             renderDiagram();
             recomputeSimulator();
             loadLiveModel();
+            loadActionTraces();
+            runActionSim();
         });
     </script>
 </body>

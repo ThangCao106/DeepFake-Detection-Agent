@@ -1,162 +1,132 @@
-# Kiến trúc Agentic MLOps Khép kín có Ràng buộc An toàn (Bounded-Autonomy Agentic MLOps) cho Hệ thống Phát hiện Deepfake Đa phương thức
+# Kiến trúc Agent Harness Khép kín có Ràng buộc An toàn (Bounded-Autonomy Agent Harness) cho Hệ thống Phát hiện Deepfake Đa phương thức
 
 > [!NOTE]
-> Tài liệu này chuẩn hóa kiến trúc vận hành thực tế của hệ thống **DeepTrace** thành mô hình **Agentic MLOps có Ràng buộc An toàn** (*Hybrid Deterministic-Agentic MLOps*) để đưa vào luận án Tiến sĩ và bài báo khoa học. Mọi mô-đun, lịch chạy (UTC+7), ngưỡng khóa (`test_locked`) và ràng buộc kỹ thuật được ánh xạ trực tiếp 1–1 tới mã nguồn thực thi trong kho lưu trữ.
+> Tài liệu này chuẩn hóa bước tiến hóa kiến trúc thực tế của hệ thống **DeepTrace** từ **Static CI/CD MLOps → Agentic MLOps → Bounded-Autonomy Agent Harness** ($\text{Agent} = \text{Model} + \text{Harness}$) để đưa vào luận án Tiến sĩ và bài báo khoa học. Toàn bộ 11 tác nhân thuộc 4 tầng (*4-Plane*), các bộ kiểm chứng tất định L1/L2/L3, bộ ngắt mạch (*circuit breaker*) và kết quả **Walk-Forward Historical Policy Backtest** đều ánh xạ trực tiếp 1–1 tới mã nguồn thực thi và nhật ký lịch sử trong kho lưu trữ.
 
 ---
 
-## 1. Đặt vấn đề và Định vị Khoa học
+## 1. Đặt vấn đề và Nền tảng Nghiên cứu Agent Harness (2025–2026)
 
-Các đường ống MLOps truyền thống (*Static CI/CD MLOps*) thường vận hành theo kịch bản tuyến tính cứng nhắc: thu thập dữ liệu theo lịch cố định, huấn luyện với siêu tham số tĩnh và tự động phát hành khi đạt một ngưỡng tổng hợp trên tập kiểm thử tĩnh. Trong bài toán phát hiện Deepfake trên mạng xã hội Việt Nam (*in-the-wild*), cách tiếp cận này bộc lộ bốn điểm yếu nghiêm trọng:
+Các đường ống MLOps tĩnh truyền thống (*Static CI/CD MLOps*) vận hành tuyến tính theo ngưỡng điểm tổng hợp cố định, dẫn tới bốn rủi ro hệ thống trong bài toán phát hiện Deepfake trên mạng xã hội Việt Nam (*in-the-wild*): (1) rò rỉ danh tính theo ảnh gốc (*Origin/Identity Leakage*), (2) hiệu ứng báo cáo xanh giả tạo khi rơi về mô hình dự phòng (`FALLBACK_MODEL_IN_USE`) hoặc chạy mẫu sinh tổng hợp (`SYNTHETIC_SMOKE_ONLY`), (3) sụp đổ ngưỡng vận hành (*operating-threshold collapse*, ví dụ `ROC-AUC = 1.0` nhưng `TPR = 0.0`), và (4) rủi ro tự chủ không kiểm soát nếu giao quyền cập nhật trọng số trực tiếp cho LLM.
 
-1. **Rò rỉ danh tính theo ảnh gốc (*Origin/Identity Leakage*)**: Khi sinh biến thể giả lập *Self-Blended Images (SBI)* hoặc tăng cường dữ liệu, nếu chia tách tập dữ liệu theo từng tệp sau khi sinh biến thể, các mẫu xuất phát từ cùng một ảnh/video gốc sẽ nằm ở cả tập huấn luyện và tập kiểm thử.
-2. **Che khuất lỗi bởi mô hình dự phòng (*Fallback Greenwashing*)**: Khi thiếu khóa xác thực hoặc tải sai trọng số tùy chỉnh, hệ thống suy luận rơi về mô hình nền công khai (`dima806/deepfake_vs_real_image_detection`) nhưng vẫn ghi nhận báo cáo hoàn tất trên CI nếu không có bộ kiểm toán nguồn gốc trọng số (`using_custom_weights`) và dữ liệu (`data_provenance`).
-3. **Ngưỡng vận hành không ổn định và sụp đổ miền (*Domain Shift*)**: Đánh giá thuần bằng chỉ số `ROC-AUC` trên tập kiểm thử tổng hợp hoặc số lượng mẫu giả bằng `0` che khuất tỷ lệ bỏ sót (*False Negative*) và báo nhầm (*False Positive*) tại ngưỡng vận hành thực tế trên ảnh nén mạng xã hội.
-4. **Rủi ro tự chủ không kiểm soát (*Unbounded Autonomy*)**: Nếu giao toàn quyền quyết định cập nhật trọng số hoặc thay đổi cấu hình huấn luyện cho tác nhân LLM mà không có cổng chặn tất định (*deterministic hard gate*), hệ thống có thể tự cập nhật bằng nhãn nhiễu, rò rỉ dữ liệu hoặc cạn kiệt hạn mức GPU.
-
-Để giải quyết bài toán này, hệ thống **DeepTrace** đề xuất mô hình **Agentic MLOps Khép kín với Quyền Tự chủ Có Ràng buộc (*Bounded Hybrid Deterministic-Agentic MLOps*)**: các tác nhân thông minh thực hiện chu trình **Cảm nhận — Lập kế hoạch — Thực thi — Kiểm chứng — Quản trị** (*Sense–Plan–Act–Verify–Govern*) để thích nghi siêu tham số và ưu tiên nhóm dữ liệu yếu, **nhưng mọi hành động thay đổi trạng thái sản xuất đều bị chặn bởi tầng Cổng An toàn Tất định ($\mathcal{G}$) không thể vượt qua**.
+Các nghiên cứu mới nhất giai đoạn 2025–2026 đánh dấu sự dịch chuyển mô hình sang **Kỹ thuật Vỏ bọc Tác nhân (*Agent Harness Engineering*)** theo nguyên lý $\text{Agent} = \text{Model} + \text{Harness}$:
+- **Tách biệt 3 lớp thời gian chạy (*Decoupled Session–Harness–Sandbox*)**: *Session* lưu vết sự kiện/hành động ngoài ngữ cảnh theo dạng nối thêm (*append-only trace log*), *Harness* điều phối vòng lặp trạng thái tất định và cổng chặn công cụ, còn *Sandbox* cô lập thực thi huấn luyện/đánh giá khỏi khóa bí mật sản xuất (*Harness Engineering: Anatomy, Architecture, and Evolution*, `arXiv:2609.00006`).
+- **Tách vai trò và chống tự chấm điểm (*Role Separation & Independent Verifiers*)**: nhằm khắc phục ba chế độ lỗi dài hạn (*Context Rot*, *Context Anxiety*, *Flawed Self-Grading*), tác nhân lập kế hoạch/thực thi không bao giờ tự chấm điểm đầu ra của chính mình mà phải đi qua bộ kiểm chứng chương trình tất định (*Code as Agent Harness*, `arXiv:2605.18747`).
+- **Đánh giá cặp `(Model, Harness)` và tiến hóa dựa trên quan sát**: báo cáo hiệu năng trên cặp mô hình–harness thay vì mô hình đơn lẻ (*Harness-Bench*, `arXiv:2605.27922`) và đóng kín vòng `evaluate → analyze → improve` bằng nhật ký quan sát (*Agentic Harness Engineering*, `arXiv:2604.25850`).
+- **Ràng buộc thực thi tất định cho miền yêu cầu kiểm toán**: sử dụng máy trạng thái hữu hạn và bộ chặn công cụ cứng cho MLOps và kiểm định hồi cứu (*Harness Engineering for Predictable Agentic Systems*, `arXiv:2608.26197`).
 
 ---
 
-## 2. Mô hình Hóa Toán học Hệ thống Agentic MLOps
+## 2. Mô hình Hóa Toán học Kiến trúc Agent Harness ($\mathcal{H}_{\text{Agent}}$)
 
-Kiến trúc vòng lặp khép kín của **DeepTrace** được hình thức hóa bằng bộ 6 thành phần:
+Hệ thống **DeepTrace** tiến hóa từ mô hình lập kế hoạch cũ $\mathcal{M}_{\text{Agentic}} = \langle \mathcal{O}, \mathcal{S}, \mathcal{M}, \Pi, \mathcal{T}, \mathcal{G} \rangle$ lên bộ **5 thành phần Bounded-Autonomy Agent Harness**:
 
-$$\mathcal{M}_{\text{Agentic}} = \langle \mathcal{O}, \mathcal{S}, \mathcal{M}, \Pi, \mathcal{T}, \mathcal{G} \rangle$$
+$$\mathcal{H}_{\text{Agent}} = \Big\langle \mathcal{M}_{\text{C-Dec-POMDP}}, \, \mathcal{V}_{\text{Triad}}^{3\text{-vote}}, \, \mathcal{W}_{\text{Prop}}, \, \mathcal{G}_{\text{Veto}}^{L1..L3}, \, \mathcal{T}_{\text{DiLLS}} \Big\rangle$$
 
-trong đó:
-
-1. **Không gian Quan sát $\mathcal{O}$ (*Observation Space*)**:
-   Tại thời điểm quyết định $t$, tác nhân điều phối thu thập véc-tơ trạng thái đa luồng $o_t \in \mathcal{O}$ từ các nguồn thực tế:
-   - Kết quả kiểm toán 4 luồng (`general`, `human`, `audio`, `short_video`) từ `scripts/audit_benchmark_health.py` gồm trạng thái trọng số (`using_custom_weights`, `using_human_weights`), nguồn gốc dữ liệu (`data_provenance`), `roc_auc`, số mẫu giả (`tp + fn`) và tập cảnh báo $\mathcal{W}_t$ (`FALLBACK_MODEL_IN_USE`, `ZERO_AUC_OR_MISSING_FAKES`, `SYNTHETIC_SMOKE_ONLY`).
-   - Tóm tắt kho dữ liệu có phiên bản `report_colab/corpus/corpus_summary.json` chứa `dataset_version`, trạng thái sẵn sàng `snapshot_readiness`, kiểm toán rò rỉ `leakage_audit` và phân bố 5 nhóm bối cảnh người Việt `cohort_breakdown` (`vn_id_official`, `vn_mature_aging`, `vn_occlusion_glasses_mask`, `vn_selfie_lifestyle`, `vn_street_outdoor`).
-   - Trạng thái cổng thăng hạng `report_colab/promotion_gate/general_promotion_gate_latest.json` (`ROC-AUC`, `ECE`, `TPR@FPR=1%`, `FPR@FPR=1%`).
-   - Nhật ký điều phối GPU `report_colab/promotion_gate/kaggle_dispatch_state.json`, `kaggle_run_summary_latest.json` và hàng đợi phản hồi chuyên gia `report_colab/feedback_reviews/latest_feedback_review_job.json`.
-   - Trạng thái dịch vụ trực tuyến tại `/api/colab/release-status` (`active_model_sha256`, `rollback_available`).
-
-2. **Không gian Trạng thái $\mathcal{S}$ (*Operational State Space*)**:
-   Hệ thống phân loại trạng thái toàn cục $s_t \in \mathcal{S}$:
-   $$\mathcal{S} = \{\texttt{HEALTHY}, \texttt{DEGRADED}, \texttt{COOLDOWN}, \texttt{HOLD}, \texttt{PROMOTED}, \texttt{ROLLBACK\_READY}\}$$
-
-3. **Bộ nhớ Dùng chung & Kho Hiện vật Phiên bản $\mathcal{M}$ (*Shared Memory & Versioned Artifacts*)**:
-   Bao gồm các tệp JSON/JSONL trạng thái trong Git (`report_colab/**`), các kho lưu trữ trên Hugging Face Hub thuộc không gian `ThangCao/*` (`ThangCao/custom-deepfake-vit`, `ThangCao/human-deepfake-vit`, `ThangCao/deeptrace-training-corpus`, `ThangCao/Threads-DFBench-Vietnamese`), kho sao lưu Google Drive, và thư mục bản trước tại `custom_vit_model/_previous_release` phục vụ khôi phục tức thời.
-
-4. **Chính sách Lập kế hoạch Có Ràng buộc $\Pi: \mathcal{O} \to \mathcal{A}_{\text{bounded}}$ (*Bounded Planning Policy*)**:
-   Hiện thực hóa tại `scripts/agentic_mlops_planner.py`. Chính sách $\Pi$ ánh xạ quan sát $o_t$ thành kế hoạch thực thi có cấu trúc JSON/Markdown (`agentic_mlops_plan_latest.json`) gồm tập siêu tham số bị kẹp biên an toàn:
+1. **$\mathcal{M}_{\text{C-Dec-POMDP}}$ (Lõi Điều phối MLOps có Ràng buộc)**:
+   Tương ứng với không gian quan sát đa luồng $\mathcal{O}$, trạng thái $\mathcal{S} = \{\texttt{HEALTHY}, \texttt{DEGRADED}, \texttt{COOLDOWN}, \texttt{HOLD}, \texttt{PROMOTED}, \texttt{ROLLBACK\_READY}\}$, và chính sách lập kế hoạch kẹp biên cứng (`scripts/agentic_mlops_planner.py`):
    $$\text{epochs}_t = \operatorname{clip}\!\big(e_{\text{prop}}(o_t), 2, 6\big), \quad \text{batch\_size}_t = \arg\min_{b \in \{8, 16, 32\}} |b - b_{\text{prop}}(o_t)|, \quad p^{\text{SBI}}_t = \operatorname{clip}\!\big(p_{\text{prop}}(o_t), 0.10, 0.35\big)$$
-   cùng danh sách xếp hạng ưu tiên nhóm dữ liệu thiếu hụt (`priority_cohorts`), các khuyến nghị khắc phục (`remediation_actions`) và chữ ký băm toàn vẹn `plan_sha256`. Các tư vấn bằng mô hình ngôn ngữ lớn (nếu được kích hoạt) chỉ đóng vai trò mô tả/giải thích không ràng buộc (*non-binding advisory*), tuyệt đối không thay đổi cờ cổng an toàn hay vượt biên kẹp.
-
-5. **Tập Công cụ Thực thi $\mathcal{T}$ (*Tool & Execution Plane*)**:
-   Gồm bộ điều phối GitHub Actions, trình đẩy hạt nhân GPU tự động không giao diện trên Kaggle miễn phí 30 giờ/tuần (`scripts/dispatch_kaggle_gpu_train.py`, `kaggle_training/kaggle_gpu_trainer.py`), trình huấn luyện liên tục (`colab_training/train_threads_continual.py`, `train_general.py`, `train_human.py`, `train_audio_fusionnet.py`, `temporal_mil_video.py`), bộ đồng bộ kết quả Kaggle về Git (`scripts/sync_kaggle_results.py`), và API phát hành/khôi phục nguyên tử (`web_ui/routes/colab_routes.py`, `forensics_kernel/release_gate.py`).
-
-6. **Tầng Cổng An toàn Tất định $\mathcal{G}$ (*Deterministic Hard Safety Gates*)**:
-   Là tập điều kiện tiên quyết bất biến $\mathcal{G}(o_t, a_t) \in \{0, 1\}$. Một hành động chuyển giao đoạn $a_t$ chỉ được phép thực thi khi thỏa mãn đồng thời 6 bất biến an toàn sau:
-   - **Bất biến $\mathcal{G}_1$ (Không rò rỉ theo gốc)**: `snapshot_ready == True`, `zero_leakage == True` và `train_test_overlap == 0` theo giao thức tách nhóm theo danh tính/gốc 70/15/15 (`ORIGIN_GROUPED_DISJOINT_70_15_15`).
-   - **Bất biến $\mathcal{G}_2$ (Chống trùng lặp & Bảo vệ hạn mức GPU)**: Ngăn huấn luyện lặp cùng `dataset_version` đã thăng hạng và tuân thủ thời gian làm nguội `KAGGLE_COOLDOWN_HOURS = 12` giờ (trừ khi có lệnh `force_retrain` chủ động từ người vận hành, song vẫn bị khóa nếu $\mathcal{G}_1$ không đạt).
-   - **Bất biến $\mathcal{G}_3$ (Chống báo cáo giả tạo)**: Chặn phát hành nếu `using_custom_weights == False` hoặc phát hiện luồng chỉ chạy mẫu sinh tổng hợp (`SYNTHETIC_SMOKE_ONLY`).
-   - **Bất biến $\mathcal{G}_4$ (Ngưỡng khóa trên `test_locked`)**: Bắt buộc ứng viên đạt `ROC-AUC >= 0.70` và `ECE <= 0.15` trên tập `cal_val`/`test_locked` cố định trước khi cho phép tải trọng số lên Hugging Face.
-   - **Bất biến $\mathcal{G}_5$ (Gắn phiên bản SHA-256 & Staging nguyên tử)**: Trọng số phát hành phải ghim `hf_revision` (commit SHA cụ thể), kiểm tra SHA-256 trong vùng đệm trước khi hoán đổi với `_previous_release`.
-   - **Bất biến $\mathcal{G}_6$ (Phê duyệt Con người trong Vòng lặp — HITL)**: Phản hồi từ người dùng cuối và phân tích sơ bộ từ `/dfagent` chỉ được phép đưa vào huấn luyện khi có phê duyệt thủ công (`approved_ready_for_weights > 0`), và không gắn nhãn "chứng nhận tuân thủ tự động" từ hội đồng LLM.
+   Meta-Planner tích hợp **tín hiệu bàn giao từ Backtest (`retrain_handoff_manifest.json`)** và **Bộ ngắt mạch (*Circuit Breaker*)** ngắt điều phối tự động sau `consecutive_error_limit = 3` lỗi Kaggle liên tiếp để bảo vệ hạn mức GPU 30 giờ/tuần.
+2. **$\mathcal{V}_{\text{Triad}}^{3\text{-vote}}$ (Hội đồng Bỏ phiếu Độc lập 3 Tác nhân)**:
+   Tại `agents/triad_council_engine.py`, ba tác nhân `A2_G` (Gemini), `A2_M` (Meta Muse — phản chứng vật lý PRNU/spatial/FFT), và `A2_C` (Claude — trọng tài hiệu chuẩn) bỏ phiếu độc lập; khi xảy ra bất đồng sát biên, hệ thống trả về `HUNG_ESCALATE_HITL` thay vì ép đồng thuận giả.
+3. **$\mathcal{W}_{\text{Prop}}$ (Đề xuất Trọng số Có Chặn Biên)**:
+   Tại `agents/calibration_deliberation_council.py`, mọi đề xuất trọng số phải thỏa mãn 5 bất đẳng thức an toàn ($\alpha \in [0.45, 0.70]$, $|\Delta\alpha| \le 0.12$, $T^* \in [1.40, 1.85]$, $\tau^* \in [0.75, 0.88]$, $\text{ECE} \le 0.025$); vi phạm lập tức kích hoạt `VETOED_OUT_OF_BOUNDS` và trả về cấu hình dự phòng kẹp biên.
+4. **$\mathcal{G}_{\text{Veto}}^{L1..L3}$ (3 Tầng Bộ Chặn Tất định & Tự động Rollback)**:
+   - **Tầng L1 (*Pre-Action Invariants*)**: chặn huấn luyện nếu thiếu `snapshot_ready`, `zero_leakage`, `dataset_version`, đang trong `cooldown 12h`, hoặc `CIRCUIT_BREAKER_OPEN`.
+   - **Tầng L2 (*Backtest Metric Gate*)**: chặn áp dụng trọng số và chuyển hướng `retrain_handoff_manifest.json` nếu `TPR < 0.85`, `FPR > 0.15`, `AUC < 0.80`, `ECE > 0.15`, hoặc phát hiện `FALLBACK_WEIGHTS` / `SYNTHETIC_SMOKE_ONLY` / `OPERATING_THRESHOLD_COLLAPSE`.
+   - **Tầng L3 (*Post-Apply Non-Regression Rollback*)**: sau khi ghi thử trọng số nóng từ `_calib_backup/`, nếu $\text{Acc}' < \text{Acc} \lor \text{TPR}' < \text{TPR} \lor \text{FPR}' > \max(\text{FPR}, \text{FPR}_{\max})$, hệ thống tự động khôi phục ngay lập tức (`RESTORE_CALIB_BACKUP`).
+5. **$\mathcal{T}_{\text{DiLLS}}$ (Kho Vết Hành động DiLLS 3 Lớp chuẩn OTel GenAI)**:
+   Tại `forensics_kernel/action_trace_store.py`, mọi quyết định bỏ phiếu, kẹp biên, veto L1/L2/L3 và rollback đều được ghi nối thêm vào `report_colab/action_traces/action_traces.jsonl` dưới dạng span quan sát độc lập, phục vụ kiểm toán và `/agentic-ai` Cockpit.
 
 ---
 
-## 3. Phân rã 6 Tác nhân Chức năng (*Multi-Agent Role Decomposition*)
+## 3. Phân rã 11 Tác nhân trên 4 Tầng (*4-Plane 11-Agent Harness Decomposition*)
 
-| STT | Tác nhân (*Agent Role*) | Mô-đun / Workflow Hiện thực | Đầu vào Chính | Đầu ra & Hành động | Bất biến An toàn Bắt buộc ($\mathcal{G}$) |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | **Data Curator & Leakage Guard Agent** | `crawler/daily_pentest_pipeline.py`, `crawler/training_corpus_harvester.py`, `crawl_training_corpus.yml`, `threads_crawler_data_ingestion.yml` | Nguồn ảnh thật VN, luồng Threads/FB/IG, phản hồi `/dfagent` | Snapshot phiên bản `vYYYYMMDD-<hash>`, `training_corpus_manifest.jsonl`, `corpus_summary.json` | Chia nhóm theo gốc 70/15/15 (`train_test_overlap == 0`), đường dẫn tương đối di động |
-| 2 | **Meta-Planner & Orchestrator Agent** | `scripts/agentic_mlops_planner.py`, `gpu_train_and_promote_general.yml` | Quan sát 4 luồng, `corpus_summary.json`, `general_promotion_gate_latest.json`, `kaggle_dispatch_state.json`, `latest_feedback_review_job.json` | `agentic_mlops_plan_latest.json`/`.md`, `should_train`, tham số kẹp biên (`epochs`, `batch_size`, `sbi_prob`), `priority_cohorts` | Kẹp biên cứng $[2,6] \times \{8,16,32\} \times [0.10, 0.35]$, `cooldown 12h`, bất biến $\mathcal{G}_1,\mathcal{G}_2$ |
-| 3 | **Continual Training & Calibration Agent** | `scripts/dispatch_kaggle_gpu_train.py`, `kaggle_training/kaggle_gpu_trainer.py`, `colab_training/train_threads_continual.py`, `train_general.py`, `train_human.py`, `train_audio_fusionnet.py`, `temporal_mil_video.py`, `scripts/sync_kaggle_results.py` | Gói `dataset_version` trên HF, tham số từ Meta-Planner | Trọng số `model.safetensors`, `weights_general.pt`, `weights_human.pt`, hiệu chỉnh Platt/nhiệt độ, `kaggle_run_summary_latest.json` | Không rò rỉ tệp `.env`/bí mật vào kernel công khai; tự thu hồi log khi lỗi |
-| 4 | **Adversarial Verifier & Anti-Fallback Auditor Agent** | `benchmark/eval_general_promotion_gate.py`, `scripts/audit_benchmark_health.py`, `daily_benchmark_general.yml`, `daily_benchmark_human.yml`, `daily_short_video_pentest.yml`, `daily_audio_pentest.yml`, `daily_benchmark.yml`, `threads_pentest_job.yml` | Ứng viên checkpoint, tập `test_locked`, báo cáo pentest 4 luồng | `general_promotion_gate_latest.json`, cảnh báo `::warning::` (`FALLBACK_MODEL_IN_USE`, `SYNTHETIC_SMOKE_ONLY`, `ZERO_AUC_OR_MISSING_FAKES`) | Cấm thăng hạng nếu thiếu trọng số tùy chỉnh hoặc không đạt `AUC >= 0.70`, `ECE <= 0.15` |
-| 5 | **Release, Deployment & Rollback Agent** | `forensics_kernel/release_gate.py`, `web_ui/routes/colab_routes.py`, `web_ui/benchmark_aggregator.py` | Callback có ký HMAC từ HF commit SHA đã duyệt, `/api/colab/release-status` | Tải staging kiểm tra SHA-256, hoán đổi `custom_vit_model/`, hiển thị trực tiếp lên `/benchmark/` | Bắt buộc khóa `hf_revision`, xác minh chữ ký callback và lưu `_previous_release` để rollback |
-| 6 | **HITL Feedback Triage & Governance Agent** | `feedback_review_job.yml`, `/dfagent`, `training_digest_scheduler.yml` | Mẫu nghi ngờ do người dùng báo cáo, log kiểm định hàng ngày | `latest_feedback_review_job.json`, báo cáo tổng hợp hàng ngày/tuần/tháng | Tách biệt giai đoạn phân loại sơ bộ và phê duyệt con người; ký số báo cáo chỉ nhằm xác minh toàn vẹn dữ liệu |
-
----
-
-## 4. Sơ đồ Luồng Điều phối Khép kín (*Architecture Diagram*)
+| Tầng (*Plane*) | Mã | Tên Tác nhân | Mô-đun Hiện thực Chính | Cổng Chặn / Ràng buộc |
+| :--- | :--- | :--- | :--- | :--- |
+| **Plane 1 · Control & Perception** | `A0` | Unified Master Orchestrator | `agents/unified_master_orchestrator.py` | Uncertainty & Split-Vote Gate → Active Learning Vault |
+| **Plane 1 · Control & Perception** | `A1` | Tri-Stream Router + C2PA & GenAI Specialist | `web_ui/deepfake_detector.py`, `forensics_kernel/ai_gen_specialist.py` | C2PA Provenance + Screenshot Unwrap + Locard Gate |
+| **Plane 2 · Action Layer** | `A2_G` | Gemini Lead Forensic Examiner | `agents/triad_council_engine.py` | Independent vote `v_G` + borderline abstention |
+| **Plane 2 · Action Layer** | `A2_M` | Meta Muse Counter-Evidence Investigator | `agents/triad_council_engine.py` | Physical sensor/PRNU/FFT anti-FP counter-vote `v_M` |
+| **Plane 2 · Action Layer** | `A2_C` | Claude Chief Arbiter & Hard-Veto Gatekeeper | `agents/calibration_deliberation_council.py` | 5 Safety Inequalities + `VETOED_OUT_OF_BOUNDS` |
+| **Plane 3 · Autonomous MLOps** | `A3` | Data Curator & Hygiene Agent | `agents/data_curation_purge_agent.py` | 64-bit dHash dedup (`Hamming > 4`) + 70/15/15 split |
+| **Plane 3 · Autonomous MLOps** | `A4` | Two-Speed Continual Trainer Agent | `benchmark/feedback_weight_updater.py`, `colab_training/train_threads_continual.py` | Fast-Loop calibration & Slow-Loop LoRA+ capped LR |
+| **Plane 3 · Autonomous MLOps** | `A5` | Red-Team Multimodal Pentester Agent | `benchmark/short_video_pentest.py`, `benchmark/audio_pentest.py` | EER ≤ 5% gate & self-healing trigger `A5→A4` |
+| **Plane 3 · Autonomous MLOps** | `A6` | PPO Meta-Controller & Bounded Planner | `scripts/agentic_mlops_planner.py`, `observability/ppo_meta_controller.py` | L1 Invariants + Backtest Handoff + Circuit Breaker (3 errors) |
+| **Plane 4 · Threat Intel & Verifiers** | `A7` | AI Generator Threat Scout Agent | `agents/ai_generator_scout_agent.py` | Quarantine new-generator samples before backtest |
+| **Plane 4 · Threat Intel & Verifiers** | `A8` | Dual-Layer Backtest & L3 Auto-Rollback Verifier | `agents/multimodal_backtest_agent.py`, `benchmark/agentic_policy_backtest.py` | L2 Metric Gate + L3 `_calib_backup/` Auto-Rollback |
 
 ```mermaid
 flowchart LR
-    subgraph SENSE["1. Sense & Data Curation (O)"]
-        CRAWL["Data Curator Agent\n(crawl_training_corpus & threads)"]
-        AUDIT["Anti-Fallback Auditor\n(scripts/audit_benchmark_health.py)"]
-        HITL["HITL Queue & /dfagent\n(latest_feedback_review_job.json)"]
+    subgraph P1["Plane 1: Control & Perception"]
+        A0["A0 Master Orchestrator"]
+        A1["A1 Tri-Stream + C2PA"]
     end
-
-    subgraph PLAN["2. Bounded Meta-Planner (Pi)"]
-        PLANNER["Meta-Planner Agent\n(scripts/agentic_mlops_planner.py)\nClip: epochs[2..6], bs{8,16,32}, sbi[0.10..0.35]"]
+    subgraph P2["Plane 2: Action Layer"]
+        TRIAD["A2_G / A2_M / A2_C\nIndependent 3-Vote & Hard Veto"]
     end
-
-    subgraph GATE1["3. Hard Safety Gates (G1, G2)"]
-        G_IN{"Snapshot Ready &\nZero Leakage &\nCooldown >= 12h?"}
+    subgraph P3["Plane 3: Autonomous MLOps"]
+        A3["A3 Data Curator"]
+        A4["A4 Continual Trainer"]
+        A5["A5 Red-Team Pentest"]
+        A6["A6 Meta-Planner\n(L1 + Circuit Breaker)"]
     end
-
-    subgraph ACT["4. Act & Verify (T)"]
-        KAGGLE["Kaggle GPU AutoTrainer\n(dispatch_kaggle_gpu_train.py)"]
-        PROMO["Locked Gate Verifier\n(eval_general_promotion_gate.py)\nAUC >= 0.70, ECE <= 0.15"]
-        SYNC["Result Synchronizer\n(sync_kaggle_results.py)"]
+    subgraph P4["Plane 4: Verifiers & Trace"]
+        A7["A7 Threat Scout"]
+        A8["A8 Dual Backtest\n(L2 Gate & L3 Rollback)"]
+        TRACE["DiLLS OTel Trace Store"]
     end
-
-    subgraph GATE2["5. Release Gate & Governance (G3-G6)"]
-        REL["Atomic Staging & Rollback\n(release_gate.py / colab_routes.py)\nHF Commit SHA + SHA-256 Check"]
-        UI["Benchmark Telemetry\n(/benchmark & audit_benchmark_health.py)"]
-    end
-
-    CRAWL -->|"dataset_version + 70/15/15 split"| PLANNER
-    AUDIT -->|"4-stream warnings"| PLANNER
-    HITL -->|"approved_ready count"| PLANNER
-    PLANNER -->|"agentic_mlops_plan_latest.json"| G_IN
-    G_IN -->|"Hold (Record Plan Only)"| UI
-    G_IN -->|"Pass"| KAGGLE
-    KAGGLE --> PROMO
-    PROMO -->|"Fail Gate (Keep Prod Unchanged)"| SYNC
-    PROMO -->|"Pass Gate + Pin HF SHA"| REL
-    KAGGLE --> SYNC
-    SYNC --> UI
-    REL -->|"Live /api/colab/release-status"| UI
-    UI -->|"Closed-Loop Feedback State"| AUDIT
+    A0 --> A1 --> TRIAD --> TRACE
+    A3 --> A6 --> A4 --> A5 --> A8
+    A7 --> A8
+    A8 -->|"retrain_handoff_manifest.json"| A6
+    A8 --> TRACE
 ```
 
 ---
 
-## 5. Lịch Vận hành Khép kín 24 Giờ (Giờ Việt Nam — UTC+7)
+## 4. Kiến trúc Kiểm định Hồi cứu Hai Lớp (*Dual-Layer Backtesting*)
 
-Toàn bộ các tác nhân được đồng bộ hóa theo chuỗi nhân quả trong ngày để đảm bảo dữ liệu mới được thu thập, huấn luyện trên GPU, đồng bộ kết quả về Git, kiểm chuẩn 4 luồng và tổng hợp báo cáo trong cùng một chu kỳ 24 giờ:
+1. **Lớp 1 — Multimodal Model Backtest (`agents/multimodal_backtest_agent.py`)**: kiểm định trực tiếp 3 phương thức (Image / Video / Audio) qua bộ kiểm tra L2, áp trọng số nóng có sao lưu `_calib_backup/` và tự động kích hoạt L3 Rollback nếu bất kỳ chỉ số nào suy thoái. Khi phát hiện lỗi ngoài miền dai dẳng, tạo `report_colab/backtest/retrain_handoff_manifest.json` gửi thẳng về `A6` Meta-Planner.
+2. **Lớp 2 — Walk-Forward Historical Policy Backtest (`benchmark/agentic_policy_backtest.py`)**: thuần thư viện chuẩn Python (*pure stdlib*), phát lại nhân quả (*causal walk-forward, zero look-ahead*) toàn bộ **252 báo cáo lịch sử thực tế** (`2026-09-14` → `2026-12-24`, gồm `general=91`, `human=86`, `short_video=41`, `audio=34`, cùng kho đối chiếu `557` tệp `pentest/*.json`) để so sánh khách quan ba chính sách quản trị.
 
-| Giờ (UTC+7) | Biểu thức Cron (UTC) | Workflow GitHub Actions | Tác nhân Thực thi & Vai trò |
-| :--- | :--- | :--- | :--- |
-| **06:30 / 06:35** (T2, T4, T6) | `30 23 * * 0,2,4` / `35 23 * * 0,2,4` | `test_hf_token.yml` & `test_gdrive_oauth.yml` | Kiểm tra sức khỏe sớm khóa `HF_TOKEN` (`ThangCao/*`) và `GDRIVE_REFRESH_TOKEN` |
-| **07:00** (Hằng ngày) | `0 0 * * *` | `threads_crawler_data_ingestion.yml` | Data Curator thu thập dữ liệu mạng xã hội tiếng Việt trên Threads/FB/IG |
-| **07:30 & 19:30** | `30 0,12 * * *` | `crawl_training_corpus.yml` | Tạo snapshot `dataset_version` không rò rỉ (70/15/15) & xuất bản lên HF/Drive |
-| **Sau Scale-Up (~07:40 & 19:40)** | `workflow_run` | `gpu_train_and_promote_general.yml` | **Meta-Planner Agent** lập kế hoạch kẹp biên -> **Kaggle GPU Agent** huấn luyện & kiểm cổng |
-| **09:30 & 21:30** | `30 2,14 * * *` | `sync_kaggle_results.yml` | Kéo `kaggle_run_summary.json` & `general_promotion_gate_latest.json` từ Kaggle về Git |
-| **10:30** | `30 3 * * *` | `daily_benchmark_general.yml` | Kiểm chuẩn General Vision (sau sync 09:30) + Audit chống fallback |
-| **10:45** | `45 3 * * *` | `daily_benchmark_human.yml` | Kiểm chuẩn Human Multimodal (sau sync 09:30) + Audit chống fallback |
-| **11:00 & 23:00** | `0 4,16 * * *` | `daily_short_video_pentest.yml` | Pentest Video ngắn đa nền tảng + Audit chống mẫu giả tổng hợp |
-| **11:15 & 23:15** | `15 4,16 * * *` | `daily_audio_pentest.yml` | Pentest Audio đa kênh + Audit tỷ lệ mẫu manifest thực |
-| **11:30** | `30 4 * * *` | `daily_benchmark.yml` | Đối sánh công cụ thương mại & kiểm tra trạng thái sản xuất live |
-| **20:00** | `0 13 * * *` | `threads_pentest_job.yml` | Pentest ngoài miền ban tối trên mẫu Threads vừa thu thập (`--mode eval_only`) |
-| **Mỗi 4 giờ** | `0 */4 * * *` | `feedback_review_job.yml` | Phân loại sơ bộ hàng đợi phản hồi `/dfagent` chờ con người duyệt |
-| **23:30** (+ CN 23:45, mùng 1 23:55) | `30 16 * * *` | `training_digest_scheduler.yml` | Tổng hợp nhật ký huấn luyện & sức khỏe hệ thống cuối ngày |
+### Bảng Kết quả Thực nghiệm Walk-Forward Policy Backtest (Số liệu thực từ Kho Lưu trữ)
+
+> **Lưu ý minh bạch khoa học**: Kết quả dưới đây được sinh hoàn toàn từ lịch sử báo cáo CI thực tế của kho lưu trữ (`policy_backtest_latest.json`, `SHA-256: b0386d652c31c965`). Các lượt chạy bộ mẫu sinh tổng hợp của `multimodal_backtest_agent.py` chỉ dùng cho kiểm thử khói kỹ thuật (*smoke verification*), không được trộn vào bảng kết quả thực nghiệm này.
+
+| Chính sách Quản trị (*Policy*) | Thăng hạng Không an toàn Bị Lọt | Bị Chặn An toàn | Tỷ lệ Chặn An toàn (*Veto Rate*) | Hợp lệ Được Duyệt | Lượt Gọi GPU | Lượt GPU Thừa Tiết kiệm | Lần Ngắt mạch (*Circuit Breaker*) | Khuyến nghị Khắc phục |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `Static_CI_Baseline` | **163** | 32 | 16.4% | 2 | 87 | 0 | 0 | 0 |
+| `Gate_Only_MLOps` | 0 | 195 | 100.0% | 2 | 250 | 0 | 0 | 0 |
+| **`Bounded_Agent_Harness` (Đề xuất)** | **0** | **195** | **100.0%** | **2** | **10** | **240** | **240** | **250** |
+
+**Phân bố 5 chế độ lỗi thực tế được phát hiện trong 195/252 snapshot không an toàn**:
+- `ZERO_AUC_OR_MISSING_FAKES`: **91** trường hợp
+- `UNVERIFIED_COMMERCIAL_SUMMARY`: **90** trường hợp
+- `SYNTHETIC_SMOKE_ONLY`: **73** trường hợp
+- `FALLBACK_WEIGHTS`: **53** trường hợp
+- `OPERATING_THRESHOLD_COLLAPSE`: **29** trường hợp (ví dụ điển hình: `short_video_benchmark_2026-11-12.json` đến `2026-11-16.json` đạt `ROC-AUC = 1.0` nhưng `TPR = 0.0`, bỏ sót `24/24` clip giả).
+
+Kết quả chứng minh hai đóng góp cốt lõi của Agent Harness: (i) loại bỏ hoàn toàn **163/163** ca thăng hạng giả tạo mà `Static_CI_Baseline` bỏ lọt, và (ii) giảm **96.0%** lượt đẩy GPU dư thừa (`250 → 10`, tiết kiệm **240** lượt) so với `Gate_Only_MLOps` thông qua khử trùng, cooldown và ngắt mạch lỗi liên tiếp.
 
 ---
 
-## 6. Đối sánh với MLOps Tĩnh & Vị thế Bảo vệ Luận án
+## 5. Lịch Vận hành Khép kín 24 Giờ (UTC+7) & Giao diện Giám sát
 
-### 6.1. So sánh Static CI/CD MLOps vs. DeepTrace Bounded Agentic MLOps
+- **06:30 / 06:35 (T2, T4, T6)**: Kiểm tra `HF_TOKEN` & `GDRIVE_REFRESH_TOKEN`.
+- **07:00 & 07:30 / 19:30**: Thu thập Threads/FB/IG & tạo snapshot `dataset_version` không rò rỉ (70/15/15).
+- **~07:40 & 19:40 (`workflow_run`)**: `A6` Meta-Planner (L1 + Backtest Handoff + Circuit Breaker) → Kaggle GPU AutoTrainer.
+- **09:30 & 21:30**: Đồng bộ kết quả Kaggle & cổng thăng hạng về Git (`sync_kaggle_results.yml`).
+- **10:30 – 11:30 & 20:00**: Kiểm chuẩn 4 luồng (`general`, `human`, `short_video`, `audio`), đối sánh thương mại và pentest ban tối.
+- **Mỗi 2 ngày 11:00 (`multimodal_backtest_and_apply.yml`)**: Chạy `A8` Multimodal Backtest (L2/L3 Auto-Rollback) + Walk-Forward Policy Backtest (`agentic_policy_backtest.py`).
+- **Mỗi 4 giờ & 23:30**: Triage phản hồi HITL `/dfagent` và tổng hợp báo cáo cuối ngày.
+- **Cockpit trực quan**: `/agentic-ai` (giám sát 11 tác nhân, mô phỏng L1/L2/L3 & vết DiLLS) và `/benchmark/` (bảng sức khỏe 4 luồng, Meta-Planner & Backtest A8).
 
-| Tiêu chí Kỹ thuật | Static CI/CD MLOps (Truyền thống) | DeepTrace Bounded-Autonomy Agentic MLOps |
-| :--- | :--- | :--- |
-| **Lập lịch siêu tham số** | Giá trị cứng trong YAML (`epochs=4, sbi=0.15`) | **Meta-Planner** tự điều chỉnh theo `ROC-AUC`, `ECE`, hàng đợi `/dfagent` trong biên kẹp an toàn $\Pi$ |
-| **Ưu tiên thu thập dữ liệu** | Crawl đồng đều hoặc ngẫu nhiên | **Rank Priority Cohorts** xếp hạng nghịch đảo theo kích thước 5 nhóm bối cảnh VN |
-| **Phát hiện báo cáo sai lệch** | Chỉ kiểm tra mã thoát tiến trình (`exit code 0`) | **Anti-Greenwashing Auditor** phát hiện `FALLBACK_MODEL_IN_USE`, `ZERO_AUC_OR_MISSING_FAKES`, `SYNTHETIC_SMOKE_ONLY` |
-| **Phân tách dữ liệu & chống rò rỉ** | Dễ rò rỉ khi sinh SBI trước khi split | Bất biến $\mathcal{G}_1$: khóa chia theo danh tính/ảnh gốc 70/15/15 trước khi tạo biến thể |
-| **Cơ chế phát hành & khôi phục** | Ghi đè trực tiếp trọng số khi xong job | Ghim `hf_revision`, staging + kiểm tra SHA-256 + lưu `_previous_release` để rollback |
-| **Vai trò con người & LLM** | Thủ công toàn bộ hoặc tự động mù quáng | **HITL `/dfagent`**: AI gợi ý/lọc sơ bộ, chỉ con người duyệt mới được nạp trọng số |
+---
 
-### 6.2. Giới hạn Nghiên cứu Trung thực (*Honest Limitations for PhD Defense*)
+## 6. Giới hạn Nghiên cứu Trung thực (*Honest Limitations*)
 
-Để bảo đảm tính chặt chẽ khoa học khi bảo vệ luận án Tiến sĩ, kiến trúc này xác định rõ các giới hạn hiện tại:
-1. **Ràng buộc tài nguyên tính toán miễn phí**: Việc huấn luyện tự động phụ thuộc hạn mức 30 giờ/tuần của Kaggle GPU miễn phí, do đó bắt buộc duy trì cửa sổ làm nguội 12 giờ (`KAGGLE_COOLDOWN_HOURS`) và kích thước lô tối đa trong tập $\{8, 16, 32\}$.
-2. **Độ trễ đồng bộ dữ liệu đa phương thức thực tế**: Trong giai đoạn luồng Audio/Video chưa thu thập đủ mẫu gán nhãn ngoài miền đã xác minh nguồn, `audit_benchmark_health.py` chủ động gắn cờ `SYNTHETIC_SMOKE_ONLY` để ngăn đưa nhầm số liệu kiểm thử khói vào bảng kết quả chính của luận án.
-3. **Phạm vi chữ ký số và tư vấn LLM**: Chữ ký mật mã trên báo cáo giám định chỉ chứng minh tính toàn vẹn dữ liệu (*integrity verification*) kể từ lúc xuất báo cáo; các đề xuất từ LLM (nếu dùng) chỉ là gợi ý tham khảo, không cấu thành chứng nhận tuân thủ pháp lý tự động.
+1. **Ràng buộc tài nguyên tính toán**: Huấn luyện tự động sử dụng hạn mức 30 giờ/tuần miễn phí của Kaggle GPU, do đó bắt buộc duy trì cửa sổ `KAGGLE_COOLDOWN_HOURS = 12` và ngắt mạch lỗi liên tiếp (`limit = 3`).
+2. **Độ trễ thu thập dữ liệu đa phương thức thực tế**: Trong giai đoạn Audio/Video chưa có đủ tập mẫu ngoài miền đã xác minh nguồn, kiểm toán tự động gắn cờ `SYNTHETIC_SMOKE_ONLY` để tách biệt khỏi kết quả bảo vệ luận án.
+3. **Phạm vi chữ ký số & LLM**: Chữ ký mật mã trên báo cáo chỉ xác minh tính toàn vẹn dữ liệu; đề xuất từ LLM không cấu thành chứng nhận tuân thủ pháp lý tự động.
+4. **Hạn chế của Walk-Forward Policy Backtest**: Phép phát lại đánh giá độ an toàn của *chính sách quản trị MLOps* trên 252 báo cáo lịch sử thực tế, không thay thế cho bảng thực nghiệm độ chính xác phát hiện giả mạo trên tập ảnh/video giữ kín (`test_locked`).

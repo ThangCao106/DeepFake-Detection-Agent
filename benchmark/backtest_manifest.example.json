@@ -1,0 +1,70 @@
+{
+  "suite_name": "emerging_ai_multimodal_backtest_v1",
+  "description": "Template manifest for backtesting Image, Video, and Audio detectors against new AI generators + real anchors.",
+  "samples": [
+    {
+      "sample_id": "IMG-CHATGPT-001",
+      "modality": "image",
+      "file_path": "data/backtest/images/chatgpt_gpt_image_01.jpg",
+      "true_label": "Deepfake",
+      "generator_family": "OpenAI_GPT_Image",
+      "notes": "Stripped metadata portrait from Facebook/Zalo"
+    },
+    {
+      "sample_id": "IMG-GEMINI-001",
+      "modality": "image",
+      "file_path": "data/backtest/images/gemini_imagen_01.jpg",
+      "true_label": "Deepfake",
+      "generator_family": "Google_Gemini_Imagen",
+      "notes": "Identity-preserving I2I image"
+    },
+    {
+      "sample_id": "IMG-FLUX-001",
+      "modality": "image",
+      "file_path": "data/backtest/images/flux_dev_01.jpg",
+      "true_label": "Deepfake",
+      "generator_family": "FLUX_BFL",
+      "notes": "Open-weight photorealistic diffusion sample"
+    },
+    {
+      "sample_id": "IMG-REAL-001",
+      "modality": "image",
+      "file_path": "data/backtest/images/real_camera_01.jpg",
+      "true_label": "Realism",
+      "generator_family": "Authentic_Real",
+      "notes": "Warm studio portrait anchor to prevent false positives"
+    },
+    {
+      "sample_id": "VID-SORA-001",
+      "modality": "video",
+      "file_path": "data/backtest/videos/sora_veo_clip_01.mp4",
+      "true_label": "Deepfake",
+      "generator_family": "Sora_Veo_VideoGen",
+      "notes": "Short vertical AI video (TikTok/Reels)"
+    },
+    {
+      "sample_id": "VID-REAL-001",
+      "modality": "video",
+      "file_path": "data/backtest/videos/real_phone_clip_01.mp4",
+      "true_label": "Realism",
+      "generator_family": "Authentic_Real",
+      "notes": "Handheld smartphone video anchor"
+    },
+    {
+      "sample_id": "AUD-ELEVEN-001",
+      "modality": "audio",
+      "file_path": "data/backtest/audio/elevenlabs_vi_01.wav",
+      "true_label": "Deepfake",
+      "generator_family": "ElevenLabs_TTS",
+      "notes": "Vietnamese cloned voice clip"
+    },
+    {
+      "sample_id": "AUD-REAL-001",
+      "modality": "audio",
+      "file_path": "data/backtest/audio/real_speech_vi_01.wav",
+      "true_label": "Realism",
+      "generator_family": "Authentic_Real",
+      "notes": "Authentic phone/mic Vietnamese speech anchor"
+    }
+  ]
+}

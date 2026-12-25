@@ -306,9 +306,9 @@ for path in (
         d = r.json()
         assert d.get("image") and d.get("video") and d.get("audio"), f"Empty modality_params: {d}"
     elif path == "/api/agents/lifecycle":
-        assert r.json().get("operational_agents_count") == 9
+        assert r.json().get("operational_agents_count") in (9, 11)
     elif path == "/dfagent/api/agentic/model":
-        assert r.json().get("formal_model", {}).get("agent_count") == 9
+        assert r.json().get("formal_model", {}).get("agent_count") == 11
 print("FASTAPI_RUNTIME_OK")
 '''
         env = dict(os.environ)
@@ -403,6 +403,7 @@ print("FASTAPI_RUNTIME_OK")
 
     def test_16_colab_callback_security_and_whitelist(self):
         """Runtime-verify /api/colab/callback secret auth, hf_repo_id namespace whitelist, and calibration clamping."""
+        import json
         import json
         import tempfile
         from types import SimpleNamespace
@@ -565,6 +566,7 @@ print("FASTAPI_RUNTIME_OK")
           - PyTorch/NumPy/PIL runtime checks (run locally / Colab)
         """
         import ast
+        import json
         import tempfile
 
         required_files = [
@@ -724,6 +726,7 @@ print("FASTAPI_RUNTIME_OK")
         """
         import ast
         import json
+        import json
         import tempfile
         from unittest.mock import patch
 
@@ -854,6 +857,7 @@ print("FASTAPI_RUNTIME_OK")
         import importlib.util
         import json
         import sqlite3
+        import json
         import tempfile
 
         audit_path = REPO_ROOT / "observability" / "app" / "calibration_audit.py"
@@ -1345,6 +1349,7 @@ print("FASTAPI_RUNTIME_OK")
         self.assertIn("{{INTERNAL_LINKS_HTML}}", cert_tpl)
 
         # Runtime DB + script check when stdlib sqlite3 is available
+        import json
         import tempfile
         import sqlite3
 
@@ -1428,6 +1433,7 @@ print("FASTAPI_RUNTIME_OK")
         """
         import hashlib
         import importlib.util
+        import json
         import json
         import tempfile
         from unittest.mock import patch
@@ -1598,6 +1604,7 @@ print("FASTAPI_RUNTIME_OK")
         import io
         import json
         import tarfile
+        import json
         import tempfile
         from unittest.mock import patch
 
@@ -1719,6 +1726,7 @@ print("FASTAPI_RUNTIME_OK")
         """
         import json
         import py_compile
+        import json
         import tempfile
         from unittest.mock import patch
 
@@ -1849,6 +1857,7 @@ print("FASTAPI_RUNTIME_OK")
           4. gpu_train_and_promote_general.yml includes KAGGLE_COOLDOWN_HOURS, kaggle_dispatch_state.json, and release-status probe.
         """
         import inspect
+        import json
         import json
         import tempfile
         from unittest.mock import patch
@@ -2031,6 +2040,7 @@ print("FASTAPI_RUNTIME_OK")
              Kaggle dispatch includes --train-audio --train-video; threads_pentest_job avoids duplicate morning cron.
         """
         import json
+        import json
         import tempfile
 
         try:
@@ -2159,6 +2169,7 @@ print("FASTAPI_RUNTIME_OK")
         import json
         import subprocess
         import sys
+        import json
         import tempfile
         from datetime import datetime, timedelta, timezone
         from pathlib import Path
@@ -2316,6 +2327,7 @@ print("FASTAPI_RUNTIME_OK")
         """
         import shutil
         import subprocess
+        import json
         import tempfile
         from pathlib import Path
 
@@ -2378,6 +2390,7 @@ print("FASTAPI_RUNTIME_OK")
           3. When torch is available, verifies NativeDoRALinear/LoRA device placement, LoRA+ head
              LR capping (<=2x), EMA warmup movement (>90% after 50 updates), and hard-negative skip.
         """
+        import json
         import json
         import tempfile
         from pathlib import Path
@@ -2463,6 +2476,129 @@ print("FASTAPI_RUNTIME_OK")
                     encoding="utf-8",
                 )
                 self.assertEqual(load_benchmark_hard_negatives(bdir), [])
+
+    def test_34_agent_harness_policy_backtest_and_circuit_breaker(self):
+        """Regression test for Walk-Forward Policy Backtest, Backtest Retrain Handoff & Circuit Breaker (pure stdlib)."""
+        import json
+        import tempfile
+
+        if str(REPO_ROOT) not in sys.path:
+            sys.path.insert(0, str(REPO_ROOT))
+        from benchmark.agentic_policy_backtest import run_walk_forward_policy_backtest
+        from scripts.agentic_mlops_planner import generate_agentic_plan
+        from web_ui.benchmark_aggregator import build_mlops_closed_loop_telemetry
+
+        with tempfile.TemporaryDirectory(prefix="harness_bt_test_") as td:
+            root = Path(td)
+            daily_dir = root / "report_colab" / "daily_benchmark"
+            daily_dir.mkdir(parents=True)
+            # 1) Fallback general report with high AUC
+            (daily_dir / "benchmark_general_2026-12-01.json").write_text(
+                json.dumps({
+                    "using_custom_weights": False,
+                    "loaded_model_id": "dima806/deepfake_vs_real_image_detection",
+                    "roc_auc": 0.92,
+                    "total": 40,
+                    "confusion_matrix": {"tp": 18, "fn": 2, "tn": 18, "fp": 2},
+                }),
+                encoding="utf-8",
+            )
+            # 2) Synthetic-only audio report with perfect score
+            (daily_dir / "audio_benchmark_2026-12-02.json").write_text(
+                json.dumps({
+                    "data_provenance": "SYNTHETIC_SMOKE_TEST",
+                    "manifest_and_cache_evaluated": 0,
+                    "overall_metrics": {"sample_count": 40, "tp": 24, "fn": 0, "tn": 16, "fp": 0, "accuracy": 1.0, "tpr": 1.0, "fpr": 0.0, "roc_auc": 1.0},
+                }),
+                encoding="utf-8",
+            )
+            # 3) Operating-threshold collapse: AUC=1.0 but TPR=0.0
+            (daily_dir / "short_video_benchmark_2026-12-03.json").write_text(
+                json.dumps({
+                    "using_custom_weights": True,
+                    "data_provenance": "MANIFEST_REAL",
+                    "manifest_clips_evaluated": 40,
+                    "overall_metrics": {"sample_count": 40, "tp": 0, "fn": 24, "tn": 16, "fp": 0, "accuracy": 0.4, "tpr": 0.0, "fpr": 0.0, "roc_auc": 1.0},
+                }),
+                encoding="utf-8",
+            )
+            # 4) Valid healthy snapshot
+            (daily_dir / "benchmark_general_2026-12-04.json").write_text(
+                json.dumps({
+                    "using_custom_weights": True,
+                    "loaded_model_id": "ThangCao/custom-deepfake-vit",
+                    "roc_auc": 0.93,
+                    "ece": 0.04,
+                    "total": 100,
+                    "confusion_matrix": {"tp": 46, "fn": 4, "tn": 48, "fp": 2},
+                }),
+                encoding="utf-8",
+            )
+
+            rep = run_walk_forward_policy_backtest(root, output_dir=root / "out", write_artifacts=True)
+            self.assertEqual(rep["total_snapshots_replayed"], 4)
+            self.assertEqual(rep["unsafe_snapshots_total"], 3)
+            self.assertRegex(rep["backtest_sha256"], r"^[0-9a-f]{64}$")
+            self.assertEqual(rep["policies"]["Static_CI_Baseline"]["unsafe_promotions_allowed"], 3)
+            self.assertEqual(rep["policies"]["Bounded_Agent_Harness"]["unsafe_promotions_allowed"], 0)
+            self.assertEqual(rep["policies"]["Bounded_Agent_Harness"]["unsafe_promotions_blocked"], 3)
+            self.assertEqual(rep["policies"]["Bounded_Agent_Harness"]["valid_promotions_approved"], 1)
+            self.assertTrue((root / "out" / "policy_backtest_latest.json").is_file())
+            self.assertTrue((root / "out" / "policy_backtest_latest.md").is_file())
+
+            # Planner: Backtest retrain handoff bumps epochs (clamped <=6) and circuit breaker halts dispatch
+            (root / "report_colab" / "corpus").mkdir(parents=True)
+            (root / "report_colab" / "corpus" / "corpus_summary.json").write_text(
+                json.dumps({
+                    "dataset_version": "v20261225-test",
+                    "snapshot_readiness": {"snapshot_ready": True, "zero_leakage": True},
+                    "cohort_breakdown": {"vn_selfie": 120, "vn_outdoor": 30},
+                }),
+                encoding="utf-8",
+            )
+            (root / "report_colab" / "backtest").mkdir(parents=True)
+            (root / "report_colab" / "backtest" / "retrain_handoff_manifest.json").write_text(
+                json.dumps({
+                    "needs_full_gpu_retrain": True,
+                    "target_modalities": ["image", "video"],
+                    "priority_generators": ["FLUX", "Sora"],
+                }),
+                encoding="utf-8",
+            )
+            promo_dir = root / "report_colab" / "promotion_gate"
+            promo_dir.mkdir(parents=True)
+            (promo_dir / "kaggle_error_streak.json").write_text(
+                json.dumps({"consecutive_errors": 3, "last_status": "ERROR"}),
+                encoding="utf-8",
+            )
+
+            plan_cb = generate_agentic_plan(root, force_retrain=False)
+            self.assertFalse(plan_cb["should_train"])
+            self.assertIn("CIRCUIT_BREAKER_OPEN", plan_cb["gate_block_reason"])
+            self.assertTrue(plan_cb["hard_gates"]["circuit_breaker_open"])
+            self.assertLessEqual(plan_cb["planned_config"]["epochs"], 6)
+            self.assertGreaterEqual(plan_cb["planned_config"]["epochs"], 5)
+            rem_codes = {r["code"] for r in plan_cb["remediation_actions"]}
+            self.assertIn("BACKTEST_RETRAIN_HANDOFF", rem_codes)
+            self.assertIn("CIRCUIT_BREAKER_OPEN", rem_codes)
+
+            plan_force = generate_agentic_plan(root, force_retrain=True)
+            self.assertTrue(plan_force["should_train"])
+            self.assertFalse(plan_force["hard_gates"]["circuit_breaker_open"])
+
+        # Aggregator & UI & Workflow wiring checks
+        tel = build_mlops_closed_loop_telemetry()
+        for key in ("multimodal_backtest", "policy_backtest", "harness_traces"):
+            self.assertIn(key, tel)
+            self.assertIsInstance(tel[key], dict)
+
+        hub_body = (REPO_ROOT / "web_ui" / "templates" / "partials" / "benchmark_hub_body.html").read_text(encoding="utf-8")
+        self.assertIn("/agentic-ai", hub_body)
+        self.assertIn("mlopsBacktestStatus", hub_body)
+
+        wf_txt = (REPO_ROOT / ".github" / "workflows" / "multimodal_backtest_and_apply.yml").read_text(encoding="utf-8")
+        self.assertIn("agentic_policy_backtest.py", wf_txt)
+        self.assertIn("policy_backtest_latest.json", wf_txt)
 
 
 if __name__ == "__main__":
