@@ -439,7 +439,7 @@
             </div>
             <div>
                 <div class="header-title"><span data-copy-vi="Bảng điều phối đa tác thể" data-copy-en="Multi-agent orchestration">Bảng điều phối đa tác thể</span></div>
-                <div class="header-subtitle"><span data-copy-vi="Điều phối tác thể bằng LangGraph StateGraph" data-copy-en="Agent orchestration with LangGraph StateGraph">Điều phối tác thể bằng LangGraph StateGraph</span></div>
+                <div class="header-subtitle"><span data-copy-vi="Bounded-Autonomy Agent Harness (4 Planes · 11 Agents A0–A8)" data-copy-en="Bounded-Autonomy Agent Harness (4 Planes · 11 Agents A0–A8)">Bounded-Autonomy Agent Harness (4 Planes · 11 Agents A0–A8)</span></div>
             </div>
         </div>
         <div class="header-actions">
@@ -523,43 +523,67 @@
             </div>
         </section>
 
-        <!-- Multi-Agent 4-Step Stepper -->
+        <!-- Agentic Harness Governance Strip -->
+        <section class="stepper-section" style="margin-bottom: 20px;">
+            <div class="section-header" style="margin-bottom: 12px;">
+                <div class="section-title">
+                    <i class="fa-solid fa-shield-halved" style="color: var(--accent-cyan);"></i>
+                    <span>Agentic Harness Governance (L1/L2/L3 Gates &amp; Dual-Layer Backtest)</span>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px;">
+                <div style="background: rgba(15,23,42,0.7); border: 1px solid var(--border-color); border-left: 3px solid var(--accent-purple); border-radius: 10px; padding: 12px;">
+                    <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">A6 Bounded Meta-Planner</div>
+                    <div class="mono" style="font-size: 0.95rem; font-weight: 700; color: var(--accent-cyan); margin-top: 4px;" id="orchPlanStat">Checking...</div>
+                </div>
+                <div style="background: rgba(15,23,42,0.7); border: 1px solid var(--border-color); border-left: 3px solid var(--accent-green); border-radius: 10px; padding: 12px;">
+                    <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">A8 Dual-Layer Backtest</div>
+                    <div class="mono" style="font-size: 0.95rem; font-weight: 700; color: var(--accent-green); margin-top: 4px;" id="orchBacktestStat">Checking...</div>
+                </div>
+                <div style="background: rgba(15,23,42,0.7); border: 1px solid var(--border-color); border-left: 3px solid var(--accent-amber); border-radius: 10px; padding: 12px;">
+                    <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">4-Stream &amp; Promotion Gate</div>
+                    <div class="mono" style="font-size: 0.95rem; font-weight: 700; color: var(--accent-amber); margin-top: 4px;" id="orchGateStat">Checking...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Multi-Agent 4-Plane Harness Stepper -->
         <section class="stepper-section">
             <div class="section-header">
                 <div class="section-title">
                     <i class="fa-solid fa-diagram-project" style="color: var(--accent-cyan);"></i>
-                    <span data-copy-vi="Luồng bàn giao giữa bốn tác thể" data-copy-en="Four-agent handoff workflow">Luồng bàn giao giữa bốn tác thể</span>
+                    <span data-copy-vi="Kiến trúc 4 tầng Bounded-Autonomy Agent Harness" data-copy-en="4-Plane Bounded-Autonomy Agent Harness">Kiến trúc 4 tầng Bounded-Autonomy Agent Harness</span>
                 </div>
                 <span class="mono" style="font-size: 0.8rem; color: var(--text-muted);" id="valRunId"><span data-copy-vi="Đang tải mã lượt chạy" data-copy-en="Loading run ID">Đang tải mã lượt chạy</span></span>
             </div>
             
             <div class="stepper-track">
-                <!-- Node 1 -->
+                <!-- Plane 1 -->
                 <div class="step-node completed">
-                    <span class="step-badge badge-done"><span data-copy-vi="Hoàn tất" data-copy-en="Completed">Hoàn tất</span></span>
-                    <div class="step-title">1. Data Harvester Agent</div>
-                    <div class="step-desc">Cào Threads/IG/FB & Face Vault, đồng bộ đúng thư mục GDrive 5 TB qua User OAuth.</div>
+                    <span class="step-badge badge-done">Plane 1</span>
+                    <div class="step-title">Plane 1 · Perception &amp; Routing (A0–A1)</div>
+                    <div class="step-desc">C2PA Provenance, Screenshot Unwrap, 6D Evidence &amp; Active Learning Vault.</div>
                 </div>
 
-                <!-- Node 2 -->
+                <!-- Plane 2 -->
                 <div class="step-node completed">
-                    <span class="step-badge badge-done"><span data-copy-vi="Hoàn tất" data-copy-en="Completed">Hoàn tất</span></span>
-                    <div class="step-title">2. Colab Trainer Agent</div>
-                    <div class="step-desc">Tự động kích hoạt GPU Colab, Continual LoRA Fine-Tuning 5 epochs, xuất checkpoint weights.</div>
+                    <span class="step-badge badge-done">Plane 2</span>
+                    <div class="step-title">Plane 2 · Triad Vote &amp; Hard Veto (A2_G/M/C)</div>
+                    <div class="step-desc">3-Vote Independent Council, 5 Safety Inequalities &amp; HITL Split Escalation.</div>
                 </div>
 
-                <!-- Node 3 -->
+                <!-- Plane 3 -->
                 <div class="step-node completed">
-                    <span class="step-badge badge-done"><span data-copy-vi="Hoàn tất" data-copy-en="Completed">Hoàn tất</span></span>
-                    <div class="step-title">3. Red-Team Pentester Agent</div>
-                    <div class="step-desc">Kiểm thử đa giác mạc, LipSync & Wavelet đối kháng, thẩm định chuẩn EER &lt;= 5%.</div>
+                    <span class="step-badge badge-done">Plane 3</span>
+                    <div class="step-title">Plane 3 · Bounded Planner &amp; Kaggle GPU (A3–A6)</div>
+                    <div class="step-desc">Zero-Leakage 70/15/15 Corpus, Clamped Meta-Planner, 12h Cooldown &amp; Circuit Breaker.</div>
                 </div>
 
-                <!-- Node 4 -->
+                <!-- Plane 4 -->
                 <div class="step-node completed">
-                    <span class="step-badge badge-done"><span data-copy-vi="Hoàn tất" data-copy-en="Completed">Hoàn tất</span></span>
-                    <div class="step-title">4. Executive Reporter Agent</div>
-                    <div class="step-desc">Tự động xuất file Word (.docx) chuẩn Viện/Trường, cập nhật paper_v2.md & GDrive.</div>
+                    <span class="step-badge badge-done">Plane 4</span>
+                    <div class="step-title">Plane 4 · Scout &amp; L2/L3 Backtest (A7–A8)</div>
+                    <div class="step-desc">Threat Scout, Multimodal Auto-Rollback &amp; Walk-Forward Policy Backtest.</div>
                 </div>
             </div>
         </section>
@@ -843,6 +867,21 @@
                 document.getElementById('valParamDualVid').innerText = `${Number(vidP.weight_general_video ?? 0.4).toFixed(2)} / ${Number(vidP.weight_human_video ?? 0.6).toFixed(2)}`;
                 document.getElementById('valParamVault').innerText = `${fbSum.total_events || 0} phản ánh | ${fbSum.vault_pending_count || 0} mẫu chờ`;
                 document.getElementById('valCalibStatus').innerText = vidP.calibration_status || 'ACTIVE';
+
+                // Sync Agentic Harness Governance Strip
+                const hg = data.harness_governance || {};
+                const ap = hg.agentic_planner || {};
+                const apCfg = ap.planned_config || {};
+                const mmBt = hg.multimodal_backtest || {};
+                const polBt = hg.policy_backtest || {};
+                const pGate = hg.promotion_gate || {};
+                const ha = hg.health_audit || {};
+                const planEl = document.getElementById('orchPlanStat');
+                const btEl = document.getElementById('orchBacktestStat');
+                const gateEl = document.getElementById('orchGateStat');
+                if (planEl) planEl.innerText = ap.available ? `${ap.should_train ? 'DISPATCH' : 'HOLD'} (ep=${apCfg.epochs ?? '--'}, sbi=${apCfg.sbi_prob ?? '--'})` : 'UNINITIALIZED';
+                if (btEl) btEl.innerText = `${mmBt.verdict || 'READY'} | ${polBt.total_snapshots_replayed || 0} snaps (saved=${polBt.redundant_gpu_dispatches_saved || 0})`;
+                if (gateEl) gateEl.innerText = `${ha.overall_status || 'UNKNOWN'} | ${pGate.promotion_approved ? 'PROMO:OK' : 'PROMO:HOLD'}`;
 
                 // Render 4-Platform Short-Video Pentest Table
                 const svp = data.short_video_pentest || {};

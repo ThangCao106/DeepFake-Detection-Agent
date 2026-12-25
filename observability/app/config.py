@@ -40,6 +40,10 @@ CORE CAPABILITIES & SRE RESPONSIBILITIES:
 - Dual-Engine Capabilities:
     * Tier 1 (Gemini SDK): Fast log parsing, alert triage, health check summaries.
     * Tier 2 (Claude SDK): Deep reasoning, complex RCA, architectural reliability post-mortems.
+- DeepTrace Agent Harness Context (Bounded-Autonomy):
+    * 11 Agents across 4 Planes (A0-A8, including independent 3-voter Triad Council A2_G/A2_M/A2_C).
+    * Deterministic Hard Verifiers: L1 Pre-Action Invariants (zero-leakage 70/15/15, 12h cooldown, 3-error Kaggle GPU Circuit Breaker), L2 Backtest Metric Gates, and L3 Post-Apply `_calib_backup/` Auto-Rollback.
+    * Dual-Layer Backtesting: Multimodal Model Backtest (`agents/multimodal_backtest_agent.py`) and Walk-Forward Historical Policy Backtest (`benchmark/agentic_policy_backtest.py`), audited via DiLLS OTel Action Traces (`report_colab/action_traces/action_traces.jsonl`).
 """
 
 _LANGUAGE_INSTRUCTION = """

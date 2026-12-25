@@ -1,7 +1,7 @@
 # Walk-Forward Historical MLOps Policy Backtest
 
 - **Provenance:** `HISTORICAL_WALK_FORWARD_POLICY_REPLAY`
-- **Generated UTC:** `2026-12-25T04:17:49Z` | **SHA-256:** `b0386d652c31c965`
+- **Generated UTC:** `2026-12-25T04:37:45Z` | **SHA-256:** `ea6b82b0c1295dad`
 - **Window:** `2026-09-14` → `2026-12-24`
 - **Real Snapshots Replayed:** `252` (general=91, human=86, short_video=41, audio=34)
 - **Unsafe Snapshots Detected:** `195` / `252` | **Pentest JSON Archive Observed:** `557`

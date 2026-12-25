@@ -2056,8 +2056,9 @@ async def get_reports_digest_api() -> dict:
 
 
 @app.get("/api/agents/lifecycle")
+@app.get("/dfagent/api/agents/lifecycle")
 async def get_agents_lifecycle_api() -> dict:
-    """Return LIVE operational status and real SQLite metrics for all Autonomous MLOps & Forensic Agents."""
+    """Return LIVE operational status and real SQLite/Harness metrics for all 11 Agents (4 Planes)."""
     import sqlite3
     db_path = get_deepfake_db_path()
     cdir = _resolve_custom_vit_dir_obs()
@@ -2161,10 +2162,50 @@ async def get_agents_lifecycle_api() -> dict:
         "vn_tau_star": float(vn_cal.get("optimal_decision_threshold_tau_star", 0.58)),
     }
 
+    harness_governance: dict = {}
+    try:
+        _ensure_repo_root_on_path()
+        from web_ui.benchmark_aggregator import build_mlops_closed_loop_telemetry
+
+        harness_governance = build_mlops_closed_loop_telemetry()
+    except Exception:
+        plan_fb = _load_json_obs(_resolve_repo_path_obs("report_colab", "promotion_gate", "agentic_mlops_plan_latest.json"), {})
+        bt_fb = _load_json_obs(_resolve_repo_path_obs("report_colab", "backtest", "backtest_latest.json"), {})
+        pbt_fb = _load_json_obs(_resolve_repo_path_obs("report_colab", "backtest", "policy_backtest_latest.json"), {})
+        pbt_bh = (pbt_fb.get("policies") or {}).get("Bounded_Agent_Harness") or {}
+        pbt_st = (pbt_fb.get("policies") or {}).get("Static_CI_Baseline") or {}
+        harness_governance = {
+            "agentic_planner": {
+                "available": bool(plan_fb),
+                "should_train": bool(plan_fb.get("should_train", False)),
+                "gate_block_reason": str(plan_fb.get("gate_block_reason") or ""),
+                "planned_config": plan_fb.get("planned_config") or {},
+                "top_priority_cohort": (plan_fb.get("priority_cohorts") or [None])[0],
+                "plan_sha256": str(plan_fb.get("plan_sha256") or ""),
+                "hard_gates": plan_fb.get("hard_gates") or {},
+            },
+            "multimodal_backtest": {
+                "available": bool(bt_fb),
+                "verdict": str((bt_fb.get("review") or {}).get("verdict") or "UNINITIALIZED"),
+                "total_samples": int(((bt_fb.get("review") or {}).get("overall") or {}).get("count") or 0),
+            },
+            "policy_backtest": {
+                "available": bool(pbt_fb),
+                "total_snapshots_replayed": int(pbt_fb.get("total_snapshots_replayed") or 0),
+                "unsafe_snapshots_total": int(pbt_fb.get("unsafe_snapshots_total") or 0),
+                "static_unsafe_allowed": int(pbt_st.get("unsafe_promotions_allowed") or 0),
+                "harness_unsafe_blocked": int(pbt_bh.get("unsafe_promotions_blocked") or 0),
+                "safety_veto_rate": pbt_bh.get("safety_veto_rate"),
+                "redundant_gpu_dispatches_saved": int(pbt_bh.get("redundant_gpu_dispatches_saved") or 0),
+            },
+        }
+
     return {
         "status": "SUCCESS",
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "operational_agents_count": 9,
+        "operational_agents_count": 11,
+        "plane_count": 4,
+        "paradigm": "Bounded-Autonomy Agent Harness (4 Planes · 11 Agents)",
         "counts": counts,
         "agents": {
             "pentest_agent": pentest_info,
@@ -2172,6 +2213,7 @@ async def get_agents_lifecycle_api() -> dict:
             "benchmark_agent": benchmark_info,
             "curation_purge_agent": curation_info,
         },
+        "harness_governance": harness_governance,
     }
 
 
@@ -2378,6 +2420,14 @@ def _collect_agentic_model_payload_observability() -> dict:
                 payload = json.loads(resp.read().decode("utf-8"))
                 if isinstance(payload, dict) and "formal_model" in payload:
                     return payload
+    except Exception:
+        pass
+
+    try:
+        repo_root = _ensure_repo_root_on_path()
+        from forensics_kernel.agent_harness_model import build_agent_harness_payload
+
+        return build_agent_harness_payload(project_root=repo_root)
     except Exception:
         pass
 
@@ -2773,6 +2823,87 @@ async def simulate_harness_action_api(request: Request) -> dict:
         return {"status": "ok", **run_action_layer_simulation(payload)}
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/agentic/run-planner")
+@app.post("/dfagent/api/agentic/run-planner")
+async def run_agentic_planner_api() -> dict:
+    """Execute A6 Bounded-Autonomy Meta-Planner (proxied to core :5000 with standalone fallback)."""
+    proxied = await _proxy_to_core("POST", "/api/agentic/run-planner", json_body={}, timeout=20.0)
+    if isinstance(proxied, dict) and proxied.get("status") == "ok":
+        return proxied
+    repo_root = _ensure_repo_root_on_path()
+    try:
+        from scripts.agentic_mlops_planner import generate_agentic_plan, write_plan_artifacts
+
+        plan = generate_agentic_plan(project_root=repo_root, trigger_workflow="dfagent_cockpit", emit_trace=True)
+        write_plan_artifacts(plan, repo_root / "report_colab" / "promotion_gate")
+        pc = plan.get("planned_config") or {}
+        reason = plan.get("gate_block_reason") or "READY"
+        return {
+            "status": "ok",
+            "message": f"A6 Meta-Planner: should_train={plan.get('should_train')} (ep={pc.get('epochs')}, bs={pc.get('batch_size')}, sbi={pc.get('sbi_prob')}) | {reason}",
+            "plan": plan,
+        }
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+@app.post("/api/agentic/run-policy-backtest")
+@app.post("/dfagent/api/agentic/run-policy-backtest")
+async def run_agentic_policy_backtest_api() -> dict:
+    """Execute A8 Walk-Forward Policy Backtest (proxied to core :5000 with standalone fallback)."""
+    proxied = await _proxy_to_core("POST", "/api/agentic/run-policy-backtest", json_body={}, timeout=30.0)
+    if isinstance(proxied, dict) and proxied.get("status") == "ok":
+        return proxied
+    repo_root = _ensure_repo_root_on_path()
+    try:
+        from benchmark.agentic_policy_backtest import run_walk_forward_policy_backtest
+
+        rep = run_walk_forward_policy_backtest(project_root=repo_root, write_artifacts=True)
+        bh = (rep.get("policies") or {}).get("Bounded_Agent_Harness") or {}
+        blocked = bh.get("unsafe_promotions_blocked", 0)
+        unsafe_total = rep.get("unsafe_snapshots_total", 0)
+        gpu_saved = bh.get("redundant_gpu_dispatches_saved", 0)
+        veto_pct = round(float(bh.get("safety_veto_rate", 0.0)) * 100.0, 1)
+        try:
+            from forensics_kernel.action_trace_store import record_action_trace
+
+            record_action_trace(
+                {
+                    "action_type": "DETERMINISTIC_VETO",
+                    "activity": "WALK_FORWARD_POLICY_BACKTEST",
+                    "actor": "A8_policy_backtester",
+                    "decision": f"BLOCKED_{blocked}_OF_{unsafe_total}",
+                    "confidence": 1.0,
+                    "rule_or_rubric_triggered": "WALK_FORWARD_CAUSAL_REPLAY",
+                    "state_effect": f"GPU_SAVED_{gpu_saved}",
+                    "inputs_summary": {
+                        "total_snapshots_replayed": rep.get("total_snapshots_replayed", 0),
+                        "unsafe_snapshots_total": unsafe_total,
+                    },
+                    "outputs_summary": {
+                        "safety_veto_rate": bh.get("safety_veto_rate"),
+                        "redundant_gpu_dispatches_saved": gpu_saved,
+                        "backtest_sha256": rep.get("backtest_sha256", ""),
+                    },
+                },
+                trace_file=repo_root / "report_colab" / "action_traces" / "action_traces.jsonl",
+            )
+        except Exception:
+            pass
+        return {
+            "status": "ok",
+            "message": f"A8 Policy Backtest: replayed={rep.get('total_snapshots_replayed')} snaps | blocked={blocked}/{unsafe_total} ({veto_pct}% Veto) | gpu_saved={gpu_saved}",
+            "summary": {
+                "total_snapshots_replayed": rep.get("total_snapshots_replayed"),
+                "unsafe_snapshots_total": unsafe_total,
+                "policies": rep.get("policies"),
+                "backtest_sha256": rep.get("backtest_sha256"),
+            },
+        }
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
 
 
 app.mount("/", StaticFiles(directory="static", html=True), name="static")

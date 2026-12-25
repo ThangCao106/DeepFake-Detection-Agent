@@ -292,6 +292,7 @@ for path in (
     "/diagrams",
     "/dfagent/diagrams",
     "/api/agents/lifecycle",
+    "/dfagent/api/agents/lifecycle",
     "/api/feedback/review-queue",
     "/api/calibration/metrics",
     "/api/lora/status",
@@ -305,8 +306,10 @@ for path in (
     if path == "/dfagent/api/benchmark/modality_params":
         d = r.json()
         assert d.get("image") and d.get("video") and d.get("audio"), f"Empty modality_params: {d}"
-    elif path == "/api/agents/lifecycle":
-        assert r.json().get("operational_agents_count") in (9, 11)
+    elif path in ("/api/agents/lifecycle", "/dfagent/api/agents/lifecycle"):
+        d = r.json()
+        assert d.get("operational_agents_count") == 11
+        assert "harness_governance" in d
     elif path == "/dfagent/api/agentic/model":
         assert r.json().get("formal_model", {}).get("agent_count") == 11
 print("FASTAPI_RUNTIME_OK")
@@ -2599,6 +2602,77 @@ print("FASTAPI_RUNTIME_OK")
         wf_txt = (REPO_ROOT / ".github" / "workflows" / "multimodal_backtest_and_apply.yml").read_text(encoding="utf-8")
         self.assertIn("agentic_policy_backtest.py", wf_txt)
         self.assertIn("policy_backtest_latest.json", wf_txt)
+
+    def test_35_dfagent_agentic_mlops_cockpit_upgrade(self):
+        """Regression test for /dfagent & /dfagent/orchestrator upgrade to 11-Agent Bounded-Autonomy Harness."""
+        import json
+        import tempfile
+
+        if str(REPO_ROOT) not in sys.path:
+            sys.path.insert(0, str(REPO_ROOT))
+        from scripts.agentic_mlops_planner import generate_agentic_plan
+
+        obs_html = (REPO_ROOT / "observability" / "static" / "index.html").read_text(encoding="utf-8")
+        for tok in (
+            "Điều phối Agentic",
+            "11 Agents",
+            "agPlanDecision",
+            "agBacktestDecision",
+            "agStreamPills",
+            "api/agentic/run-planner",
+            "api/agentic/run-policy-backtest",
+            "plane1LiveMeta",
+            "plane2LiveMeta",
+            "plane3LiveMeta",
+            "plane4LiveMeta",
+        ):
+            self.assertIn(tok, obs_html, f"Missing '{tok}' in observability/static/index.html")
+        self.assertNotIn(">9 Agents<", obs_html)
+        self.assertNotIn("+8.4% Acc (70% VRAM Saved)", obs_html)
+
+        orch_html = (REPO_ROOT / "web_ui" / "templates" / "orchestrator_dashboard.html").read_text(encoding="utf-8")
+        for tok in (
+            "Bounded-Autonomy Agent Harness",
+            "orchPlanStat",
+            "orchBacktestStat",
+            "orchGateStat",
+        ):
+            self.assertIn(tok, orch_html, f"Missing '{tok}' in orchestrator_dashboard.html")
+        self.assertNotIn("2. Colab Trainer Agent", orch_html)
+
+        # Verify emit_trace=True actually writes a normalized DiLLS trace (no swallowed TypeError)
+        with tempfile.TemporaryDirectory(prefix="planner_trace_test_") as td:
+            root = Path(td)
+            (root / "report_colab" / "corpus").mkdir(parents=True)
+            (root / "report_colab" / "corpus" / "corpus_summary.json").write_text(
+                json.dumps({
+                    "dataset_version": "v20261225-trace",
+                    "snapshot_readiness": {"snapshot_ready": True, "zero_leakage": True},
+                    "cohort_breakdown": {"vn_occlusion_glasses_mask": 40},
+                }),
+                encoding="utf-8",
+            )
+            generate_agentic_plan(root, emit_trace=True)
+            trace_file = root / "report_colab" / "action_traces" / "action_traces.jsonl"
+            self.assertTrue(trace_file.is_file(), "emit_trace=True failed to create action_traces.jsonl")
+            rows = [json.loads(ln) for ln in trace_file.read_text(encoding="utf-8").splitlines() if ln.strip()]
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["activity"], "HARNESS_META_PLANNER")
+            self.assertEqual(rows[0]["action_type"], "DETERMINISTIC_VETO")
+            self.assertEqual(rows[0]["actor"], "A6_meta_planner")
+
+        # Optional Flask runtime smoke check (skipped on bare stdlib CI)
+        try:
+            from web_ui.app import app as flask_app
+        except ImportError:
+            return
+        client = flask_app.test_client()
+        r_plan = client.post("/dfagent/api/agentic/run-planner")
+        self.assertEqual(r_plan.status_code, 200)
+        self.assertEqual(r_plan.get_json().get("status"), "ok")
+        r_bt = client.post("/dfagent/api/agentic/run-policy-backtest")
+        self.assertEqual(r_bt.status_code, 200)
+        self.assertEqual(r_bt.get_json().get("status"), "ok")
 
 
 if __name__ == "__main__":

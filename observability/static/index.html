@@ -1175,7 +1175,7 @@
               <li>
                 <a href="#live-agent" id="nav-live-agent" class="nav-item">
                   <span class="nav-icon" aria-hidden="true">◉</span>
-                  <span class="nav-label"><span data-copy-vi="Điều phối MLOps" data-copy-en="MLOps orchestration">Điều phối MLOps</span></span>
+                  <span class="nav-label"><span data-copy-vi="Điều phối Agentic" data-copy-en="Agentic orchestration">Điều phối Agentic</span></span>
                 </a>
               </li>
             </ul>
@@ -1396,21 +1396,26 @@
         </div>
       </section>
 
-      <!-- TAB 0: LIVE AGENT (MULTI-AGENT AUTONOMOUS LIFECYCLE) -->
+      <!-- TAB 0: LIVE AGENT (4-PLANE 11-AGENT BOUNDED-AUTONOMY HARNESS) -->
       <section id="tab-live-agent" aria-labelledby="title-live-agent" class="tab-view">
         <div class="view-header">
           <div>
-            <h2 class="view-title" id="title-live-agent" tabindex="-1"><span data-copy-vi="Điều phối MLOps" data-copy-en="MLOps orchestration">Điều phối MLOps</span></h2>
-            <p class="view-desc"><span data-copy-vi="Theo dõi trạng thái các tác vụ kiểm định, huấn luyện LoRA, benchmark và rà soát dữ liệu." data-copy-en="Track audit, LoRA training, benchmark and data review jobs.">Theo dõi trạng thái các tác vụ kiểm định, huấn luyện LoRA, benchmark và rà soát dữ liệu.</span></p>
+            <h2 class="view-title" id="title-live-agent" tabindex="-1"><span data-copy-vi="Điều phối Agentic &amp; Harness Lifecycle" data-copy-en="Agentic &amp; Harness Lifecycle">Điều phối Agentic &amp; Harness Lifecycle</span></h2>
+            <p class="view-desc"><span data-copy-vi="Điều phối 11 tác thể trên 4 mặt phẳng Bounded-Autonomy Harness (A0–A8), cổng chặn tất định L1/L2/L3, bộ ngắt mạch Kaggle GPU 30h/tuần và Backtest hai lớp." data-copy-en="Orchestrate 11 agents across 4 Bounded-Autonomy Harness planes (A0–A8), deterministic L1/L2/L3 veto gates, Kaggle 30h/wk GPU circuit breaker, and dual-layer backtesting.">Điều phối 11 tác thể trên 4 mặt phẳng Bounded-Autonomy Harness (A0–A8), cổng chặn tất định L1/L2/L3, bộ ngắt mạch Kaggle GPU 30h/tuần và Backtest hai lớp.</span></p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadLiveAgentLifecycle(); loadOrchestratorTelemetry();">↻ Refresh</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('harness-actions')">🛡 Action Layer &amp; Veto</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="switchTab('agentic-model')">◇ 3D Harness (11 Agents)</button>
           </div>
         </div>
 
         <!-- 4 LIVE TELEMETRY KPI CARDS -->
-        <div class="grid-4" style="margin-bottom: 1.5rem;">
+        <div class="grid-4" style="margin-bottom: 1.25rem;">
           <div class="stat-pill">
-            <span class="label"><span data-copy-vi="Vòng Đời MLOps Tự Động" data-copy-en="Automated MLOps lifecycle">Vòng Đời MLOps Tự Động</span></span>
-            <span class="val" id="kpiActiveAgents" style="color: var(--accent-emerald);">9 Agents</span>
-            <span class="sub">Autonomous MLOps Closed-Loop</span>
+            <span class="label"><span data-copy-vi="Bounded-Autonomy Agent Harness" data-copy-en="Bounded-Autonomy Agent Harness">Bounded-Autonomy Agent Harness</span></span>
+            <span class="val" id="kpiActiveAgents" style="color: var(--accent-emerald);">11 Agents</span>
+            <span class="sub">4 Planes (A0–A8) · L1/L2/L3 Veto</span>
           </div>
           <div class="stat-pill">
             <span class="label"><span data-copy-vi="Pentest Tấn Công Xuyên Phá" data-copy-en="Adversarial testing">Pentest Tấn Công Xuyên Phá</span></span>
@@ -1429,16 +1434,43 @@
           </div>
         </div>
 
-        <!-- AUTONOMOUS MLOPS ORCHESTRATOR ACTION BAR & WEIGHTS MOUNT HEALTH -->
+        <!-- LIVE AGENTIC GOVERNANCE & DUAL-LAYER BACKTEST STRIP -->
+        <div class="grid-3" style="margin-bottom: 1.5rem;">
+          <div class="stat-pill" style="border-left: 3px solid #7c4dff;">
+            <span class="label">A6 Bounded Meta-Planner &amp; L1 Gate</span>
+            <span class="val" id="agPlanDecision" style="font-size: 1.05rem; color: var(--accent-cyan);">CHECKING...</span>
+            <span class="sub" id="agPlanMeta" style="color: var(--text-muted); font-family: var(--font-mono); font-size: 0.7rem;">Loading L1 gates &amp; circuit breaker...</span>
+          </div>
+          <div class="stat-pill" style="border-left: 3px solid var(--accent-emerald);">
+            <span class="label">A8 Dual-Layer Backtest &amp; L2/L3 Rollback</span>
+            <span class="val" id="agBacktestDecision" style="font-size: 1.05rem; color: var(--accent-emerald);">CHECKING...</span>
+            <span class="sub" id="agBacktestMeta" style="color: var(--text-muted); font-family: var(--font-mono); font-size: 0.7rem;">Loading walk-forward &amp; multimodal verdict...</span>
+          </div>
+          <div class="stat-pill" style="border-left: 3px solid var(--accent-amber);">
+            <span class="label">4-Stream Anti-Fallback &amp; Kaggle GPU 12h</span>
+            <div id="agStreamPills" style="display:flex; flex-wrap:wrap; gap:4px; margin: 4px 0;">
+              <span class="badge-sub">loading...</span>
+            </div>
+            <span class="sub" id="agKaggleGateMeta" style="color: var(--text-muted); font-family: var(--font-mono); font-size: 0.7rem;">Zero-leakage corpus &amp; promotion gate</span>
+          </div>
+        </div>
+
+        <!-- AUTONOMOUS AGENT HARNESS ACTION BAR & WEIGHTS MOUNT HEALTH -->
         <div class="grid-2" style="margin-bottom: 1.5rem;">
           <div class="card" style="border-left: 3px solid var(--accent-cyan);">
             <div class="card-title" style="margin-bottom: 0.75rem;">
               <span>🧭</span>
-              <span>Điều Phối MLOps &amp; Pentest Trực Tiếp (Live Reverse-Proxy :5000)</span>
+              <span>Điều Phối Tác Thể &amp; Kiểm Chứng Harness Trực Tiếp (Bounded-Autonomy)</span>
             </div>
             <div style="display: flex; gap: 0.55rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
               <button type="button" class="btn btn-primary btn-sm" onclick="triggerOrchestratorAction('api/orchestrator/trigger', 'Autonomous Pipeline')">
                 <span>🚀</span><span><span data-copy-vi="Điều phối tự động" data-copy-en="Run automated pipeline">Điều phối tự động</span></span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="triggerOrchestratorAction('api/agentic/run-planner', 'A6 Bounded Meta-Planner')">
+                <span>🧠</span><span><span data-copy-vi="Lập kế hoạch A6 (Meta-Planner)" data-copy-en="Run A6 Meta-Planner">Lập kế hoạch A6 (Meta-Planner)</span></span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="triggerOrchestratorAction('api/agentic/run-policy-backtest', 'A8 Walk-Forward Policy Backtest')">
+                <span>📈</span><span><span data-copy-vi="Chạy Policy Backtest A8" data-copy-en="Run A8 Policy Backtest">Chạy Policy Backtest A8</span></span>
               </button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="triggerOrchestratorAction('api/orchestrator/trigger_short_video_pentest', 'Short-Video Pentest (41)')">
                 <span>🎬</span><span><span data-copy-vi="Kiểm định video ngắn (41)" data-copy-en="Short-video audit (41)">Kiểm định video ngắn (41)</span></span>
@@ -1447,11 +1479,11 @@
                 <span>🎙️</span><span><span data-copy-vi="Kiểm định âm thanh (52)" data-copy-en="Audio audit (52)">Kiểm định âm thanh (52)</span></span>
               </button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="triggerOrchestratorAction('api/orchestrator/trigger_lora_update', 'LoRA PEFT Update')">
-                <span>🧠</span><span><span data-copy-vi="Cập nhật LoRA PEFT" data-copy-en="Update LoRA PEFT">Cập nhật LoRA PEFT</span></span>
+                <span>⚙️</span><span><span data-copy-vi="Cập nhật LoRA PEFT" data-copy-en="Update LoRA PEFT">Cập nhật LoRA PEFT</span></span>
               </button>
             </div>
             <div id="orchActionStatus" style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-muted); background: var(--bg-darker); padding: 0.6rem 0.8rem; border-radius: var(--radius-sm);">
-              Sẵn sàng điều phối qua /dfagent/api/orchestrator/*.
+              Sẵn sàng điều phối qua /dfagent/api/agentic/* và /dfagent/api/orchestrator/*.
             </div>
           </div>
 
@@ -1466,131 +1498,135 @@
           </div>
         </div>
 
-        <!-- 4 AGENT ARCHITECTURE CARDS -->
+        <!-- 4 BOUNDED-AUTONOMY HARNESS PLANE CARDS (11 AGENTS: A0-A8) -->
         <div class="grid-2" style="margin-bottom: 1.5rem;">
-          <!-- Agent 1: Autonomous Pentest Agent -->
+          <!-- Plane 1: Control & Perception -->
           <div class="card" style="border-left: 3px solid var(--accent-cyan);">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.8rem;">
               <div style="display: flex; align-items: center; gap: 0.6rem;">
-                <span style="font-size: 1.5rem;">🛡️</span>
+                <span style="font-size: 1.5rem;">🧭</span>
                 <div>
-                  <h4 style="margin: 0; color: #fff; font-size: 0.95rem;"><span data-copy-vi="Kiểm định tự động" data-copy-en="Automated audit">Kiểm định tự động</span></h4>
-                  <div style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono);">Adversarial Red-Teaming &amp; OOD Attack Generation</div>
+                  <h4 style="margin: 0; color: #fff; font-size: 0.95rem;">Plane 1 · Control &amp; Perception (A0, A1)</h4>
+                  <div style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono);">Master Orchestrator + Tri-Stream C2PA &amp; GenAI Specialist</div>
                 </div>
               </div>
-              <span class="badge-sub" style="color: var(--accent-emerald); border-color: rgba(0,230,118,0.3);">ONLINE (CRON 4H / DAILY)</span>
+              <span class="badge-sub" style="color: var(--accent-emerald); border-color: rgba(0,230,118,0.3);">PLANE 1 · ACTIVE</span>
             </div>
             <p style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 0.8rem;">
-              Tự động khởi tạo và kiểm thử 30 vector tấn công biến dị đối kháng mỗi ngày theo <strong>Khung Phân Loại Kiến Trúc 5 Bậc (5-Tier Architectural Taxonomy)</strong>: <em>Tier 1 (01_raw_originals)</em>, <em>Tier 2 (02_manipulated_faceswap)</em>, <em>Tier 3 (03_manipulated_openweight - SDXL/FLUX.1)</em>, <em>Tier 4 (04_manipulated_commercial_frontier - Imagen 3/DALL-E 3/Meta)</em>, và <em>Tier 5 (05_manipulated_autoregressive - Autoregressive &amp; Next-Gen Multimodal Generators)</em>. Giám sát chặt chẽ FPR &lt; 5% và FNR &lt; 3.5%.
+              Định tuyến thời gian chạy 3 luồng (Image / Video SARAAB 7s / Audio DSP) kèm <strong>Screenshot Unwrap</strong>, kiểm tra <strong>C2PA Provenance</strong>, dung hợp 6D và đẩy các ca bất định ($0.35 \le P \le 0.75$) hoặc chia phiếu vào <em>ZeroDayActiveLearningVault</em> &amp; hàng đợi HITL <code>/dfagent</code>.
             </p>
-            <div style="display: flex; justify-content: space-between; font-size: 0.72rem; background: var(--bg-darker); padding: 0.6rem 0.8rem; border-radius: var(--radius-sm);">
-              <span>Mục Tiêu Tấn Công Ngày: <strong>30 Samples/Day</strong></span>
-              <span>Tỷ Lệ Xuyên Phá (FNR): <strong style="color: var(--accent-cyan);">3.2% (Pass)</strong></span>
+            <div id="plane1LiveMeta" style="font-size: 0.72rem; font-family: var(--font-mono); background: var(--bg-darker); padding: 0.6rem 0.8rem; border-radius: var(--radius-sm); color: var(--accent-cyan);">
+              Đang đồng bộ telemetry A0/A1...
             </div>
           </div>
 
-          <!-- Agent 2: Continual Training Agent -->
+          <!-- Plane 2: Asymmetric Triad & Hard Veto -->
           <div class="card" style="border-left: 3px solid #7c3aed;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.8rem;">
+              <div style="display: flex; align-items: center; gap: 0.6rem;">
+                <span style="font-size: 1.5rem;">⚖️</span>
+                <div>
+                  <h4 style="margin: 0; color: #fff; font-size: 0.95rem;">Plane 2 · Asymmetric Triad &amp; Hard Veto (A2_G, A2_M, A2_C)</h4>
+                  <div style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono);">Independent 3-Vote Council &amp; 5 Safety Inequalities</div>
+                </div>
+              </div>
+              <span class="badge-sub" style="color: var(--accent-emerald); border-color: rgba(0,230,118,0.3);">PLANE 2 · GUARDED</span>
+            </div>
+            <p style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 0.8rem;">
+              Ba voter bỏ phiếu độc lập (Gemini, Meta Muse phản chứng PRNU/spatial/FFT, Claude trọng tài). Bất đồng sát biên kích hoạt <strong>HUNG_ESCALATE_HITL</strong>. Mọi đề xuất trọng số vượt 5 bất đẳng thức an toàn ($\alpha, \Delta\alpha, T^*, \tau^*, \text{ECE}$) bị chặn cứng bằng <strong>VETOED_OUT_OF_BOUNDS</strong>.
+            </p>
+            <div id="plane2LiveMeta" style="font-size: 0.72rem; font-family: var(--font-mono); background: var(--bg-darker); padding: 0.6rem 0.8rem; border-radius: var(--radius-sm); color: #c4b5fd;">
+              Đang đồng bộ Action Layer A2...
+            </div>
+          </div>
+
+          <!-- Plane 3: Autonomous Lifecycle & Meta-Planner -->
+          <div class="card" style="border-left: 3px solid #ec4899;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.8rem;">
               <div style="display: flex; align-items: center; gap: 0.6rem;">
                 <span style="font-size: 1.5rem;">🧠</span>
                 <div>
-                  <h4 style="margin: 0; color: #fff; font-size: 0.95rem;"><span data-copy-vi="Huấn luyện liên tục" data-copy-en="Continual training">Huấn luyện liên tục</span></h4>
-                  <div style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono);">Active Learning &amp; LoRA PEFT Fine-Tuning</div>
+                  <h4 style="margin: 0; color: #fff; font-size: 0.95rem;">Plane 3 · Autonomous Lifecycle &amp; Meta-Planner (A3–A6)</h4>
+                  <div style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono);">Zero-Leakage 70/15/15 · Clamped Planner · Kaggle 30h GPU</div>
                 </div>
               </div>
-              <span class="badge-sub" style="color: var(--accent-emerald); border-color: rgba(0,230,118,0.3);">ONLINE (GPU WORKER)</span>
+              <span class="badge-sub" style="color: var(--accent-cyan); border-color: rgba(0,229,255,0.3);">PLANE 3 · L1 GATED</span>
             </div>
             <p style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 0.8rem;">
-              Khai thác mẫu khó (Hard Negative Mining H(P) &ge; 0.70). Tinh chỉnh LoRA Adapter (r=16, &alpha;=32 trên các khối q_proj, v_proj, k_proj, out_proj) theo <strong>Quy trình Cập nhật Trọng số Khép kín</strong> với hàm mất mát đa mục tiêu L_total = L_Focal + &lambda;_PRNU*L_PRNU + &lambda;_FFT*L_FFT trên Colab GPU, tự động sync qua /api/colab/callback.
+              Thu thập corpus chia theo ảnh gốc 70/15/15 (<code>A3</code>), huấn luyện liên tục hai tốc độ Fast-Loop + LoRA+ trên <strong>Kaggle GPU headless 30h/tuần</strong> (<code>A4</code>), kiểm thử đối kháng (<code>A5</code>) và điều phối kẹp biên <code>epochs∈[2,6]</code>, <code>sbi∈[0.10,0.35]</code> kèm <strong>cooldown 12h &amp; Circuit Breaker 3 lỗi</strong> (<code>A6</code>).
             </p>
-            <div style="display: flex; justify-content: space-between; font-size: 0.72rem; background: var(--bg-darker); padding: 0.6rem 0.8rem; border-radius: var(--radius-sm);">
-              <span>Entropy Lọc Mẫu H(P): <strong>&ge; 0.70</strong></span>
-              <span>Độ Chính Xác Cải Thiện: <strong style="color: var(--accent-emerald);">+8.4% Acc (70% VRAM Saved)</strong></span>
+            <div id="plane3LiveMeta" style="font-size: 0.72rem; font-family: var(--font-mono); background: var(--bg-darker); padding: 0.6rem 0.8rem; border-radius: var(--radius-sm); color: #f9a8d4;">
+              Đang đồng bộ A6 Meta-Planner &amp; Corpus...
             </div>
           </div>
 
-          <!-- Agent 3: Benchmark & Evaluation Agent -->
-          <div class="card" style="border-left: 3px solid #ec4899;">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.8rem;">
-              <div style="display: flex; align-items: center; gap: 0.6rem;">
-                <span style="font-size: 1.5rem;">📊</span>
-                <div>
-                  <h4 style="margin: 0; color: #fff; font-size: 0.95rem;"><span data-copy-vi="Đánh giá đối chuẩn" data-copy-en="Benchmark and evaluation">Đánh giá đối chuẩn</span></h4>
-                  <div style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono);">Multi-Dataset 6x6 Matrix &amp; ECE Calibration</div>
-                </div>
-              </div>
-              <span class="badge-sub" style="color: var(--accent-cyan); border-color: rgba(0,229,255,0.3);">CALIBRATED (DAILY AUDIT)</span>
-            </div>
-            <p style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 0.8rem;">
-              Đánh giá trên 14 bộ dữ liệu quốc tế kết hợp <strong>Bộ dữ liệu Thích nghi Nhân khẩu học Việt Nam</strong> (tông da châu Á Fitzpatrick III-IV, bối cảnh ngoại cảnh Việt Nam). Tích hợp Hội đồng Đối chất 3 LLM (Triad Council: Gemini 3.8 Flash, Meta Muse Spark, Claude Sonnet 5.5) và hiệu chuẩn Platt Scaling (T*=1.6178, Youden &tau;*=0.8118, ECE 0.0195).
-            </p>
-            <div style="display: flex; justify-content: space-between; font-size: 0.72rem; background: var(--bg-darker); padding: 0.6rem 0.8rem; border-radius: var(--radius-sm);">
-              <span>Ngưỡng Youden τ*: <strong>0.8118</strong></span>
-              <span>Platt Scaling T*: <strong style="color: var(--accent-cyan);">1.6178 (ECE 0.0195)</strong></span>
-            </div>
-          </div>
-
-          <!-- Agent 4: Data Curation & Purge Agent -->
+          <!-- Plane 4: Threat Scout & Dual-Layer Backtest -->
           <div class="card" style="border-left: 3px solid #f59e0b;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.8rem;">
               <div style="display: flex; align-items: center; gap: 0.6rem;">
-                <span style="font-size: 1.5rem;">🧹</span>
+                <span style="font-size: 1.5rem;">🧪</span>
                 <div>
-                  <h4 style="margin: 0; color: #fff; font-size: 0.95rem;"><span data-copy-vi="Rà soát dữ liệu" data-copy-en="Data curation">Rà soát dữ liệu</span></h4>
-                  <div style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono);">Open Harvester, 64-bit dHash &amp; Storage Hygiene</div>
+                  <h4 style="margin: 0; color: #fff; font-size: 0.95rem;">Plane 4 · Threat Scout &amp; Dual-Layer Backtest (A7, A8)</h4>
+                  <div style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono);">L2 Metric Gate · L3 Auto-Rollback · Walk-Forward Policy Replay</div>
                 </div>
               </div>
-              <span class="badge-sub" style="color: var(--accent-emerald); border-color: rgba(0,230,118,0.3);">AUTONOMOUS (STANDALONE JOB)</span>
+              <span class="badge-sub" style="color: var(--accent-emerald); border-color: rgba(0,230,118,0.3);">PLANE 4 · VERIFIED</span>
             </div>
             <p style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 0.8rem;">
-              Job độc lập chuyên trách thu thập media thật từ Threads và Wikimedia. Khử trùng lặp ảnh triệt để bằng 64-bit dHash (Hamming ≤ 4). Định kỳ quét và triệt tiêu toàn bộ video/audio nhân tạo, file hỏng rác trên Google Drive và local storage mà không can dự vào Colab.
+              <code>A7</code> trinh sát các mô hình sinh ảnh/video/audio mới (FLUX, Sora, Veo, ElevenLabs). <code>A8</code> vận hành Backtest hai lớp: <strong>Multimodal Model Backtest</strong> (L2 gate + L3 <code>_calib_backup/</code> Auto-Rollback + retrain handoff về <code>A6</code>) và <strong>Walk-Forward Policy Backtest</strong> (phát lại nhân quả lịch sử CI chống báo cáo xanh giả tạo).
             </p>
-            <div style="display: flex; justify-content: space-between; font-size: 0.72rem; background: var(--bg-darker); padding: 0.6rem 0.8rem; border-radius: var(--radius-sm);">
-              <span>Khử Trùng Lặp: <strong>64-bit dHash (Hamming &le; 4)</strong></span>
-              <span>Chất Lượng Lưu Trữ: <strong style="color: var(--accent-emerald);">100% Authentic Clean</strong></span>
+            <div id="plane4LiveMeta" style="font-size: 0.72rem; font-family: var(--font-mono); background: var(--bg-darker); padding: 0.6rem 0.8rem; border-radius: var(--radius-sm); color: #fcd34d;">
+              Đang đồng bộ A7/A8 Backtest...
             </div>
           </div>
         </div>
 
-        <!-- LIFECYCLE PIPELINE FLOW -->
+        <!-- 5-STAGE AGENT HARNESS CLOSED-LOOP FLOW -->
         <div class="card" style="margin-bottom: 1.5rem;">
           <div class="card-title" style="margin-bottom: 1rem;">
             <span>🔄</span>
-            <span>Quy Trình Vòng Đời Tự Động Hóa Multi-Agent Lifecycle (Autonomous Orchestration)</span>
+            <span>Chu Trình Khép Kín Bounded-Autonomy Agent Harness (Sense → Plan → Act → Verify → Govern)</span>
           </div>
           <div style="display: flex; flex-direction: column; gap: 0.8rem;">
             <div style="display: flex; align-items: center; gap: 1rem; background: var(--bg-darker); padding: 0.8rem 1rem; border-radius: var(--radius-sm); border-left: 3px solid var(--accent-cyan);">
-              <span style="font-family: var(--font-mono); font-weight: 700; color: var(--accent-cyan); min-width: 80px;">STAGE 1</span>
+              <span style="font-family: var(--font-mono); font-weight: 700; color: var(--accent-cyan); min-width: 85px;">STAGE 1</span>
               <div style="flex: 1;">
-                <strong style="color: #fff; font-size: 0.82rem;">Data Ingestion, Hygiene &amp; 64-bit dHash Dedup</strong>
-                <p style="margin: 2px 0 0 0; font-size: 0.75rem; color: var(--text-muted);">Data Curation &amp; Purge Agent thu thập media thật từ Threads &amp; Open Harvester, khử trùng lặp 64-bit dHash, rà soát và triệt tiêu synthetic artifacts trên Google Drive.</p>
+                <strong style="color: #fff; font-size: 0.82rem;">SENSE (O) · Zero-Leakage Corpus &amp; 4-Stream Audit</strong>
+                <p style="margin: 2px 0 0 0; font-size: 0.75rem; color: var(--text-muted);"><code>A3</code> thu thập &amp; chia tách gốc 70/15/15 (64-bit dHash), <code>audit_benchmark_health.py</code> kiểm tra fallback/synthetic, <code>A7</code> cập nhật danh sách generator mới.</p>
               </div>
-              <span class="badge-sub" style="color: var(--accent-emerald);">HYGIENE SEALED</span>
+              <span class="badge-sub" style="color: var(--accent-emerald);">ZERO LEAKAGE</span>
             </div>
             <div style="display: flex; align-items: center; gap: 1rem; background: var(--bg-darker); padding: 0.8rem 1rem; border-radius: var(--radius-sm); border-left: 3px solid #7c3aed;">
-              <span style="font-family: var(--font-mono); font-weight: 700; color: #7c3aed; min-width: 80px;">STAGE 2</span>
+              <span style="font-family: var(--font-mono); font-weight: 700; color: #7c3aed; min-width: 85px;">STAGE 2</span>
               <div style="flex: 1;">
-                <strong style="color: #fff; font-size: 0.82rem;">Automated Adversarial Red-Teaming (Pentest)</strong>
-                <p style="margin: 2px 0 0 0; font-size: 0.75rem; color: var(--text-muted);">Autonomous Pentest Agent tự động kiểm thử 30 vector tấn công theo Kiến trúc 5 Bậc: 01_raw, 02_faceswap, 03_openweight (SDXL/FLUX), 04_commercial_frontier (Imagen 3/DALL-E 3/Meta), và 05_autoregressive (Next-Gen Multimodal Generators).</p>
+                <strong style="color: #fff; font-size: 0.82rem;">PLAN &amp; L1 INVARIANTS (A6) · Clamped Meta-Planner &amp; Circuit Breaker</strong>
+                <p style="margin: 2px 0 0 0; font-size: 0.75rem; color: var(--text-muted);">Đọc <code>retrain_handoff_manifest.json</code> từ <code>A8</code>, kẹp biên cứng <code>epochs∈[2,6]</code>, <code>batch∈{8,16,32}</code>, <code>sbi∈[0.10,0.35]</code>; chặn nếu thiếu dữ liệu sạch, đang cooldown 12h hoặc CB mở (3 lỗi Kaggle liên tiếp).</p>
               </div>
-              <span class="badge-sub" style="color: var(--accent-emerald);">PENTEST PASS</span>
+              <span class="badge-sub" style="color: #c4b5fd;">L1 HARD GATE</span>
             </div>
             <div style="display: flex; align-items: center; gap: 1rem; background: var(--bg-darker); padding: 0.8rem 1rem; border-radius: var(--radius-sm); border-left: 3px solid #ec4899;">
-              <span style="font-family: var(--font-mono); font-weight: 700; color: #ec4899; min-width: 80px;">STAGE 3</span>
+              <span style="font-family: var(--font-mono); font-weight: 700; color: #ec4899; min-width: 85px;">STAGE 3</span>
               <div style="flex: 1;">
-                <strong style="color: #fff; font-size: 0.82rem;">Active Learning &amp; Continual LoRA Training</strong>
-                <p style="margin: 2px 0 0 0; font-size: 0.75rem; color: var(--text-muted);">Continual Training Agent khai thác hard negatives (H(P) ≥ 0.70), huấn luyện LoRA PEFT trên GPU Google Colab hoàn toàn độc lập, lưu checkpoint định kỳ.</p>
+                <strong style="color: #fff; font-size: 0.82rem;">SANDBOX EXECUTE (A4) · Kaggle Headless GPU 30h/wk &amp; Two-Speed Training</strong>
+                <p style="margin: 2px 0 0 0; font-size: 0.75rem; color: var(--text-muted);">Đẩy kernel huấn luyện cô lập trên Kaggle GPU (workspace <code>/tmp/</code> tránh phình output), đồng bộ kết quả qua <code>sync_kaggle_results.py</code>.</p>
               </div>
-              <span class="badge-sub" style="color: var(--accent-emerald);">LORA ADAPTED</span>
+              <span class="badge-sub" style="color: var(--accent-cyan);">SANDBOXED GPU</span>
             </div>
             <div style="display: flex; align-items: center; gap: 1rem; background: var(--bg-darker); padding: 0.8rem 1rem; border-radius: var(--radius-sm); border-left: 3px solid #f59e0b;">
-              <span style="font-family: var(--font-mono); font-weight: 700; color: #f59e0b; min-width: 80px;">STAGE 4</span>
+              <span style="font-family: var(--font-mono); font-weight: 700; color: #f59e0b; min-width: 85px;">STAGE 4</span>
               <div style="flex: 1;">
-                <strong style="color: #fff; font-size: 0.82rem;">Multi-Dataset Benchmarking &amp; Audit Sealing</strong>
-                <p style="margin: 2px 0 0 0; font-size: 0.75rem; color: var(--text-muted);">Benchmark Agent đánh giá ma trận 6x6 trên 14 dataset, hiệu chuẩn nhiệt độ Platt T* = 1.6178, niêm phong chứng thư số Ed25519-SHA256 theo tiêu chuẩn EU AI Act Art. 50.</p>
+                <strong style="color: #fff; font-size: 0.82rem;">VERIFY L2/L3 (A5, A8) · Dual-Layer Backtest &amp; Auto-Rollback</strong>
+                <p style="margin: 2px 0 0 0; font-size: 0.75rem; color: var(--text-muted);">Kiểm định cổng khóa <code>test_locked</code> (AUC ≥ 0.70, ECE ≤ 0.15, cấm fallback), chạy Backtest 3 phương thức (L2/L3 <code>_calib_backup/</code> Auto-Rollback) và Walk-Forward Policy Backtest nhân quả.</p>
               </div>
-              <span class="badge-sub" style="color: var(--accent-emerald);">AUDIT SEALED</span>
+              <span class="badge-sub" style="color: var(--accent-emerald);">L2/L3 VERIFIED</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 1rem; background: var(--bg-darker); padding: 0.8rem 1rem; border-radius: var(--radius-sm); border-left: 3px solid var(--accent-emerald);">
+              <span style="font-family: var(--font-mono); font-weight: 700; color: var(--accent-emerald); min-width: 85px;">STAGE 5</span>
+              <div style="flex: 1;">
+                <strong style="color: #fff; font-size: 0.82rem;">GOVERN &amp; TRACE (A0, A2_C) · HITL Approval &amp; DiLLS OTel Trace Store</strong>
+                <p style="margin: 2px 0 0 0; font-size: 0.75rem; color: var(--text-muted);">Chuyển giao nguyên tử có giữ <code>_previous_release</code>, chỉ nạp phản hồi người dùng khi đã duyệt thủ công trên <code>/dfagent</code> và ghi vết nối thêm <code>action_traces.jsonl</code>.</p>
+              </div>
+              <span class="badge-sub" style="color: var(--accent-emerald);">DiLLS TRACED</span>
             </div>
           </div>
         </div>
@@ -3687,7 +3723,7 @@
         const curation = agents.curation_purge_agent || {};
 
         const kpiAgents = document.getElementById('kpiActiveAgents');
-        if (kpiAgents) kpiAgents.textContent = `${data.operational_agents_count || 9} Agents`;
+        if (kpiAgents) kpiAgents.textContent = `${data.operational_agents_count || 11} Agents`;
 
         const fmtPct = (v) => (typeof v === 'number' && !Number.isNaN(v))
           ? `${(v <= 1.0 ? v * 100 : v).toFixed(1)}%`
@@ -3722,6 +3758,78 @@
         }
 
         renderWeightsHealthCards(null, bench, train);
+
+        // Render Bounded-Autonomy Agent Harness Governance Strip & 4 Plane Cards
+        const gov = data.harness_governance || {};
+        const ap = gov.agentic_planner || {};
+        const apCfg = ap.planned_config || {};
+        const apCoh = ap.top_priority_cohort || {};
+        const corp = gov.corpus || {};
+        const corpSr = corp.snapshot_readiness || {};
+        const pGate = gov.promotion_gate || {};
+        const kg = gov.kaggle_dispatch || {};
+        const mmBt = gov.multimodal_backtest || {};
+        const polBt = gov.policy_backtest || {};
+        const ha = gov.health_audit || {};
+        const haStreams = ha.streams || {};
+        const hTraces = gov.harness_traces || {};
+
+        const planDecEl = document.getElementById('agPlanDecision');
+        const planMetaEl = document.getElementById('agPlanMeta');
+        if (planDecEl) {
+          if (!ap.available) {
+            planDecEl.textContent = 'UNINITIALIZED';
+            planDecEl.style.color = 'var(--text-muted)';
+          } else {
+            planDecEl.textContent = `${ap.should_train ? 'DISPATCH' : 'HOLD'} (ep=${apCfg.epochs ?? '--'}, bs=${apCfg.batch_size ?? '--'}, sbi=${apCfg.sbi_prob ?? '--'})`;
+            planDecEl.style.color = ap.should_train ? 'var(--accent-emerald)' : 'var(--accent-cyan)';
+          }
+        }
+        if (planMetaEl) {
+          const blk = ap.gate_block_reason || 'L1_PASS';
+          const cohTxt = apCoh.cohort ? `${apCoh.cohort}(${apCoh.sample_count})` : 'none';
+          const shaTxt = ap.plan_sha256 ? ap.plan_sha256.slice(0, 10) : '--';
+          planMetaEl.textContent = `${blk} | focus=${cohTxt} | sha=${shaTxt}`;
+        }
+
+        const btDecEl = document.getElementById('agBacktestDecision');
+        const btMetaEl = document.getElementById('agBacktestMeta');
+        if (btDecEl) {
+          const vPct = polBt.safety_veto_rate != null ? `${(Number(polBt.safety_veto_rate) * 100).toFixed(0)}%` : '--';
+          const mmVer = mmBt.available ? (mmBt.verdict || 'READY') : 'UNINITIALIZED';
+          btDecEl.textContent = `${mmVer} | Veto=${vPct}`;
+          btDecEl.style.color = mmVer === 'PASS' ? 'var(--accent-emerald)' : 'var(--accent-amber)';
+        }
+        if (btMetaEl) {
+          btMetaEl.textContent = `Policy=${polBt.total_snapshots_replayed || 0} snaps | blk=${polBt.harness_unsafe_blocked || 0}/${polBt.unsafe_snapshots_total || 0} | gpu_saved=${polBt.redundant_gpu_dispatches_saved || 0}`;
+        }
+
+        const stPillsEl = document.getElementById('agStreamPills');
+        if (stPillsEl) {
+          stPillsEl.innerHTML = ['general', 'human', 'audio', 'short_video'].map(m => {
+            const st = haStreams[m] || {};
+            const ok = st.exists && (!st.warnings || st.warnings.length === 0);
+            const col = ok ? 'var(--accent-emerald)' : 'var(--accent-amber)';
+            return `<span class="badge-sub" style="color:${col}; border-color:${col};">${m}:${ok ? 'OK' : 'WARN'}</span>`;
+          }).join('');
+        }
+        const kgMetaEl = document.getElementById('agKaggleGateMeta');
+        if (kgMetaEl) {
+          const dvTxt = corp.dataset_version || 'unset';
+          const leakTxt = corpSr.zero_leakage ? 'zero_leak' : 'check_leak';
+          const gateTxt = pGate.promotion_approved ? 'PROMO:OK' : 'PROMO:HOLD';
+          const kgTxt = kg.last_dispatched_utc ? kg.last_dispatched_utc.slice(5, 16) : 'never';
+          kgMetaEl.textContent = `${dvTxt} | ${leakTxt} | ${gateTxt} | kg=${kgTxt}`;
+        }
+
+        const p1 = document.getElementById('plane1LiveMeta');
+        if (p1) p1.textContent = `Certs=${counts.forensic_certificates ?? 0} | tau_img=${Number(bench.youden_tau_img ?? 0.8118).toFixed(4)} | tau_vid=${Number(bench.youden_tau_vid ?? 0.68).toFixed(2)} | Feedbacks=${(counts.human_review_pending ?? 0) + (counts.auto_pentest_feedbacks ?? 0)}`;
+        const p2 = document.getElementById('plane2LiveMeta');
+        if (p2) p2.textContent = `T*=${Number(bench.platt_temp_T ?? 1.6178).toFixed(4)} | VN tau*=${Number(bench.vn_tau_star ?? 0.58).toFixed(2)} | Vetoes=${hTraces.veto_count ?? 0} | Rollbacks=${hTraces.rollbacks ?? 0}`;
+        const p3 = document.getElementById('plane3LiveMeta');
+        if (p3) p3.textContent = `WeightAudits=${train.calibration_weight_updates ?? 0} | dHash=${curation.total_known_dhashes ?? 0} | Planner=${ap.should_train ? 'DISPATCH' : 'HOLD'}`;
+        const p4 = document.getElementById('plane4LiveMeta');
+        if (p4) p4.textContent = `MM=${mmBt.verdict || 'READY'} (${mmBt.total_samples || 0}) | Policy=${polBt.total_snapshots_replayed || 0} snaps | Saved=${polBt.redundant_gpu_dispatches_saved || 0} GPU`;
       } catch (err) {
         console.debug('Notice loading live agent lifecycle:', err);
       }
@@ -3776,6 +3884,7 @@
         loadLiveAgentLifecycle();
         loadOrchestratorTelemetry();
         loadReviewQueue();
+        loadHarnessActionCenter();
       } catch (err) {
         if (box) {
           box.style.color = 'var(--accent-rose)';
@@ -4926,13 +5035,14 @@ ${(cad?.model_metrics || []).map(m => `- **${m.model} (${m.metric_name})**: ${m.
           const fm = model.formal_model || {};
           const sm = (model.action_layer || {}).summary || {};
           const bt = model.backtest_latest || {};
+          const pbt = model.policy_backtest_latest || {};
           const sc = model.scout_latest || {};
           document.getElementById('hcAgentCount').textContent = `${fm.agent_count || 11} Agents`;
           document.getElementById('hcPlaneCount').textContent = `${fm.tier_count || 4} Planes · A0–A8`;
           document.getElementById('hcSplitCount').textContent = `${sm.triad_split_count ?? 0}`;
           document.getElementById('hcVetoCount').textContent = `${sm.veto_count ?? 0} / ${sm.rollback_count ?? 0}`;
           document.getElementById('hcBacktestVerdict').textContent = bt.verdict || 'READY';
-          document.getElementById('hcScoutInfo').textContent = `Scout findings: ${sc.findings_count ?? 0}`;
+          document.getElementById('hcScoutInfo').textContent = `Policy BT: ${pbt.total_snapshots_replayed || 0} snaps | Scout: ${sc.findings_count ?? 0}`;
         }
         if (tResp.ok) {
           const td = await tResp.json();

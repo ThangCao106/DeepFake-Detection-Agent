@@ -1,11 +1,11 @@
 {
   "schema_version": "agentic_mlops_plan.v1",
-  "generated_at_utc": "2026-12-25T04:18:27Z",
+  "generated_at_utc": "2026-12-25T04:37:44Z",
   "autonomy_mode": "BOUNDED_HYBRID_DETERMINISTIC",
-  "trigger_workflow": "workflow_dispatch",
+  "trigger_workflow": "dfagent_cockpit",
   "dataset_version": "v20261225-55e766242c",
   "should_train": false,
-  "gate_block_reason": "QUOTA_COOLDOWN_ACTIVE:0.12h<12.0h",
+  "gate_block_reason": "QUOTA_COOLDOWN_ACTIVE:0.44h<12.0h",
   "hard_gates": {
     "snapshot_ready": true,
     "zero_leakage": true,
@@ -15,7 +15,7 @@
     "last_dispatched_utc": "2026-12-25T04:11:22Z",
     "cooldown_active": true,
     "cooldown_hours": 12.0,
-    "elapsed_hours": 0.12,
+    "elapsed_hours": 0.44,
     "consecutive_kaggle_errors": 0,
     "circuit_breaker_limit": 3,
     "circuit_breaker_open": false,
@@ -137,7 +137,7 @@
     {
       "priority": "INFO",
       "code": "COOLDOWN_ACTIVE",
-      "detail": "Kaggle GPU quota guard holding dispatch (0.12h elapsed < 12.0h)."
+      "detail": "Kaggle GPU quota guard holding dispatch (0.44h elapsed < 12.0h)."
     }
   ],
   "decision_reasons": [
@@ -145,5 +145,5 @@
     "Increased sbi_prob by +0.05 (cand_ece=0.672 > 0.15) to strengthen boundary calibration.",
     "Backtest retrain handoff active (modalities=image,video,audio, generators=ElevenLabs_TTS,Sora_Veo_VideoGen); bumped epochs +1 & raised sbi_prob>=0.25 (subject to clamping)."
   ],
-  "plan_sha256": "c36711873f4e9cd6166e9ca1cc5ee9ac2cd0d0e766b8f10a91e5f853cd325e72"
+  "plan_sha256": "172c14206272ee13a908d0fa87348d240339d353308edf82efab561b03fb7e52"
 }

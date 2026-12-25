@@ -1,7 +1,7 @@
 {
   "schema_version": "agentic_policy_backtest.v1",
   "evaluation_provenance": "HISTORICAL_WALK_FORWARD_POLICY_REPLAY",
-  "generated_at_utc": "2026-12-25T04:17:49Z",
+  "generated_at_utc": "2026-12-25T04:37:45Z",
   "date_range": {
     "start_date": "2026-09-14",
     "end_date": "2026-12-24"
@@ -233,5 +233,5 @@
       ]
     }
   },
-  "backtest_sha256": "b0386d652c31c9650f324a7e28145eaa13a439bc6291d71d0f1706a172364faf"
+  "backtest_sha256": "ea6b82b0c1295dad0c488d6fa2cacba4e9840a235b3364cddf6d8bc0a1b79ca4"
 }
