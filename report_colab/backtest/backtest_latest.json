@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-25T04:13:52Z",
+  "generated_at_utc": "2026-12-25T06:47:41Z",
   "review": {
     "verdict": "NEEDS_LORA_AND_GPU_RETRAIN",
     "gates": {
@@ -19,9 +19,9 @@
       "tpr": 0.3333,
       "fnr": 0.6667,
       "fpr": 0.0,
-      "roc_auc": 1.0,
-      "ece": 0.1732,
-      "mean_latency_ms": 2355.66
+      "roc_auc": 0.6667,
+      "ece": 0.2531,
+      "mean_latency_ms": 861.63
     },
     "by_modality": {
       "image": {
@@ -36,11 +36,11 @@
         "fnr": 0.0,
         "fpr": 0.0,
         "roc_auc": 1.0,
-        "ece": 0.182,
-        "mean_latency_ms": 783.15,
+        "ece": 0.1626,
+        "mean_latency_ms": 436.95,
         "passed": false,
         "fail_reasons": [
-          "ECE=0.182>0.15"
+          "ECE=0.163>0.15"
         ]
       },
       "video": {
@@ -54,12 +54,14 @@
         "tpr": 0.0,
         "fnr": 1.0,
         "fpr": 0.0,
-        "roc_auc": 1.0,
-        "ece": 0.047,
-        "mean_latency_ms": 5598.3,
+        "roc_auc": 0.0,
+        "ece": 0.5042,
+        "mean_latency_ms": 2102.03,
         "passed": false,
         "fail_reasons": [
-          "TPR=0.000<0.85"
+          "TPR=0.000<0.85",
+          "AUC=0.000<0.80",
+          "ECE=0.504>0.15"
         ]
       },
       "audio": {
@@ -75,7 +77,7 @@
         "fpr": 0.0,
         "roc_auc": 1.0,
         "ece": 0.2906,
-        "mean_latency_ms": 685.51,
+        "mean_latency_ms": 45.92,
         "passed": false,
         "fail_reasons": [
           "TPR=0.000<0.85",
@@ -131,29 +133,29 @@
       {
         "sample_id": "VID-FAKE-01",
         "modality": "video",
-        "file_path": "D:\\DATA\\TC\\Py_Ex\\NCS\\DeepFake-Detection-Agent\\report_colab\\backtest\\_synthetic_suite\\vid_fake_sora_proxy.mp4",
+        "file_path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/backtest/_synthetic_suite/vid_fake_sora_proxy.mp4",
         "true_label": "Deepfake",
         "generator_family": "Sora_Veo_VideoGen",
         "notes": "",
         "extra": {},
         "error": null,
         "predicted_label": "Realism",
-        "composite_risk_score": 0.4629,
-        "decision_threshold": 0.68,
+        "composite_risk_score": 0.1942,
+        "decision_threshold": 0.55,
         "correct": false,
         "outcome": "FN",
-        "latency_ms": 5480.44,
+        "latency_ms": 2036.18,
         "feature_telemetry": {
-          "max_fake_prob": 0.4629,
-          "avg_fake_prob": 0.4629,
-          "motion_jitter": 0.0361,
+          "max_fake_prob": 0.1942,
+          "avg_fake_prob": 0.1942,
+          "motion_jitter": 0.0228,
           "has_human_video": false
         }
       },
       {
         "sample_id": "AUD-FAKE-01",
         "modality": "audio",
-        "file_path": "D:\\DATA\\TC\\Py_Ex\\NCS\\DeepFake-Detection-Agent\\report_colab\\backtest\\_synthetic_suite\\aud_fake_tts_proxy.wav",
+        "file_path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/backtest/_synthetic_suite/aud_fake_tts_proxy.wav",
         "true_label": "Deepfake",
         "generator_family": "ElevenLabs_TTS",
         "notes": "",
@@ -164,7 +166,7 @@
         "decision_threshold": 0.8118,
         "correct": false,
         "outcome": "FN",
-        "latency_ms": 385.2,
+        "latency_ms": 40.7,
         "feature_telemetry": {
           "vocoder_anomaly_score": 0.2002,
           "pitch_score": 0.81,
@@ -189,9 +191,9 @@
       "tpr": 0.3333,
       "fnr": 0.6667,
       "fpr": 0.0,
-      "roc_auc": 1.0,
-      "ece": 0.1732,
-      "mean_latency_ms": 2355.66
+      "roc_auc": 0.6667,
+      "ece": 0.2531,
+      "mean_latency_ms": 861.63
     },
     "after_overall": {
       "count": 6,
@@ -204,9 +206,9 @@
       "tpr": 0.3333,
       "fnr": 0.6667,
       "fpr": 0.0,
-      "roc_auc": 1.0,
-      "ece": 0.3114,
-      "mean_latency_ms": 1630.12
+      "roc_auc": 0.7778,
+      "ece": 0.238,
+      "mean_latency_ms": 861.94
     },
     "calibration_updates": {
       "image": {
@@ -225,7 +227,7 @@
       },
       "video": {
         "status": "updated",
-        "update_id": "WU-20261225041340",
+        "update_id": "WU-20261225064735",
         "accepted": true,
         "feedback_samples_used": 1,
         "before_params": {
@@ -252,15 +254,15 @@
           "weight_general_video": 0.6,
           "weight_human_video": 0.4,
           "tau_video": 0.6,
-          "temperature_T": 1.3178,
+          "temperature_T": 1.9178,
           "min_corroborated_ratio": 0.3,
           "multi_frame_max_prob_gate": 0.8,
           "deepfake_frame_ratio_gate": 0.35,
           "ai_art_avg_comp_gate": 0.45,
           "calibration_status": "FEEDBACK_CALIBRATED_ACTIVE",
           "feedback_updates_count": 1,
-          "updated_at": "2026-12-25T04:13:40Z",
-          "last_trigger": "backtest:20261225_041323:video"
+          "updated_at": "2026-12-25T06:47:35Z",
+          "last_trigger": "backtest:20261225_064735:video"
         },
         "before_metrics": {
           "count": 5,
@@ -271,8 +273,8 @@
           "error_rate": 0.2,
           "fpr": 0.0,
           "fnr": 0.3333,
-          "mean_bce": 0.6195,
-          "objective": 1.18616
+          "mean_bce": 0.8515,
+          "objective": 1.41818
         },
         "after_metrics": {
           "count": 5,
@@ -283,8 +285,8 @@
           "error_rate": 0.2,
           "fpr": 0.0,
           "fnr": 0.3333,
-          "mean_bce": 0.5002,
-          "objective": 1.07233
+          "mean_bce": 0.7068,
+          "objective": 1.27893
         },
         "parameter_diffs": [
           {
@@ -335,9 +337,9 @@
           {
             "param": "temperature_T",
             "before": 1.6178,
-            "after": 1.3178,
-            "delta": -0.3,
-            "pct_change": -18.54,
+            "after": 1.9178,
+            "delta": 0.3,
+            "pct_change": 18.54,
             "changed": true,
             "is_meta": false
           },
@@ -407,7 +409,7 @@
           {
             "param": "last_trigger",
             "before": "manual_audit_restore",
-            "after": "backtest:20261225_041323:video",
+            "after": "backtest:20261225_064735:video",
             "delta": null,
             "pct_change": null,
             "changed": false,
@@ -416,7 +418,7 @@
           {
             "param": "updated_at",
             "before": "2026-11-19T06:00:00Z",
-            "after": "2026-12-25T04:13:40Z",
+            "after": "2026-12-25T06:47:35Z",
             "delta": null,
             "pct_change": null,
             "changed": false,
@@ -466,17 +468,17 @@
           },
           {
             "metric": "mean_bce",
-            "before": 0.6195,
-            "after": 0.5002,
-            "delta": -0.1193,
+            "before": 0.8515,
+            "after": 0.7068,
+            "delta": -0.1447,
             "changed": true,
             "improved": true
           },
           {
             "metric": "objective",
-            "before": 1.18616,
-            "after": 1.07233,
-            "delta": -0.11383,
+            "before": 1.41818,
+            "after": 1.27893,
+            "delta": -0.13925,
             "changed": true,
             "improved": true
           },
@@ -505,11 +507,11 @@
             "improved": null
           }
         ],
-        "report_artifact_path": "report_colab\\backtest\\weight_updates\\update_WU-20261225041340.json"
+        "report_artifact_path": "report_colab/backtest/weight_updates/update_WU-20261225064735.json"
       },
       "audio": {
         "status": "updated",
-        "update_id": "WU-20261225041342",
+        "update_id": "WU-20261225064735",
         "accepted": true,
         "feedback_samples_used": 1,
         "before_params": {
@@ -535,9 +537,9 @@
           "pitch_gate": 0.55,
           "calibration_status": "AUDIO_FEEDBACK_CALIBRATED",
           "feedback_updates_count": 1,
-          "updated_at": "2026-12-25T04:13:42Z",
+          "updated_at": "2026-12-25T06:47:35Z",
           "applied_by": "verify_test",
-          "last_trigger": "backtest:20261225_041323:audio"
+          "last_trigger": "backtest:20261225_064735:audio"
         },
         "before_metrics": {
           "count": 5,
@@ -657,7 +659,7 @@
           {
             "param": "last_trigger",
             "before": null,
-            "after": "backtest:20261225_041323:audio",
+            "after": "backtest:20261225_064735:audio",
             "delta": null,
             "pct_change": null,
             "changed": false,
@@ -666,7 +668,7 @@
           {
             "param": "updated_at",
             "before": "2026-11-12T06:40:56Z",
-            "after": "2026-12-25T04:13:42Z",
+            "after": "2026-12-25T06:47:35Z",
             "delta": null,
             "pct_change": null,
             "changed": false,
@@ -755,7 +757,7 @@
             "improved": null
           }
         ],
-        "report_artifact_path": "report_colab\\backtest\\weight_updates\\update_WU-20261225041342.json"
+        "report_artifact_path": "report_colab/backtest/weight_updates/update_WU-20261225064735.json"
       }
     },
     "lora_update": null,
@@ -778,9 +780,9 @@
         "tpr": 0.3333,
         "fnr": 0.6667,
         "fpr": 0.0,
-        "roc_auc": 1.0,
-        "ece": 0.3114,
-        "mean_latency_ms": 1630.12
+        "roc_auc": 0.7778,
+        "ece": 0.238,
+        "mean_latency_ms": 861.94
       },
       "by_modality": {
         "image": {
@@ -795,11 +797,11 @@
           "fnr": 0.0,
           "fpr": 0.0,
           "roc_auc": 1.0,
-          "ece": 0.182,
-          "mean_latency_ms": 1606.11,
+          "ece": 0.1626,
+          "mean_latency_ms": 390.16,
           "passed": false,
           "fail_reasons": [
-            "ECE=0.182>0.15"
+            "ECE=0.163>0.15"
           ]
         },
         "video": {
@@ -813,13 +815,14 @@
           "tpr": 0.0,
           "fnr": 1.0,
           "fpr": 0.0,
-          "roc_auc": 1.0,
-          "ece": 0.4853,
-          "mean_latency_ms": 3115.37,
+          "roc_auc": 0.0,
+          "ece": 0.2845,
+          "mean_latency_ms": 2155.43,
           "passed": false,
           "fail_reasons": [
             "TPR=0.000<0.85",
-            "ECE=0.485>0.15"
+            "AUC=0.000<0.80",
+            "ECE=0.284>0.15"
           ]
         },
         "audio": {
@@ -835,7 +838,7 @@
           "fpr": 0.0,
           "roc_auc": 1.0,
           "ece": 0.2669,
-          "mean_latency_ms": 168.89,
+          "mean_latency_ms": 40.22,
           "passed": false,
           "fail_reasons": [
             "TPR=0.000<0.85",
@@ -891,29 +894,29 @@
         {
           "sample_id": "VID-FAKE-01",
           "modality": "video",
-          "file_path": "D:\\DATA\\TC\\Py_Ex\\NCS\\DeepFake-Detection-Agent\\report_colab\\backtest\\_synthetic_suite\\vid_fake_sora_proxy.mp4",
+          "file_path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/backtest/_synthetic_suite/vid_fake_sora_proxy.mp4",
           "true_label": "Deepfake",
           "generator_family": "Sora_Veo_VideoGen",
           "notes": "",
           "extra": {},
           "error": null,
           "predicted_label": "Realism",
-          "composite_risk_score": 0.5074,
-          "decision_threshold": 0.6,
+          "composite_risk_score": 0.2117,
+          "decision_threshold": 0.55,
           "correct": false,
           "outcome": "FN",
-          "latency_ms": 2905.16,
+          "latency_ms": 2055.45,
           "feature_telemetry": {
-            "max_fake_prob": 0.5074,
-            "avg_fake_prob": 0.5074,
-            "motion_jitter": 0.0361,
+            "max_fake_prob": 0.2117,
+            "avg_fake_prob": 0.2117,
+            "motion_jitter": 0.0228,
             "has_human_video": false
           }
         },
         {
           "sample_id": "AUD-FAKE-01",
           "modality": "audio",
-          "file_path": "D:\\DATA\\TC\\Py_Ex\\NCS\\DeepFake-Detection-Agent\\report_colab\\backtest\\_synthetic_suite\\aud_fake_tts_proxy.wav",
+          "file_path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/backtest/_synthetic_suite/aud_fake_tts_proxy.wav",
           "true_label": "Deepfake",
           "generator_family": "ElevenLabs_TTS",
           "notes": "",
@@ -924,7 +927,7 @@
           "decision_threshold": 0.7318,
           "correct": false,
           "outcome": "FN",
-          "latency_ms": 199.92,
+          "latency_ms": 39.48,
           "feature_telemetry": {
             "vocoder_anomaly_score": 0.2002,
             "pitch_score": 0.81,
@@ -936,7 +939,7 @@
   },
   "retrain_handoff": {
     "schema_version": "1.0_multimodal_backtest_retrain_handoff",
-    "generated_at_utc": "2026-12-25T04:13:52Z",
+    "generated_at_utc": "2026-12-25T06:47:41Z",
     "verdict": "NEEDS_LORA_AND_GPU_RETRAIN",
     "needs_full_gpu_retrain": true,
     "target_modalities": [
@@ -960,20 +963,20 @@
     {
       "sample_id": "IMG-REAL-01",
       "modality": "image",
-      "file_path": "D:\\DATA\\TC\\Py_Ex\\NCS\\DeepFake-Detection-Agent\\report_colab\\backtest\\_synthetic_suite\\img_real_anchor.jpg",
+      "file_path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/backtest/_synthetic_suite/img_real_anchor.jpg",
       "true_label": "Realism",
       "generator_family": "Authentic_Real",
       "notes": "",
       "extra": {},
       "error": null,
       "predicted_label": "Realism",
-      "composite_risk_score": 0.3591,
-      "decision_threshold": 0.8118,
+      "composite_risk_score": 0.3201,
+      "decision_threshold": 0.58,
       "correct": true,
       "outcome": "TN",
-      "latency_ms": 936.24,
+      "latency_ms": 482.45,
       "feature_telemetry": {
-        "vit_fake": 0.6108,
+        "vit_fake": 0.4022,
         "kurtosis": 3.0038,
         "prnu": 0.0012,
         "fft": 0.0
@@ -982,7 +985,7 @@
     {
       "sample_id": "IMG-FAKE-01",
       "modality": "image",
-      "file_path": "D:\\DATA\\TC\\Py_Ex\\NCS\\DeepFake-Detection-Agent\\report_colab\\backtest\\_synthetic_suite\\img_fake_chatgpt_c2pa.jpg",
+      "file_path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/backtest/_synthetic_suite/img_fake_chatgpt_c2pa.jpg",
       "true_label": "Deepfake",
       "generator_family": "OpenAI_GPT_Image",
       "notes": "",
@@ -990,10 +993,10 @@
       "error": null,
       "predicted_label": "Deepfake",
       "composite_risk_score": 0.995,
-      "decision_threshold": 0.8118,
+      "decision_threshold": 0.58,
       "correct": true,
       "outcome": "TP",
-      "latency_ms": 630.07,
+      "latency_ms": 391.46,
       "feature_telemetry": {
         "vit_fake": 0.995,
         "kurtosis": 3.5758,
@@ -1004,51 +1007,51 @@
     {
       "sample_id": "VID-REAL-01",
       "modality": "video",
-      "file_path": "D:\\DATA\\TC\\Py_Ex\\NCS\\DeepFake-Detection-Agent\\report_colab\\backtest\\_synthetic_suite\\vid_real_anchor.mp4",
+      "file_path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/backtest/_synthetic_suite/vid_real_anchor.mp4",
       "true_label": "Realism",
       "generator_family": "Authentic_Real",
       "notes": "",
       "extra": {},
       "error": null,
       "predicted_label": "Realism",
-      "composite_risk_score": 0.4432,
-      "decision_threshold": 0.68,
+      "composite_risk_score": 0.2026,
+      "decision_threshold": 0.55,
       "correct": true,
       "outcome": "TN",
-      "latency_ms": 5716.16,
+      "latency_ms": 2167.88,
       "feature_telemetry": {
-        "max_fake_prob": 0.4432,
-        "avg_fake_prob": 0.4432,
-        "motion_jitter": 0.0315,
+        "max_fake_prob": 0.2026,
+        "avg_fake_prob": 0.2026,
+        "motion_jitter": 0.0402,
         "has_human_video": false
       }
     },
     {
       "sample_id": "VID-FAKE-01",
       "modality": "video",
-      "file_path": "D:\\DATA\\TC\\Py_Ex\\NCS\\DeepFake-Detection-Agent\\report_colab\\backtest\\_synthetic_suite\\vid_fake_sora_proxy.mp4",
+      "file_path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/backtest/_synthetic_suite/vid_fake_sora_proxy.mp4",
       "true_label": "Deepfake",
       "generator_family": "Sora_Veo_VideoGen",
       "notes": "",
       "extra": {},
       "error": null,
       "predicted_label": "Realism",
-      "composite_risk_score": 0.4629,
-      "decision_threshold": 0.68,
+      "composite_risk_score": 0.1942,
+      "decision_threshold": 0.55,
       "correct": false,
       "outcome": "FN",
-      "latency_ms": 5480.44,
+      "latency_ms": 2036.18,
       "feature_telemetry": {
-        "max_fake_prob": 0.4629,
-        "avg_fake_prob": 0.4629,
-        "motion_jitter": 0.0361,
+        "max_fake_prob": 0.1942,
+        "avg_fake_prob": 0.1942,
+        "motion_jitter": 0.0228,
         "has_human_video": false
       }
     },
     {
       "sample_id": "AUD-REAL-01",
       "modality": "audio",
-      "file_path": "D:\\DATA\\TC\\Py_Ex\\NCS\\DeepFake-Detection-Agent\\report_colab\\backtest\\_synthetic_suite\\aud_real_anchor.wav",
+      "file_path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/backtest/_synthetic_suite/aud_real_anchor.wav",
       "true_label": "Realism",
       "generator_family": "Authentic_Real",
       "notes": "",
@@ -1059,7 +1062,7 @@
       "decision_threshold": 0.8118,
       "correct": true,
       "outcome": "TN",
-      "latency_ms": 985.83,
+      "latency_ms": 51.13,
       "feature_telemetry": {
         "vocoder_anomaly_score": 0.464,
         "pitch_score": 0.11,
@@ -1069,7 +1072,7 @@
     {
       "sample_id": "AUD-FAKE-01",
       "modality": "audio",
-      "file_path": "D:\\DATA\\TC\\Py_Ex\\NCS\\DeepFake-Detection-Agent\\report_colab\\backtest\\_synthetic_suite\\aud_fake_tts_proxy.wav",
+      "file_path": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/report_colab/backtest/_synthetic_suite/aud_fake_tts_proxy.wav",
       "true_label": "Deepfake",
       "generator_family": "ElevenLabs_TTS",
       "notes": "",
@@ -1080,7 +1083,7 @@
       "decision_threshold": 0.8118,
       "correct": false,
       "outcome": "FN",
-      "latency_ms": 385.2,
+      "latency_ms": 40.7,
       "feature_telemetry": {
         "vocoder_anomaly_score": 0.2002,
         "pitch_score": 0.81,
