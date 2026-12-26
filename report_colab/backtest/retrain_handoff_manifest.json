@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0_multimodal_backtest_retrain_handoff",
-  "generated_at_utc": "2026-12-25T19:00:39Z",
+  "generated_at_utc": "2026-12-26T04:09:11Z",
   "verdict": "NEEDS_LORA_AND_GPU_RETRAIN",
   "needs_full_gpu_retrain": true,
   "target_modalities": [
