@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-26T06:30:48Z",
+  "generated_at_utc": "2026-12-26T17:52:25Z",
   "review": {
     "verdict": "NEEDS_LORA_AND_GPU_RETRAIN",
     "gates": {
@@ -21,7 +21,7 @@
       "fpr": 0.0,
       "roc_auc": 0.6667,
       "ece": 0.2531,
-      "mean_latency_ms": 1118.05
+      "mean_latency_ms": 805.14
     },
     "by_modality": {
       "image": {
@@ -37,7 +37,7 @@
         "fpr": 0.0,
         "roc_auc": 1.0,
         "ece": 0.1626,
-        "mean_latency_ms": 500.66,
+        "mean_latency_ms": 384.11,
         "passed": false,
         "fail_reasons": [
           "ECE=0.163>0.15"
@@ -56,7 +56,7 @@
         "fpr": 0.0,
         "roc_auc": 0.0,
         "ece": 0.5042,
-        "mean_latency_ms": 2747.07,
+        "mean_latency_ms": 1989.52,
         "passed": false,
         "fail_reasons": [
           "TPR=0.000<0.85",
@@ -77,7 +77,7 @@
         "fpr": 0.0,
         "roc_auc": 1.0,
         "ece": 0.2906,
-        "mean_latency_ms": 106.41,
+        "mean_latency_ms": 41.8,
         "passed": false,
         "fail_reasons": [
           "TPR=0.000<0.85",
@@ -144,7 +144,7 @@
         "decision_threshold": 0.55,
         "correct": false,
         "outcome": "FN",
-        "latency_ms": 2873.08,
+        "latency_ms": 1892.71,
         "feature_telemetry": {
           "max_fake_prob": 0.1942,
           "avg_fake_prob": 0.1942,
@@ -166,7 +166,7 @@
         "decision_threshold": 0.8118,
         "correct": false,
         "outcome": "FN",
-        "latency_ms": 63.6,
+        "latency_ms": 37.01,
         "feature_telemetry": {
           "vocoder_anomaly_score": 0.2002,
           "pitch_score": 0.81,
@@ -193,7 +193,7 @@
       "fpr": 0.0,
       "roc_auc": 0.6667,
       "ece": 0.2531,
-      "mean_latency_ms": 1118.05
+      "mean_latency_ms": 805.14
     },
     "after_overall": {
       "count": 6,
@@ -208,7 +208,7 @@
       "fpr": 0.0,
       "roc_auc": 0.7778,
       "ece": 0.238,
-      "mean_latency_ms": 1097.73
+      "mean_latency_ms": 776.11
     },
     "calibration_updates": {
       "image": {
@@ -227,7 +227,7 @@
       },
       "video": {
         "status": "updated",
-        "update_id": "WU-20261226063041",
+        "update_id": "WU-20261226175220",
         "accepted": true,
         "feedback_samples_used": 1,
         "before_params": {
@@ -261,8 +261,8 @@
           "ai_art_avg_comp_gate": 0.45,
           "calibration_status": "FEEDBACK_CALIBRATED_ACTIVE",
           "feedback_updates_count": 1,
-          "updated_at": "2026-12-26T06:30:41Z",
-          "last_trigger": "backtest:20261226_063040:video"
+          "updated_at": "2026-12-26T17:52:20Z",
+          "last_trigger": "backtest:20261226_175220:video"
         },
         "before_metrics": {
           "count": 5,
@@ -409,7 +409,7 @@
           {
             "param": "last_trigger",
             "before": "manual_audit_restore",
-            "after": "backtest:20261226_063040:video",
+            "after": "backtest:20261226_175220:video",
             "delta": null,
             "pct_change": null,
             "changed": false,
@@ -418,7 +418,7 @@
           {
             "param": "updated_at",
             "before": "2026-11-19T06:00:00Z",
-            "after": "2026-12-26T06:30:41Z",
+            "after": "2026-12-26T17:52:20Z",
             "delta": null,
             "pct_change": null,
             "changed": false,
@@ -507,11 +507,11 @@
             "improved": null
           }
         ],
-        "report_artifact_path": "report_colab/backtest/weight_updates/update_WU-20261226063041.json"
+        "report_artifact_path": "report_colab/backtest/weight_updates/update_WU-20261226175220.json"
       },
       "audio": {
         "status": "updated",
-        "update_id": "WU-20261226063041",
+        "update_id": "WU-20261226175220",
         "accepted": true,
         "feedback_samples_used": 1,
         "before_params": {
@@ -537,9 +537,9 @@
           "pitch_gate": 0.55,
           "calibration_status": "AUDIO_FEEDBACK_CALIBRATED",
           "feedback_updates_count": 1,
-          "updated_at": "2026-12-26T06:30:41Z",
+          "updated_at": "2026-12-26T17:52:20Z",
           "applied_by": "verify_test",
-          "last_trigger": "backtest:20261226_063040:audio"
+          "last_trigger": "backtest:20261226_175220:audio"
         },
         "before_metrics": {
           "count": 5,
@@ -659,7 +659,7 @@
           {
             "param": "last_trigger",
             "before": null,
-            "after": "backtest:20261226_063040:audio",
+            "after": "backtest:20261226_175220:audio",
             "delta": null,
             "pct_change": null,
             "changed": false,
@@ -668,7 +668,7 @@
           {
             "param": "updated_at",
             "before": "2026-11-12T06:40:56Z",
-            "after": "2026-12-26T06:30:41Z",
+            "after": "2026-12-26T17:52:20Z",
             "delta": null,
             "pct_change": null,
             "changed": false,
@@ -757,7 +757,7 @@
             "improved": null
           }
         ],
-        "report_artifact_path": "report_colab/backtest/weight_updates/update_WU-20261226063041.json"
+        "report_artifact_path": "report_colab/backtest/weight_updates/update_WU-20261226175220.json"
       }
     },
     "lora_update": null,
@@ -782,7 +782,7 @@
         "fpr": 0.0,
         "roc_auc": 0.7778,
         "ece": 0.238,
-        "mean_latency_ms": 1097.73
+        "mean_latency_ms": 776.11
       },
       "by_modality": {
         "image": {
@@ -798,7 +798,7 @@
           "fpr": 0.0,
           "roc_auc": 1.0,
           "ece": 0.1626,
-          "mean_latency_ms": 563.59,
+          "mean_latency_ms": 352.64,
           "passed": false,
           "fail_reasons": [
             "ECE=0.163>0.15"
@@ -817,7 +817,7 @@
           "fpr": 0.0,
           "roc_auc": 0.0,
           "ece": 0.2845,
-          "mean_latency_ms": 2671.31,
+          "mean_latency_ms": 1935.28,
           "passed": false,
           "fail_reasons": [
             "TPR=0.000<0.85",
@@ -838,7 +838,7 @@
           "fpr": 0.0,
           "roc_auc": 1.0,
           "ece": 0.2669,
-          "mean_latency_ms": 58.28,
+          "mean_latency_ms": 40.4,
           "passed": false,
           "fail_reasons": [
             "TPR=0.000<0.85",
@@ -905,7 +905,7 @@
           "decision_threshold": 0.55,
           "correct": false,
           "outcome": "FN",
-          "latency_ms": 2560.46,
+          "latency_ms": 1887.75,
           "feature_telemetry": {
             "max_fake_prob": 0.2117,
             "avg_fake_prob": 0.2117,
@@ -927,7 +927,7 @@
           "decision_threshold": 0.7318,
           "correct": false,
           "outcome": "FN",
-          "latency_ms": 58.48,
+          "latency_ms": 38.35,
           "feature_telemetry": {
             "vocoder_anomaly_score": 0.2002,
             "pitch_score": 0.81,
@@ -939,7 +939,7 @@
   },
   "retrain_handoff": {
     "schema_version": "1.0_multimodal_backtest_retrain_handoff",
-    "generated_at_utc": "2026-12-26T06:30:48Z",
+    "generated_at_utc": "2026-12-26T17:52:25Z",
     "verdict": "NEEDS_LORA_AND_GPU_RETRAIN",
     "needs_full_gpu_retrain": true,
     "target_modalities": [
@@ -974,7 +974,7 @@
       "decision_threshold": 0.58,
       "correct": true,
       "outcome": "TN",
-      "latency_ms": 535.43,
+      "latency_ms": 410.76,
       "feature_telemetry": {
         "vit_fake": 0.4022,
         "kurtosis": 3.0038,
@@ -996,7 +996,7 @@
       "decision_threshold": 0.58,
       "correct": true,
       "outcome": "TP",
-      "latency_ms": 465.9,
+      "latency_ms": 357.45,
       "feature_telemetry": {
         "vit_fake": 0.995,
         "kurtosis": 3.5758,
@@ -1018,7 +1018,7 @@
       "decision_threshold": 0.55,
       "correct": true,
       "outcome": "TN",
-      "latency_ms": 2621.05,
+      "latency_ms": 2086.32,
       "feature_telemetry": {
         "max_fake_prob": 0.2026,
         "avg_fake_prob": 0.2026,
@@ -1040,7 +1040,7 @@
       "decision_threshold": 0.55,
       "correct": false,
       "outcome": "FN",
-      "latency_ms": 2873.08,
+      "latency_ms": 1892.71,
       "feature_telemetry": {
         "max_fake_prob": 0.1942,
         "avg_fake_prob": 0.1942,
@@ -1062,7 +1062,7 @@
       "decision_threshold": 0.8118,
       "correct": true,
       "outcome": "TN",
-      "latency_ms": 149.23,
+      "latency_ms": 46.59,
       "feature_telemetry": {
         "vocoder_anomaly_score": 0.464,
         "pitch_score": 0.11,
@@ -1083,7 +1083,7 @@
       "decision_threshold": 0.8118,
       "correct": false,
       "outcome": "FN",
-      "latency_ms": 63.6,
+      "latency_ms": 37.01,
       "feature_telemetry": {
         "vocoder_anomaly_score": 0.2002,
         "pitch_score": 0.81,
