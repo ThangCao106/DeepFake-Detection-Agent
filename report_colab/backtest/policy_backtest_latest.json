@@ -1,7 +1,7 @@
 {
   "schema_version": "agentic_policy_backtest.v1",
   "evaluation_provenance": "HISTORICAL_WALK_FORWARD_POLICY_REPLAY",
-  "generated_at_utc": "2026-12-25T19:00:40Z",
+  "generated_at_utc": "2026-12-26T04:09:12Z",
   "date_range": {
     "start_date": "2026-09-14",
     "end_date": "2026-12-25"
@@ -29,8 +29,8 @@
     "ZERO_AUC_OR_MISSING_FAKES": 92
   },
   "auxiliary_context": {
-    "pentest_json_files_observed": 551,
-    "latest_corpus_version": "v20261225-55e766242c",
+    "pentest_json_files_observed": 555,
+    "latest_corpus_version": "v20261226-4863962da5",
     "latest_promotion_gate_approved": false,
     "latest_promotion_gate_reasons": [
       "safety_passed_not_true",
@@ -233,5 +233,5 @@
       ]
     }
   },
-  "backtest_sha256": "cafcbec0a7f65983cc745064e7122ffa27a7a91f9ee0ee620939cdab84ceeaa5"
+  "backtest_sha256": "00d382421e185e27d96ce0d07e78b3a318e2d6af578867edc7d6b02bc1e399f5"
 }
