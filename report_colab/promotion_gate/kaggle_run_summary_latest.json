@@ -1,51 +1,45 @@
 {
-  "synced_at_utc": "2026-12-25T20:02:18Z",
+  "synced_at_utc": "2026-12-26T08:56:11Z",
   "kernel_ref": "thangcao106/deeptrace-gpu-autotrainer",
   "kaggle_status": "thangcao106/deeptrace-gpu-autotrainer has status \"KernelWorkerStatus.COMPLETE\"",
   "download_timed_out": false,
   "error_tail": "",
   "summary": {
-    "dataset_version": "v20261225-55e766242c",
-    "promotion_approved": false,
-    "gate_reasons": [
-      "safety_passed_not_true",
-      "fallback_model_weights_used",
-      "auc_below_min:0.4964<0.7000",
-      "ece_above_max:0.6724>0.1500",
-      "missing_valid_model_sha256"
-    ],
+    "dataset_version": "v20261226-4863962da5",
+    "promotion_approved": true,
+    "gate_reasons": [],
     "candidate": {
-      "using_custom_weights": false,
-      "loaded_model_id": "dima806/deepfake_vs_real_image_detection",
-      "model_sha256": "fallback:dima806/deepfake_vs_real_image_detection",
-      "model_sha256_full": "",
+      "using_custom_weights": true,
+      "loaded_model_id": "/tmp/DeepFake-Detection-Agent/custom_vit_model",
+      "model_sha256": "d247fba6482e0b05",
+      "model_sha256_full": "d247fba6482e0b05d77474f0cb2e9fcc541812dcdc97c8ec073f51ecdd8e219e",
       "n": 111,
       "pos_n": 85,
       "neg_n": 26,
-      "roc_auc": 0.4964,
+      "roc_auc": 0.7643,
       "roc_auc_ci95": [
-        0.3679,
-        0.6186
+        0.6566,
+        0.8575
       ],
-      "ece": 0.6724,
-      "tau_fpr1pct": 0.3794,
-      "tpr_at_fpr1pct": 0.0706,
+      "ece": 0.0924,
+      "tau_fpr1pct": 0.9464,
+      "tpr_at_fpr1pct": 0.1176,
       "tpr_at_fpr1pct_wilson95": [
-        0.0328,
-        0.1456
+        0.0652,
+        0.2032
       ],
-      "realized_fpr_at_fpr1pct": 0.0385,
+      "realized_fpr_at_fpr1pct": 0.0,
       "realized_fpr_wilson95": [
-        0.0068,
-        0.1889
+        0.0,
+        0.1287
       ],
-      "tau_youden": 0.3,
-      "youden_tpr": 0.0706,
-      "youden_fpr": 0.0769,
-      "balanced_accuracy": 0.4968,
+      "tau_youden": 0.7597,
+      "youden_tpr": 0.4824,
+      "youden_fpr": 0.1154,
+      "balanced_accuracy": 0.6835,
       "vn_authentic_n": 26,
-      "vn_authentic_fp": 2,
-      "vn_authentic_fp_rate": 0.0769
+      "vn_authentic_fp": 3,
+      "vn_authentic_fp_rate": 0.1154
     },
     "hf_uploaded": false,
     "hf_revision": "",
