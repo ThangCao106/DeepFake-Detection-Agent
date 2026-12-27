@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0_ai_generator_retrain_manifest",
-  "generated_at_utc": "2026-12-24T07:25:21Z",
+  "generated_at_utc": "2026-12-27T07:58:39Z",
   "should_dispatch_retrain": true,
   "trigger_reason": "emerging_uncovered_hf_generators",
   "recommended_backend": "kaggle_t4_or_colab",
@@ -49,13 +49,14 @@
   "candidate_hf_datasets": [
     "winrisef/gpt-generated-image-collection",
     "Goku-OpenLab/gpt-image-2-prompts-datasets",
+    "UCSC-VLAA/GPT-Image-Edit-1.5M",
+    "ts0pwo/20K_real_and_deepfake_images",
     "ts0pwo/20K_real_and_deepfake_images_ELA",
     "JoyCN/ai-generated-ecommerce-images",
     "Tigger-jpeg/ai-generated-images-classifier",
-    "ts0pwo/20K_real_and_deepfake_images",
-    "lucky-tomato1122/Diffusion-Forensics"
+    "Hemg/AI-Generated-vs-Real-Images-Datasets"
   ],
-  "latest_detection_papers_count": 5,
+  "latest_detection_papers_count": 12,
   "next_workflows": [
     ".github/workflows/crawl_training_corpus.yml",
     ".github/workflows/gpu_train_and_promote_general.yml"
