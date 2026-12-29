@@ -1,45 +1,45 @@
 {
-  "synced_at_utc": "2026-12-28T23:55:30Z",
+  "synced_at_utc": "2026-12-29T09:54:54Z",
   "kernel_ref": "thangcao106/deeptrace-gpu-autotrainer",
   "kaggle_status": "thangcao106/deeptrace-gpu-autotrainer has status \"KernelWorkerStatus.COMPLETE\"",
   "download_timed_out": false,
   "error_tail": "",
   "summary": {
-    "dataset_version": "v20261228-a33c7fa076",
+    "dataset_version": "v20261229-d0ce224efd",
     "promotion_approved": true,
     "gate_reasons": [],
     "candidate": {
       "using_custom_weights": true,
       "loaded_model_id": "/tmp/DeepFake-Detection-Agent/custom_vit_model",
-      "model_sha256": "36f2a88453178afe",
-      "model_sha256_full": "36f2a88453178afe51e2aad7587564614811e487f5158cdf1101defef0e930e5",
+      "model_sha256": "f639e7394d2ed4f1",
+      "model_sha256_full": "f639e7394d2ed4f14543828b91b247c67b40e2be1d696808a181473369922baf",
       "n": 111,
       "pos_n": 85,
       "neg_n": 26,
-      "roc_auc": 0.7421,
+      "roc_auc": 0.7005,
       "roc_auc_ci95": [
-        0.6317,
-        0.8443
+        0.5778,
+        0.8081
       ],
-      "ece": 0.1125,
-      "tau_fpr1pct": 0.9364,
-      "tpr_at_fpr1pct": 0.0588,
+      "ece": 0.0867,
+      "tau_fpr1pct": 0.9368,
+      "tpr_at_fpr1pct": 0.0824,
       "tpr_at_fpr1pct_wilson95": [
-        0.0254,
-        0.1304
+        0.0405,
+        0.1604
       ],
       "realized_fpr_at_fpr1pct": 0.0,
       "realized_fpr_wilson95": [
         0.0,
         0.1287
       ],
-      "tau_youden": 0.6835,
-      "youden_tpr": 0.6235,
-      "youden_fpr": 0.2692,
-      "balanced_accuracy": 0.6771,
+      "tau_youden": 0.6722,
+      "youden_tpr": 0.7059,
+      "youden_fpr": 0.4615,
+      "balanced_accuracy": 0.6222,
       "vn_authentic_n": 26,
-      "vn_authentic_fp": 7,
-      "vn_authentic_fp_rate": 0.2692
+      "vn_authentic_fp": 12,
+      "vn_authentic_fp_rate": 0.4615
     },
     "hf_uploaded": false,
     "hf_revision": "",
