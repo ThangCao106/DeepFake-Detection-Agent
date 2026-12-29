@@ -1,8 +1,8 @@
 ### Agentic MLOps Meta-Planner Decision (`BOUNDED_HYBRID_DETERMINISTIC`)
-- **Generated UTC:** `2026-12-28T22:53:08Z` | **Plan SHA256:** `3f8476e1e993`
-- **Trigger:** `Scheduled Multi-Source Training Corpus Crawler (Scale-Up)` | **Dataset Version:** `v20261228-a33c7fa076`
-- **Should Train (after Hard Gates $\mathcal{G}$):** `False` (`DEDUP_ALREADY_DISPATCHED:v20261228-a33c7fa076`)
-- **Hard Gates:** `snapshot_ready=True`, `zero_leakage=True`, `cooldown_active=False` (`18.62h/12.0h`), `approved_feedback=0`
+- **Generated UTC:** `2026-12-29T05:39:17Z` | **Plan SHA256:** `58216fa08cae`
+- **Trigger:** `Scheduled Multi-Source Training Corpus Crawler (Scale-Up)` | **Dataset Version:** `v20261229-d0ce224efd`
+- **Should Train (after Hard Gates $\mathcal{G}$):** `True`
+- **Hard Gates:** `snapshot_ready=True`, `zero_leakage=True`, `cooldown_active=False` (`25.39h/12.0h`), `approved_feedback=0`
 - **Bounded Hyperparameters:** `epochs=5`, `batch_size=16`, `sbi_prob=0.25`, `train_human=True`, `train_audio=True`, `train_video=True`
 - **4-Stream Audit Status:** `DEGRADED` (`warnings=3`, `gate_approved=True`, `cand_auc=0.7421`)
 - **Top Priority Cohorts (Smallest First):** vn_occlusion_glasses_mask(73), vn_street_outdoor(77), vn_id_official(85)
