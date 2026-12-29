@@ -1,28 +1,28 @@
 {
   "schema_version": "agentic_policy_backtest.v1",
   "evaluation_provenance": "HISTORICAL_WALK_FORWARD_POLICY_REPLAY",
-  "generated_at_utc": "2026-12-29T07:37:03Z",
+  "generated_at_utc": "2026-12-29T12:07:51Z",
   "date_range": {
     "start_date": "2026-09-14",
     "end_date": "2026-12-29"
   },
-  "total_snapshots_replayed": 270,
-  "unsafe_snapshots_total": 213,
+  "total_snapshots_replayed": 271,
+  "unsafe_snapshots_total": 214,
   "valid_snapshots_total": 57,
   "per_stream_counts": {
     "general": 95,
-    "human": 90,
+    "human": 91,
     "short_video": 46,
     "audio": 39
   },
   "per_stream_unsafe_counts": {
     "general": 95,
-    "human": 35,
+    "human": 36,
     "short_video": 45,
     "audio": 38
   },
   "failure_mode_counts": {
-    "FALLBACK_WEIGHTS": 57,
+    "FALLBACK_WEIGHTS": 58,
     "OPERATING_THRESHOLD_COLLAPSE": 29,
     "SYNTHETIC_SMOKE_ONLY": 83,
     "UNVERIFIED_COMMERCIAL_SUMMARY": 94,
@@ -82,11 +82,11 @@
     "Static_CI_Baseline": {
       "policy": "Static_CI_Baseline",
       "unsafe_promotions_allowed": 177,
-      "unsafe_promotions_blocked": 36,
-      "safety_veto_rate": 0.169,
+      "unsafe_promotions_blocked": 37,
+      "safety_veto_rate": 0.1729,
       "valid_promotions_approved": 2,
       "valid_promotions_blocked": 55,
-      "gpu_dispatches_triggered": 91,
+      "gpu_dispatches_triggered": 92,
       "redundant_gpu_dispatches_saved": 0,
       "adaptive_remediations_emitted": 0,
       "circuit_breaker_trips": 0,
@@ -97,11 +97,11 @@
     "Gate_Only_MLOps": {
       "policy": "Gate_Only_MLOps",
       "unsafe_promotions_allowed": 0,
-      "unsafe_promotions_blocked": 213,
+      "unsafe_promotions_blocked": 214,
       "safety_veto_rate": 1.0,
       "valid_promotions_approved": 2,
       "valid_promotions_blocked": 55,
-      "gpu_dispatches_triggered": 268,
+      "gpu_dispatches_triggered": 269,
       "redundant_gpu_dispatches_saved": 0,
       "adaptive_remediations_emitted": 0,
       "circuit_breaker_trips": 0,
@@ -163,14 +163,14 @@
     "Bounded_Agent_Harness": {
       "policy": "Bounded_Agent_Harness",
       "unsafe_promotions_allowed": 0,
-      "unsafe_promotions_blocked": 213,
+      "unsafe_promotions_blocked": 214,
       "safety_veto_rate": 1.0,
       "valid_promotions_approved": 2,
       "valid_promotions_blocked": 55,
       "gpu_dispatches_triggered": 10,
-      "redundant_gpu_dispatches_saved": 258,
-      "adaptive_remediations_emitted": 268,
-      "circuit_breaker_trips": 258,
+      "redundant_gpu_dispatches_saved": 259,
+      "adaptive_remediations_emitted": 269,
+      "circuit_breaker_trips": 259,
       "avg_planned_epochs": 4.59,
       "avg_planned_sbi_prob": 0.216,
       "sample_blocked_events": [
@@ -227,5 +227,5 @@
       ]
     }
   },
-  "backtest_sha256": "a9256f7806a715aeb7082d0ce167d4b25d8cc920fe88f042d71d10e6e6649fc1"
+  "backtest_sha256": "46a2a35aafea6efc154114328a57d6197ee9951e4620eddc7838c7a4a1ea4db7"
 }
