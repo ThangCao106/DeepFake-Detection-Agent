@@ -1,26 +1,26 @@
 # Walk-Forward Historical MLOps Policy Backtest
 
 - **Provenance:** `HISTORICAL_WALK_FORWARD_POLICY_REPLAY`
-- **Generated UTC:** `2026-12-30T07:04:34Z` | **SHA-256:** `6ddb897b81cae0d4`
-- **Window:** `2026-09-14` → `2026-12-29`
-- **Real Snapshots Replayed:** `272` (general=96, human=91, short_video=46, audio=39)
-- **Unsafe Snapshots Detected:** `215` / `272` | **Pentest JSON Archive Observed:** `589`
+- **Generated UTC:** `2026-12-30T19:54:31Z` | **SHA-256:** `58ffc51624e377ad`
+- **Window:** `2026-09-14` → `2026-12-30`
+- **Real Snapshots Replayed:** `276` (general=97, human=92, short_video=47, audio=40)
+- **Unsafe Snapshots Detected:** `219` / `276` | **Pentest JSON Archive Observed:** `591`
 
 ## Policy Comparison Table (Causal Walk-Forward Replay)
 
 | Policy | Unsafe Promos Allowed | Unsafe Promos Blocked | Safety Veto Rate | Valid Approved | GPU Dispatches | Redundant GPU Saved | Circuit Breaker Trips | Remediations |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `Static_CI_Baseline` | 178 | 37 | 17.2% | 2 | 92 | 0 | 0 | 0 |
-| `Gate_Only_MLOps` | 0 | 215 | 100.0% | 2 | 270 | 0 | 0 | 0 |
-| `Bounded_Agent_Harness` | 0 | 215 | 100.0% | 2 | 10 | 260 | 260 | 270 |
+| `Static_CI_Baseline` | 181 | 38 | 17.3% | 2 | 93 | 0 | 0 | 0 |
+| `Gate_Only_MLOps` | 0 | 219 | 100.0% | 2 | 274 | 0 | 0 | 0 |
+| `Bounded_Agent_Harness` | 0 | 219 | 100.0% | 2 | 10 | 264 | 264 | 274 |
 
 ## Failure Modes Observed in Historical Snapshots
 
-- `FALLBACK_WEIGHTS`: **58**
+- `FALLBACK_WEIGHTS`: **59**
 - `OPERATING_THRESHOLD_COLLAPSE`: **29**
-- `SYNTHETIC_SMOKE_ONLY`: **83**
-- `UNVERIFIED_COMMERCIAL_SUMMARY`: **95**
-- `ZERO_AUC_OR_MISSING_FAKES`: **96**
+- `SYNTHETIC_SMOKE_ONLY`: **85**
+- `UNVERIFIED_COMMERCIAL_SUMMARY`: **96**
+- `ZERO_AUC_OR_MISSING_FAKES`: **97**
 
 ## Notable Operating-Threshold Collapse Cases (`AUC` High vs `TPR` Collapsed)
 
