@@ -1,8 +1,8 @@
 ### Agentic MLOps Meta-Planner Decision (`BOUNDED_HYBRID_DETERMINISTIC`)
-- **Generated UTC:** `2026-12-30T04:26:38Z` | **Plan SHA256:** `344d37d248e1`
+- **Generated UTC:** `2026-12-30T07:01:26Z` | **Plan SHA256:** `c99567fc807a`
 - **Trigger:** `Scheduled Multi-Source Training Corpus Crawler (Scale-Up)` | **Dataset Version:** `v20261230-7fde5e3bd3`
-- **Should Train (after Hard Gates $\mathcal{G}$):** `True`
-- **Hard Gates:** `snapshot_ready=True`, `zero_leakage=True`, `cooldown_active=False` (`22.78h/12.0h`), `approved_feedback=0`
+- **Should Train (after Hard Gates $\mathcal{G}$):** `False` (`QUOTA_COOLDOWN_ACTIVE:2.57h<12.0h`)
+- **Hard Gates:** `snapshot_ready=True`, `zero_leakage=True`, `cooldown_active=True` (`2.57h/12.0h`), `approved_feedback=0`
 - **Bounded Hyperparameters:** `epochs=5`, `batch_size=16`, `sbi_prob=0.25`, `train_human=True`, `train_audio=True`, `train_video=True`
 - **4-Stream Audit Status:** `DEGRADED` (`warnings=3`, `gate_approved=True`, `cand_auc=0.7005`)
 - **Top Priority Cohorts (Smallest First):** vn_occlusion_glasses_mask(73), vn_street_outdoor(77), vn_id_official(85)
@@ -14,3 +14,4 @@
   - `[HIGH] HUMAN_FALLBACK_HUMAN_HEAD`: FALLBACK_HUMAN_HEAD: using_human_weights=false
   - `[MEDIUM] AUDIO_SYNTHETIC_SMOKE_ONLY`: SYNTHETIC_SMOKE_ONLY: data_provenance=SYNTHETIC_SMOKE_TEST, manifest_evaluated=0
   - `[MEDIUM] SHORT_VIDEO_SYNTHETIC_SMOKE_ONLY`: SYNTHETIC_SMOKE_ONLY: data_provenance=SYNTHETIC_SMOKE_TEST, manifest_evaluated=0
+  - `[INFO] COOLDOWN_ACTIVE`: Kaggle GPU quota guard holding dispatch (2.57h elapsed < 12.0h).
