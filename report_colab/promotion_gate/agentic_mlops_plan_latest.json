@@ -1,21 +1,21 @@
 {
   "schema_version": "agentic_mlops_plan.v1",
-  "generated_at_utc": "2026-12-30T07:01:26Z",
+  "generated_at_utc": "2026-12-30T19:51:41Z",
   "autonomy_mode": "BOUNDED_HYBRID_DETERMINISTIC",
   "trigger_workflow": "Scheduled Multi-Source Training Corpus Crawler (Scale-Up)",
   "dataset_version": "v20261230-7fde5e3bd3",
   "should_train": false,
-  "gate_block_reason": "QUOTA_COOLDOWN_ACTIVE:2.57h<12.0h",
+  "gate_block_reason": "DEDUP_ALREADY_DISPATCHED:v20261230-7fde5e3bd3",
   "hard_gates": {
     "snapshot_ready": true,
     "zero_leakage": true,
     "already_dispatched": true,
-    "prev_promoted_dataset_version": "v20261229-d0ce224efd",
+    "prev_promoted_dataset_version": "v20261230-7fde5e3bd3",
     "last_dispatched_dataset_version": "v20261230-7fde5e3bd3",
     "last_dispatched_utc": "2026-12-30T04:27:01Z",
-    "cooldown_active": true,
+    "cooldown_active": false,
     "cooldown_hours": 12.0,
-    "elapsed_hours": 2.57,
+    "elapsed_hours": 15.41,
     "consecutive_kaggle_errors": 0,
     "circuit_breaker_limit": 3,
     "circuit_breaker_open": false,
@@ -26,9 +26,9 @@
     "human_approval_required_for_feedback": true
   },
   "planned_config": {
-    "epochs": 5,
+    "epochs": 6,
     "batch_size": 16,
-    "sbi_prob": 0.25,
+    "sbi_prob": 0.3,
     "train_human": true,
     "train_audio": true,
     "train_video": true,
@@ -90,9 +90,9 @@
       "audio": 1,
       "short_video": 1
     },
-    "promotion_gate_approved": true,
-    "candidate_roc_auc": 0.7005,
-    "candidate_ece": 0.0867,
+    "promotion_gate_approved": false,
+    "candidate_roc_auc": 0.4964,
+    "candidate_ece": 0.6724,
     "last_kaggle_status": "thangcao106/deeptrace-gpu-autotrainer has status \"KernelWorkerStatus.COMPLETE\"",
     "backtest_handoff": {
       "available": true,
@@ -133,15 +133,12 @@
       "priority": "MEDIUM",
       "code": "SHORT_VIDEO_SYNTHETIC_SMOKE_ONLY",
       "detail": "SYNTHETIC_SMOKE_ONLY: data_provenance=SYNTHETIC_SMOKE_TEST, manifest_evaluated=0"
-    },
-    {
-      "priority": "INFO",
-      "code": "COOLDOWN_ACTIVE",
-      "detail": "Kaggle GPU quota guard holding dispatch (2.57h elapsed < 12.0h)."
     }
   ],
   "decision_reasons": [
+    "Raised epochs->5 & sbi_prob->0.25 due to weak/fallback General gate (gate_approved=False, cand_auc=0.4964, gen_warnings=0).",
+    "Increased sbi_prob by +0.05 (cand_ece=0.672 > 0.15) to strengthen boundary calibration.",
     "Backtest retrain handoff active (modalities=image,video,audio, generators=ElevenLabs_TTS,Sora_Veo_VideoGen); bumped epochs +1 & raised sbi_prob>=0.25 (subject to clamping)."
   ],
-  "plan_sha256": "c99567fc807a644af8b2c4576b54a23d43c8a4aabf45175f6c38378eeee3ff70"
+  "plan_sha256": "c05097b02b612b41edfdfe87fb5cd636aeb8cb46073cc3f69c8466473ce99dec"
 }
