@@ -1,7 +1,7 @@
 {
   "evaluation_mode": "EMPIRICAL_LIVE_INFERENCE",
   "data_provenance": "CORPUS_TEST_LOCKED",
-  "dataset_version": "v20261231-996b58727e",
+  "dataset_version": "v20270101-5f55c4904d",
   "loaded_model_id": "/home/runner/work/DeepFake-Detection-Agent/DeepFake-Detection-Agent/custom_vit_model",
   "using_custom_weights": true,
   "model_sha256": "5be5ecfc9fcfcae1",
