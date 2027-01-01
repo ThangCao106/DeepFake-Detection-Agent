@@ -1,7 +1,7 @@
 {
   "schema_version": "agentic_policy_backtest.v1",
   "evaluation_provenance": "HISTORICAL_WALK_FORWARD_POLICY_REPLAY",
-  "generated_at_utc": "2026-12-31T20:18:13Z",
+  "generated_at_utc": "2027-01-01T04:52:25Z",
   "date_range": {
     "start_date": "2026-09-14",
     "end_date": "2026-12-31"
@@ -29,8 +29,8 @@
     "ZERO_AUC_OR_MISSING_FAKES": 98
   },
   "auxiliary_context": {
-    "pentest_json_files_observed": 599,
-    "latest_corpus_version": "v20261231-996b58727e",
+    "pentest_json_files_observed": 603,
+    "latest_corpus_version": "v20270101-5f55c4904d",
     "latest_promotion_gate_approved": true,
     "latest_promotion_gate_reasons": [],
     "latest_kaggle_status": "thangcao106/deeptrace-gpu-autotrainer has status \"KernelWorkerStatus.COMPLETE\"",
@@ -227,5 +227,5 @@
       ]
     }
   },
-  "backtest_sha256": "8978d6b8edc665914222dba1619b8efb3434d3dd63889a1616c2f4020de7101a"
+  "backtest_sha256": "02b12feb0d66e45fc0b0be7e4bd333ea3ce331bc307c48f019cb7b6fe72c9ff9"
 }

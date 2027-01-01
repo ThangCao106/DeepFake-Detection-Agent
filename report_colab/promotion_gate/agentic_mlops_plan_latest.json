@@ -1,21 +1,21 @@
 {
   "schema_version": "agentic_mlops_plan.v1",
-  "generated_at_utc": "2026-12-31T20:15:28Z",
+  "generated_at_utc": "2027-01-01T04:49:37Z",
   "autonomy_mode": "BOUNDED_HYBRID_DETERMINISTIC",
   "trigger_workflow": "Scheduled Multi-Source Training Corpus Crawler (Scale-Up)",
-  "dataset_version": "v20261231-996b58727e",
-  "should_train": false,
-  "gate_block_reason": "DEDUP_ALREADY_DISPATCHED:v20261231-996b58727e",
+  "dataset_version": "v20270101-5f55c4904d",
+  "should_train": true,
+  "gate_block_reason": "",
   "hard_gates": {
     "snapshot_ready": true,
     "zero_leakage": true,
-    "already_dispatched": true,
+    "already_dispatched": false,
     "prev_promoted_dataset_version": "v20261231-996b58727e",
     "last_dispatched_dataset_version": "v20261231-996b58727e",
     "last_dispatched_utc": "2026-12-31T04:34:32Z",
     "cooldown_active": false,
     "cooldown_hours": 12.0,
-    "elapsed_hours": 15.68,
+    "elapsed_hours": 24.25,
     "consecutive_kaggle_errors": 0,
     "circuit_breaker_limit": 3,
     "circuit_breaker_open": false,
@@ -138,5 +138,5 @@
   "decision_reasons": [
     "Backtest retrain handoff active (modalities=image,video,audio, generators=ElevenLabs_TTS,Sora_Veo_VideoGen); bumped epochs +1 & raised sbi_prob>=0.25 (subject to clamping)."
   ],
-  "plan_sha256": "7a22cceff526a6236fce3aa747e47c38f057f17f7f0051a818e629f37d60651d"
+  "plan_sha256": "4d0d786d50697844f5e38163fe18a1038db9b7f89388614b3572f078da5df859"
 }
