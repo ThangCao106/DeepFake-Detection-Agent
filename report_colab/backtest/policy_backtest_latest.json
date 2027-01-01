@@ -1,28 +1,28 @@
 {
   "schema_version": "agentic_policy_backtest.v1",
   "evaluation_provenance": "HISTORICAL_WALK_FORWARD_POLICY_REPLAY",
-  "generated_at_utc": "2027-01-01T07:31:20Z",
+  "generated_at_utc": "2027-01-01T12:19:19Z",
   "date_range": {
     "start_date": "2026-09-14",
-    "end_date": "2026-12-31"
+    "end_date": "2027-01-01"
   },
-  "total_snapshots_replayed": 280,
-  "unsafe_snapshots_total": 223,
+  "total_snapshots_replayed": 281,
+  "unsafe_snapshots_total": 224,
   "valid_snapshots_total": 57,
   "per_stream_counts": {
     "general": 98,
-    "human": 93,
+    "human": 94,
     "short_video": 48,
     "audio": 41
   },
   "per_stream_unsafe_counts": {
     "general": 98,
-    "human": 38,
+    "human": 39,
     "short_video": 47,
     "audio": 40
   },
   "failure_mode_counts": {
-    "FALLBACK_WEIGHTS": 60,
+    "FALLBACK_WEIGHTS": 61,
     "OPERATING_THRESHOLD_COLLAPSE": 29,
     "SYNTHETIC_SMOKE_ONLY": 87,
     "UNVERIFIED_COMMERCIAL_SUMMARY": 97,
@@ -31,8 +31,14 @@
   "auxiliary_context": {
     "pentest_json_files_observed": 605,
     "latest_corpus_version": "v20270101-5f55c4904d",
-    "latest_promotion_gate_approved": true,
-    "latest_promotion_gate_reasons": [],
+    "latest_promotion_gate_approved": false,
+    "latest_promotion_gate_reasons": [
+      "safety_passed_not_true",
+      "fallback_model_weights_used",
+      "auc_below_min:0.4964<0.7000",
+      "ece_above_max:0.6724>0.1500",
+      "missing_valid_model_sha256"
+    ],
     "latest_kaggle_status": "thangcao106/deeptrace-gpu-autotrainer has status \"KernelWorkerStatus.COMPLETE\"",
     "circuit_breaker_limit": 3
   },
@@ -82,11 +88,11 @@
     "Static_CI_Baseline": {
       "policy": "Static_CI_Baseline",
       "unsafe_promotions_allowed": 184,
-      "unsafe_promotions_blocked": 39,
-      "safety_veto_rate": 0.1749,
+      "unsafe_promotions_blocked": 40,
+      "safety_veto_rate": 0.1786,
       "valid_promotions_approved": 2,
       "valid_promotions_blocked": 55,
-      "gpu_dispatches_triggered": 94,
+      "gpu_dispatches_triggered": 95,
       "redundant_gpu_dispatches_saved": 0,
       "adaptive_remediations_emitted": 0,
       "circuit_breaker_trips": 0,
@@ -97,11 +103,11 @@
     "Gate_Only_MLOps": {
       "policy": "Gate_Only_MLOps",
       "unsafe_promotions_allowed": 0,
-      "unsafe_promotions_blocked": 223,
+      "unsafe_promotions_blocked": 224,
       "safety_veto_rate": 1.0,
       "valid_promotions_approved": 2,
       "valid_promotions_blocked": 55,
-      "gpu_dispatches_triggered": 278,
+      "gpu_dispatches_triggered": 279,
       "redundant_gpu_dispatches_saved": 0,
       "adaptive_remediations_emitted": 0,
       "circuit_breaker_trips": 0,
@@ -163,14 +169,14 @@
     "Bounded_Agent_Harness": {
       "policy": "Bounded_Agent_Harness",
       "unsafe_promotions_allowed": 0,
-      "unsafe_promotions_blocked": 223,
+      "unsafe_promotions_blocked": 224,
       "safety_veto_rate": 1.0,
       "valid_promotions_approved": 2,
       "valid_promotions_blocked": 55,
       "gpu_dispatches_triggered": 10,
-      "redundant_gpu_dispatches_saved": 268,
-      "adaptive_remediations_emitted": 278,
-      "circuit_breaker_trips": 268,
+      "redundant_gpu_dispatches_saved": 269,
+      "adaptive_remediations_emitted": 279,
+      "circuit_breaker_trips": 269,
       "avg_planned_epochs": 4.59,
       "avg_planned_sbi_prob": 0.215,
       "sample_blocked_events": [
@@ -227,5 +233,5 @@
       ]
     }
   },
-  "backtest_sha256": "0f6630ddd1af3c10806156783e1efca2f5e15027d08d9c8b231d6f8122ea7e18"
+  "backtest_sha256": "115bc2b349f68d9f6394b8100dcc39f1aaf8e1584540a98e56b4885bd73fdeed"
 }
