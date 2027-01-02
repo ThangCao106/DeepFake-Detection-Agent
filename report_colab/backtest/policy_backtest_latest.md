@@ -1,10 +1,10 @@
 # Walk-Forward Historical MLOps Policy Backtest
 
 - **Provenance:** `HISTORICAL_WALK_FORWARD_POLICY_REPLAY`
-- **Generated UTC:** `2027-01-02T04:25:37Z` | **SHA-256:** `f745fceef7ddb1a6`
+- **Generated UTC:** `2027-01-02T07:00:17Z` | **SHA-256:** `60f2596993acc608`
 - **Window:** `2026-09-14` → `2027-01-01`
 - **Real Snapshots Replayed:** `284` (general=99, human=94, short_video=49, audio=42)
-- **Unsafe Snapshots Detected:** `227` / `284` | **Pentest JSON Archive Observed:** `611`
+- **Unsafe Snapshots Detected:** `227` / `284` | **Pentest JSON Archive Observed:** `613`
 
 ## Policy Comparison Table (Causal Walk-Forward Replay)
 
