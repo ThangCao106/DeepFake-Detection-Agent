@@ -1,14 +1,12 @@
 ### Agentic MLOps Meta-Planner Decision (`BOUNDED_HYBRID_DETERMINISTIC`)
-- **Generated UTC:** `2027-01-02T06:57:29Z` | **Plan SHA256:** `6ddd09c3b87f`
-- **Trigger:** `Scheduled Multi-Source Training Corpus Crawler (Scale-Up)` | **Dataset Version:** `v20270102-61aa4d04be`
-- **Should Train (after Hard Gates $\mathcal{G}$):** `False` (`QUOTA_COOLDOWN_ACTIVE:2.58h<12.0h`)
-- **Hard Gates:** `snapshot_ready=True`, `zero_leakage=True`, `cooldown_active=True` (`2.58h/12.0h`), `approved_feedback=0`
-- **Bounded Hyperparameters:** `epochs=6`, `batch_size=16`, `sbi_prob=0.3`, `train_human=True`, `train_audio=True`, `train_video=True`
-- **4-Stream Audit Status:** `DEGRADED` (`warnings=3`, `gate_approved=False`, `cand_auc=0.4964`)
+- **Generated UTC:** `2027-01-02T18:42:09Z` | **Plan SHA256:** `cc4cf4bdc3a0`
+- **Trigger:** `Scheduled Multi-Source Training Corpus Crawler (Scale-Up)` | **Dataset Version:** `v20270102-2bb2ec1016`
+- **Should Train (after Hard Gates $\mathcal{G}$):** `True`
+- **Hard Gates:** `snapshot_ready=True`, `zero_leakage=True`, `cooldown_active=False` (`14.32h/12.0h`), `approved_feedback=0`
+- **Bounded Hyperparameters:** `epochs=5`, `batch_size=16`, `sbi_prob=0.25`, `train_human=True`, `train_audio=True`, `train_video=True`
+- **4-Stream Audit Status:** `DEGRADED` (`warnings=3`, `gate_approved=True`, `cand_auc=0.8077`)
 - **Top Priority Cohorts (Smallest First):** vn_occlusion_glasses_mask(73), vn_street_outdoor(77), vn_id_official(85)
 - **Decision Rationale:**
-  - Raised epochs->5 & sbi_prob->0.25 due to weak/fallback General gate (gate_approved=False, cand_auc=0.4964, gen_warnings=0).
-  - Increased sbi_prob by +0.05 (cand_ece=0.672 > 0.15) to strengthen boundary calibration.
   - Backtest retrain handoff active (modalities=image,video,audio, generators=ElevenLabs_TTS,Sora_Veo_VideoGen); bumped epochs +1 & raised sbi_prob>=0.25 (subject to clamping).
 - **Remediation Queue:**
   - `[HIGH] BACKTEST_RETRAIN_HANDOFF`: Multimodal backtest requested GPU retrain (modalities=image,video,audio, priority_generators=ElevenLabs_TTS,Sora_Veo_VideoGen).
@@ -16,4 +14,3 @@
   - `[HIGH] HUMAN_FALLBACK_HUMAN_HEAD`: FALLBACK_HUMAN_HEAD: using_human_weights=false
   - `[MEDIUM] AUDIO_SYNTHETIC_SMOKE_ONLY`: SYNTHETIC_SMOKE_ONLY: data_provenance=SYNTHETIC_SMOKE_TEST, manifest_evaluated=0
   - `[MEDIUM] SHORT_VIDEO_SYNTHETIC_SMOKE_ONLY`: SYNTHETIC_SMOKE_ONLY: data_provenance=SYNTHETIC_SMOKE_TEST, manifest_evaluated=0
-  - `[INFO] COOLDOWN_ACTIVE`: Kaggle GPU quota guard holding dispatch (2.58h elapsed < 12.0h).
