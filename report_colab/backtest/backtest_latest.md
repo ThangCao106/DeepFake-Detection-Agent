@@ -1,6 +1,6 @@
 # 🧪 Multimodal MLOps Backtest Report (Image / Video / Audio)
 
-- **Generated (UTC):** `2027-01-02T07:00:16Z`
+- **Generated (UTC):** `2027-01-02T18:45:18Z`
 - **Overall Verdict:** **`NEEDS_LORA_AND_GPU_RETRAIN`**
 - **Needs Full GPU Retrain:** **`True`**
 - **Weight Apply Status:** `APPLIED_VERIFIED`
@@ -9,9 +9,9 @@
 
 | Modality | N | TP/TN/FP/FN | Acc | TPR (AI Recall) | FPR | AUC | ECE | Mean ms | Pass? |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| `image` | 2 | 1/1/0/0 | 1.0 | **1.0** | 0.0 | 1.0 | 0.1626 | 464.6 | ❌ ECE=0.163>0.15 |
-| `video` | 2 | 0/1/0/1 | 0.5 | **0.0** | 0.0 | 0.0 | 0.5042 | 2273.41 | ❌ TPR=0.000<0.85,AUC=0.000<0.80,ECE=0.504>0.15 |
-| `audio` | 2 | 0/1/0/1 | 0.5 | **0.0** | 0.0 | 1.0 | 0.2906 | 44.8 | ❌ TPR=0.000<0.85,ECE=0.291>0.15 |
+| `image` | 2 | 1/1/0/0 | 1.0 | **1.0** | 0.0 | 1.0 | 0.1626 | 532.64 | ❌ ECE=0.163>0.15 |
+| `video` | 2 | 0/1/0/1 | 0.5 | **0.0** | 0.0 | 0.0 | 0.5042 | 2496.39 | ❌ TPR=0.000<0.85,AUC=0.000<0.80,ECE=0.504>0.15 |
+| `audio` | 2 | 0/1/0/1 | 0.5 | **0.0** | 0.0 | 1.0 | 0.2906 | 73.82 | ❌ TPR=0.000<0.85,ECE=0.291>0.15 |
 
 ## 2. Per-Generator Family Breakdown
 
